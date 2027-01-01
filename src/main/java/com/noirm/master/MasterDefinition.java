@@ -33,7 +33,7 @@ import java.util.Optional;
 public record MasterDefinition(String name, String greeting, Optional<ResourceLocation> style, String look,
                                Map<String, ResourceLocation> gear, Stats stats, Test test, boolean grantsStyle, List<Lesson> lessons,
                                String trial, List<com.noirm.clan.Nature> natures, List<ResourceLocation> jutsu,
-                               Optional<Apprenticeship> apprenticeship) {
+                               Optional<Apprenticeship> apprenticeship, String wear) {
 
     public static final Codec<MasterDefinition> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("name").forGetter(MasterDefinition::name),
@@ -48,7 +48,8 @@ public record MasterDefinition(String name, String greeting, Optional<ResourceLo
             Codec.STRING.optionalFieldOf("trial", "spar").forGetter(MasterDefinition::trial),
             com.noirm.clan.Nature.CODEC.listOf().optionalFieldOf("natures", List.of()).forGetter(MasterDefinition::natures),
             ResourceLocation.CODEC.listOf().optionalFieldOf("jutsu", List.of()).forGetter(MasterDefinition::jutsu),
-            Apprenticeship.CODEC.optionalFieldOf("apprenticeship").forGetter(MasterDefinition::apprenticeship)
+            Apprenticeship.CODEC.optionalFieldOf("apprenticeship").forGetter(MasterDefinition::apprenticeship),
+            Codec.STRING.optionalFieldOf("wear", "").forGetter(MasterDefinition::wear) // clothes over their skin, like wear/Folk's lists
     ).apply(i, MasterDefinition::new));
 
     /** The long apprenticeship (bond, arcs, roaming, boss), or null for the classic masters (docs/WAVE_MASTERS.md). */

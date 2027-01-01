@@ -1,0 +1,165 @@
+{
+ "tone": "hard",
+ "pitch": 0.8,
+ "speed": 0.95,
+ "seal": "霧",
+ "edge": "50707C",
+ "like": [
+  "tone_hard",
+  "anyone"
+ ],
+ "words": {
+  "melee_damage": 0.05,
+  "parry_window": 0.15
+ },
+ "minutes": 10,
+ "field": {
+  "xp_speed": 0.2,
+  "xp_taijutsu": 0.15
+ },
+ "gift": {
+  "parry_window": 0.06
+ },
+ "method": {
+  "kind": "hide",
+  "train": "speed"
+ },
+ "day": [
+  {
+   "from": 0,
+   "do": "sleep"
+  },
+  {
+   "from": 4000,
+   "do": "stand"
+  },
+  {
+   "from": 8000,
+   "do": "sit"
+  },
+  {
+   "from": 11000,
+   "do": "walk"
+  },
+  {
+   "from": 14000,
+   "do": "stand"
+  },
+  {
+   "from": 19000,
+   "do": "sleep"
+  }
+ ],
+ "topics": {
+  "meet": [
+   {
+    "id": "meet.1",
+    "do": "nod"
+   }
+  ],
+  "hello": [
+   {
+    "id": "hello.1",
+    "do": "nod"
+   },
+   {
+    "id": "hello.2",
+    "if": [
+     "rain"
+    ]
+   },
+   {
+    "id": "hello.3",
+    "if": [
+     "snow"
+    ]
+   }
+  ],
+  "how": [
+   {
+    "id": "how.1"
+   }
+  ],
+  "story": [
+   {
+    "id": "story.1"
+   },
+   {
+    "id": "story.2",
+    "if": [
+     "bond1"
+    ],
+    "do": "slump"
+   },
+   {
+    "id": "story.3",
+    "if": [
+     "bond2"
+    ],
+    "do": "nod"
+   }
+  ],
+  "about:zabuza": [
+   {
+    "id": "about_zabuza.1"
+   }
+  ],
+  "method.what": [
+   {
+    "id": "method.what.1",
+    "do": "point"
+   }
+  ],
+  "method.begin": [
+   {
+    "id": "method.begin.1"
+   }
+  ],
+  "method.hunt": [
+   {
+    "id": "method.hunt.1"
+   }
+  ],
+  "method.won": [
+   {
+    "id": "method.won.1",
+    "do": "nod"
+   }
+  ],
+  "method.lost": [
+   {
+    "id": "method.lost.1",
+    "do": "shake"
+   }
+  ],
+  "gift": [
+   {
+    "id": "gift.1",
+    "do": "bow"
+   }
+  ],
+  "street": [
+   {
+    "id": "street.1"
+   }
+  ]
+ },
+ "asks": [
+  {
+   "id": "ask.1",
+   "do": "think",
+   "answers": [
+    {
+     "id": "1",
+     "bond": 2.0,
+     "set": "word=self"
+    },
+    {
+     "id": "2",
+     "bond": 1.0,
+     "set": "word=word"
+    }
+   ]
+  }
+ ]
+}

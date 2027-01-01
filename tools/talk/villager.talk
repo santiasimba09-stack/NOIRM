@@ -1,0 +1,36 @@
+# People who have never thrown a kunai
+tone = warm
+pitch = 1.05
+speed = 1.05
+seal = 人
+edge = 5A4028
+like = anyone
+[meet]
+Oh, hello! A ninja who uses the door. We like those. :: ¡Oh, hola! Un ninja que usa la puerta. Esos nos gustan.
+You're not from here. Sit down somewhere, you make the chickens nervous. :: No eres de aquí. Siéntate por ahí, pones nerviosas a las gallinas.
+[hello]
+%s, isn't it? Everybody knows your name by now. :: %s, ¿verdad? A estas alturas todos saben tu nombre.
+(rain) The roof holds. Nothing else matters today. :: El techo aguanta. Hoy no importa nada más.
+(hurt) Goodness! Sit, sit! Does your mother know? :: ¡Válgame! ¡Siéntate, siéntate! ¿Tu madre lo sabe?
+(dark) At this hour? Is something wrong? :: ¿A esta hora? ¿Pasó algo?
+(blood) You have some... all over you. :: Tienes un poco de... por todas partes.
+(won) They say you beat somebody dreadful! :: ¡Dicen que venciste a alguien terrible!
+[how]
+Can't complain! Well. I could. Have you got an hour? :: ¡No me quejo! Bueno. Podría. ¿Tienes una hora?
+The harvest is good and my back isn't. :: La cosecha va bien y mi espalda no.
+[bye]
+Mind the step! :: ¡Cuidado con el escalón!
+Come by for soup some time. :: Pásate un día por sopa.
+[learn.ask]
+I can't throw a knife, but I've carried water up that hill for thirty years. Don't lift with your arms. Push the ground away with your heels. See? :: No sé lanzar un cuchillo, pero llevo treinta años subiendo agua por esa cuesta. No levantes con los brazos. Empuja el suelo con los talones. ¿Ves?
+I chop wood. You don't hit the wood, you hit the block under it. Works for most things. :: Yo corto leña. No le pegas a la leña, le pegas al tronco de abajo. Sirve para casi todo.
+When the cow kicks, step in, not away. She's got no room there. It works on my husband, too. :: Cuando la vaca patea, acércate, no te alejes. Ahí no tiene espacio. También funciona con mi marido.
+Breathe through your nose when you carry something heavy. My grandmother said so. She carried my grandfather. :: Respira por la nariz cuando cargues algo pesado. Lo decía mi abuela. Ella cargaba a mi abuelo.
+[news]
+My cousin saw somebody in green running on his hands. Past the river. At dawn. Shouting. :: Mi primo vio a alguien de verde corriendo con las manos. Pasado el río. Al amanecer. Gritando.
+(hidden:near) There's one among us who isn't what they seem. I won't say who. Bring them what they ask for. Three times. That's all I'm saying. :: Entre nosotros hay alguien que no es lo que parece. No diré quién. Llévale lo que te pida. Tres veces. No digo más.
+The bread is good today. That's news, you haven't met our baker. :: Hoy el pan está bueno. Es noticia, no conoces a nuestro panadero.
+[street]
+Lovely day for it. :: Lindo día para eso.
+Good morning! Or whatever it is. :: ¡Buenos días! O lo que sea.
+Chickens out again... :: Otra vez se escaparon las gallinas...

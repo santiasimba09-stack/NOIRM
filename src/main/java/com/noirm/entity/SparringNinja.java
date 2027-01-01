@@ -232,7 +232,7 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         if (!level().isClientSide() && tickCount % 40 == 5) {
             entityData.set(CLOTHES, com.noirm.wear.Folk.of(this)); // gloves, a pouch, a coat when it rains
         }
-        if (!level().isClientSide() && clanId.isEmpty() && rollsClan() && level().getServer() != null) {
+        if (!level().isClientSide() && clanId.isEmpty() && rollsClan() && !com.noirm.master.Pupils.is(this) && level().getServer() != null) {
             // NPCs roll one or two clans like the player (docs/WAVE_UNIQUE.md A.6)
             com.noirm.clan.Bloodline rolled = com.noirm.clan.Bloodlines.roll(level().getServer(), getRandom());
             Clan dominant = WorldClans.get(level().getServer()).find(rolled.dominant()).orElseThrow();
@@ -764,6 +764,10 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
                 com.noirm.ally.AllyMenu.open(serverPlayer, this);
             }
             return net.minecraft.world.InteractionResult.CONSUME;
+        }
+        if (getClass() == SparringNinja.class && player instanceof net.minecraft.server.level.ServerPlayer speaker && com.noirm.talk.Neighbours.listens(speaker, this)
+                && com.noirm.talk.Neighbours.open(speaker, this) != null) {
+            return net.minecraft.world.InteractionResult.CONSUME; // just talking (docs/WAVE_MASTERS_PEOPLE.md)
         }
         return super.mobInteract(player, hand);
     }

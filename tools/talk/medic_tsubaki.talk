@@ -1,0 +1,71 @@
+# Tsubaki: a tired doctor with a warm voice and no patience for heroes
+tone = warm
+pitch = 1.14
+speed = 1.1
+seal = 医
+edge = B05A6E
+like = tone_warm, anyone
+words = health_regen=0.15, damage_taken=-0.04
+minutes = 12
+field = medical_power=0.2, xp_vitality=0.15
+gift = medical_power=0.05, max_health=1
+method = {"kind": "quiz", "train": "vitality"}
+day = 0 stand, 4000 walk, 6000 sit, 7500 stand, 13000 walk, 15000 read, 18000 sleep
+pupil = Hana | generic:5d21 | pupil_shy
+
+[meet]
+{nod} Are you bleeding? No? Then you're the first good news today. Tsubaki. I run this hospital, which means I wash the floor as well. :: ¿Estás sangrando? ¿No? Entonces eres la primera buena noticia del día. Tsubaki. Dirijo este hospital, o sea que también lavo el piso.
+[hello]
+{wave} %s! On your own feet! Lovely. :: ¡%s! ¡Por tu propio pie! Qué alegría.
+(hurt) {point} Sit. SIT. We talk while I look at that. :: Siéntate. SIÉNTATE. Hablamos mientras te miro eso.
+(dying) {point} Don't talk. Don't stand. Who let you walk here? :: No hables. No te pares. ¿Quién te dejó caminar hasta aquí?
+(tired) When did you last sleep? No, a real night. :: ¿Cuándo dormiste por última vez? No, una noche de verdad.
+(oneeye) {think} How is the socket? Dry? Wash it with boiled water. Not river water. I mean it. :: ¿Cómo va la cuenca? ¿Seca? Lávala con agua hervida. No de río. Lo digo en serio.
+[how]
+Two births, one broken leg, nobody died. That's a holiday. :: Dos partos, una pierna rota y ningún muerto. Eso es un día libre.
+[bye]
+{wave} I like you. So I don't want to see you here. :: Me caes bien. Así que no quiero verte por aquí.
+[story]
+I wanted to be a florist. Then there was a war, and the flower shop became a ward. I never got the smell of lilies out of it. :: Quería ser florista. Luego hubo una guerra y la floristería se volvió una sala de hospital. Nunca se le fue el olor a lirios.
+(bond1) {slump} The first one I lost was nineteen. He said sorry to ME. I've been angry about it for twenty years. It gets me out of bed. :: El primero que perdí tenía diecinueve. Me pidió perdón A MÍ. Llevo veinte años enojada por eso. Es lo que me saca de la cama.
+(bond2) {nod} People say I'm calm. I'm not. My hands are calm. I had to choose what to keep. :: Dicen que soy tranquila. No lo soy. Mis manos son tranquilas. Tuve que elegir qué conservar.
+[about:tsunade]
+{open} She wrote the book. I mean it, she wrote the book. It has sake stains on page forty. :: Ella escribió el libro. De verdad, lo escribió ella. Tiene manchas de sake en la página cuarenta.
+[about:might_guy]
+{shake} He has his own bed here. With his name on it. He's proud of it. :: Aquí tiene su propia cama. Con su nombre. Está orgulloso de ella.
+[about:orochimaru]
+{cross} He knows more about the body than anyone alive. He has never once asked it how it feels. :: Sabe más del cuerpo que nadie. Jamás le ha preguntado cómo se siente.
+[spar.no]
+{shake} I put people back together all day. I won't take one apart for fun. :: Paso el día armando gente. No voy a desarmar a nadie por diversión.
+[words]
+{shoulder} Come back walking. That's the whole prescription. :: Vuelve caminando. Esa es toda la receta.
+[method.what]
+{point} If you want to fight, know what you're hitting. If you want to heal, know it better. Three questions. :: Si quieres pelear, conoce lo que golpeas. Si quieres curar, conócelo mejor. Tres preguntas.
+[method.won]
+{thumb} %1$s of %2$s. I'd let you hold the bandage. That's a compliment! :: %1$s de %2$s. Te dejaría sostener la venda. ¡Es un cumplido!
+[method.lost]
+{shake} %1$s of %2$s. The patient is dead, but his family says you were very polite. :: %1$s de %2$s. El paciente murió, pero su familia dice que fuiste muy amable.
+[quiz.right]
+{nod} Good. They live. :: Bien. Vive.
+[quiz.wrong]
+{shake} Oh dear. :: Ay, no.
+[quiz]
+Three come in at once. One screams, one is silent, one is walking. Who first? :: Llegan tres a la vez. Uno grita, uno calla, uno camina. ¿Quién primero? | The silent one. :: El que calla. | The one who screams. :: El que grita. | The one who walks. :: El que camina. | why: who screams can breathe. :: el que grita puede respirar.
+There's a kunai in a thigh. What do you do? :: Hay un kunai clavado en un muslo. ¿Qué haces? | Leave it in until we can close the wound. :: Dejarlo hasta poder cerrar la herida. | Pull it out quickly. :: Sacarlo rápido. | Push it through. :: Empujarlo hasta que salga. | why: the blade is also the cork. :: la hoja también es el corcho.
+Somebody was poisoned and doesn't know by what. What do you ask? :: Alguien fue envenenado y no sabe con qué. ¿Qué preguntas? | When it began, and what changed first. :: Cuándo empezó y qué cambió primero. | Who did it. :: Quién fue. | If it hurts. :: Si le duele. | why: poisons are like people, you know them by the order they do things in. :: los venenos son como la gente, los conoces por el orden en que hacen las cosas.
+What does a healing palm really do? :: ¿Qué hace en realidad una palma curativa? | It asks the body to hurry. :: Le pide al cuerpo que se apure. | It makes new flesh from chakra. :: Crea carne nueva con chakra. | It takes the pain away. :: Quita el dolor. | why: you only borrow the time. They have to eat and sleep it back. :: solo tomas prestado el tiempo. Luego tienen que devolverlo comiendo y durmiendo.
+After a long fast and a battle, what do you give first? :: Tras un largo ayuno y una batalla, ¿qué das primero? | A little water, a little rice. :: Un poco de agua, un poco de arroz. | Meat, a lot of it. :: Carne, mucha. | A soldier pill. :: Una píldora del soldado. | why: a starved body can die of a feast. :: un cuerpo hambriento puede morir de un banquete.
+[gift]
+{shoulder} You've learned to listen to a pulse. Here, mine. ...Feel that? That's the calm. I made it, I didn't have it. Take it with you, I can make more. :: Aprendiste a escuchar un pulso. Toma, el mío. ...¿Lo sientes? Esa es la calma. La fabriqué, no la tenía. Llévatela, puedo hacer más.
+[pupils]
+{nod} Hana faints at needles and never at blood. I have high hopes. :: Hana se desmaya con las agujas, pero nunca con la sangre. Tengo grandes esperanzas.
+[drill]
+Gently, Hana. They aren't dough. :: Con cuidado, Hana. No son masa.
+[street]
+Hot water! Who moved the hot water? :: ¡Agua caliente! ¿Quién movió el agua caliente?
+Wash your hands! :: ¡Lávate las manos!
+[asks]
+? {think} Two are dying and I've chakra for one. One is your friend, the other is a child. I'm asking you, because somebody asked me. :: Dos se mueren y solo me queda chakra para uno. Uno es tu amigo, el otro es un niño. Te lo pregunto porque a mí me lo preguntaron.
+> 2 triage=child | The child. :: El niño. => That's what I said. And then I held my friend's hand. You do both. Remember that there's always something left to do. :: Eso dije yo. Y luego le sostuve la mano a mi amigo. Haces las dos cosas. Recuerda que siempre queda algo por hacer.
+> 1 triage=friend | My friend. :: Mi amigo. => I won't tell you that's wrong. Nobody who wasn't there may tell you that. :: No te diré que está mal. Nadie que no haya estado ahí puede decírtelo.
+> 1 triage=both | I'd find a way to save both. :: Encontraría la forma de salvar a los dos. => ...You and every one of my first-years. Please never stop saying it. :: ...Tú y todos mis alumnos de primer año. Por favor, nunca dejes de decirlo.

@@ -1,0 +1,61 @@
+# Zabuza: few words, all of them cold; one scar that talks
+tone = dark
+pitch = 0.7
+speed = 0.9
+seal = 鬼
+edge = 3E5560
+like = tone_dark, anyone
+words = melee_damage=0.1
+minutes = 8
+field = xp_taijutsu=0.2, xp_speed=0.2
+gift = melee_damage=0.03, perception=0.1
+method = {"kind": "blind", "train": "speed"}
+day = 0 sleep, 5000 sit, 9000 stand, 13000 train, 20000 stand
+
+[meet]
+{cross} You walked through my mist with your eyes open and your mouth shut. That's two things right. Zabuza. They call me the Demon of the Mist. They had their reasons. :: Cruzaste mi niebla con los ojos abiertos y la boca cerrada. Dos cosas bien hechas. Zabuza. Me llaman el Demonio de la Niebla. Tuvieron sus motivos.
+[hello]
+You step on your left foot harder. :: Pisas más fuerte con el pie izquierdo.
+(dark) No moon. Good. :: Sin luna. Bien.
+(rain) Rain covers steps. Today even you're quiet. :: La lluvia tapa los pasos. Hoy hasta tú eres silencioso.
+(snow) {slump} ...Snow. :: ...Nieve.
+(arm:executioner_blade) You carry that? Then feed it. It mends itself on blood. :: ¿Cargas eso? Entonces aliméntala. Se repara con sangre.
+[how]
+Cold. I like it cold. :: Frío. Me gusta el frío.
+[bye]
+Go. I'll hear if you don't. :: Vete. Lo oiré si no lo haces.
+[story]
+In my village you passed the last exam by killing a classmate. I was nine. I wasn't even enrolled. I passed all of them. :: En mi aldea, el último examen se aprobaba matando a un compañero. Yo tenía nueve años. Ni siquiera estaba inscrito. Los aprobé a todos.
+{cross} They changed the exam after that. That's the only good thing I ever did for children. :: Después de eso cambiaron el examen. Es lo único bueno que hice por los niños.
+(bond1) {slump} I found a boy on a bridge in the snow once. Nobody wanted him. I told him he'd be my tool. He smiled. I've never understood that smile. ...That's a lie. :: Una vez encontré a un niño en un puente, en la nieve. Nadie lo quería. Le dije que sería mi herramienta. Sonrió. Nunca entendí esa sonrisa. ...Es mentira.
+(bond2) {think} They taught us that a shinobi has no tears. So what was that on my face? Rain, I said. It was snowing. :: Nos enseñaron que un shinobi no tiene lágrimas. ¿Entonces qué tenía yo en la cara? Lluvia, dije. Estaba nevando.
+[news]
+Somebody crossed the bridge last night. They didn't cross back. :: Alguien cruzó el puente anoche. No volvió a cruzarlo.
+[about:kakashi]
+He put his hand through the wrong person once. He'll carry that longer than I'd have. :: Una vez atravesó con la mano a la persona equivocada. Él cargará con eso más tiempo que yo.
+[about:garou]
+He wants to be a monster. Tell him it's mostly waiting. :: Quiere ser un monstruo. Dile que consiste sobre todo en esperar.
+[about:mist_swordsman]
+A good blade without a name. Those live longest. :: Una buena hoja sin nombre. Esas son las que más duran.
+[spar]
+{fist} In the mist, or do you want to see it coming? :: ¿En la niebla, o quieres verlo venir?
+[words]
+{point} Eight points. Throat, spine, lungs, liver, neck, head, kidneys, heart. Which one do you want? Then stop shaking. :: Ocho puntos. Garganta, columna, pulmones, hígado, cuello, cabeza, riñones, corazón. ¿Cuál quieres? Entonces deja de temblar.
+[method.what]
+{point} I take your eyes. Then I walk around you. Turn to where you hear me. Seven times. Two mistakes, because I'm in a good mood. :: Te quito los ojos. Luego camino a tu alrededor. Gira hacia donde me oigas. Siete veces. Dos errores, porque estoy de buen humor.
+[method.begin]
+Dark now. Listen. :: Ahora, oscuridad. Escucha.
+[method.won]
+{nod} You looked straight at me, blind. Most people can't do that with two good eyes. :: Me miraste de frente, a ciegas. La mayoría no puede ni con dos ojos sanos.
+[method.lost]
+{shake} You turned toward where you were afraid I'd be. Fear is loud. Turn it down. :: Giraste hacia donde temías que estuviera. El miedo hace ruido. Bájalo.
+[gift]
+I gave somebody nothing, once, and told him too late. So: you were good. Here. It's how I hear a heart through a wall. :: Una vez no le di nada a alguien, y se lo dije demasiado tarde. Así que: fuiste bueno. Toma. Así oigo un corazón a través de una pared.
+[street]
+... :: ...
+I hear you, %s. :: Te oigo, %s.
+[asks]
+? {cross} You have somebody who would die for you. What are they to you? :: Tienes a alguien que moriría por ti. ¿Qué es para ti?
+> 2 tool=friend | Then I have to live, so they don't have to. :: Entonces tengo que vivir, para que no haga falta. => ...Say it to them. Today. Not in the snow. :: ...Díselo. Hoy. No en la nieve.
+> 0 tool=tool | Useful. :: Útil. => I said that. Word for word. Look where I am. :: Yo dije eso. Palabra por palabra. Mira dónde estoy.
+> 1 tool=none | I have nobody. :: No tengo a nadie. => Then you haven't looked behind you. Somebody always follows. :: Entonces no has mirado atrás. Siempre hay alguien que te sigue.

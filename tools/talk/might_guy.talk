@@ -1,0 +1,101 @@
+# Might Guy: loud, honest, kinder than he looks. He thinks hard work is a love letter.
+tone = warm
+pitch = 0.86
+speed = 1.25
+seal = 熱
+edge = 2F7A3A
+like = tone_warm, anyone
+words = melee_damage=0.07, max_stamina=10, resolve=0.2
+minutes = 10
+field = xp_taijutsu=0.25, xp_speed=0.15
+gift = max_stamina=12, stamina_regen=0.06
+method = {"kind": "race", "train": "speed"}
+day = 0 train, 3000 teach, 6000 sit, 7500 train, 10500 walk, 13000 stand, 15500 sleep, 22500 train
+pupil = Renji | might:2f1a | pupil_loud
+pupil = Mai | generic:77c3 | pupil_shy
+
+[meet]
+{thumb} Ha! Look at those eyes! There is a fire in there, and nobody has told it how big it may get. I am Might Guy! Anyone can walk the path of taijutsu. Most of them simply stop walking. :: ¡Ja! ¡Mira esos ojos! Ahí dentro hay un fuego y nadie le ha dicho lo grande que puede ser. ¡Soy Might Guy! El camino del taijutsu lo puede andar cualquiera. La mayoría, simplemente, deja de andar.
+[hello]
+{thumb} %s! The day just got better! :: ¡%s! ¡El día acaba de mejorar!
+(dawn) {thumb} The sun and you, both up! I've done five hundred already. Join me for the next five! :: ¡El sol y tú, los dos arriba! Ya llevo quinientas. ¡Acompáñame en las próximas quinientas!
+(rain) {laugh} Rain! Free weights from heaven! :: ¡Lluvia! ¡Pesas gratis del cielo!
+(weights) {thumb} You're wearing weights! %s, I could cry! I am crying! :: ¡Llevas pesas! %s, ¡podría llorar! ¡Estoy llorando!
+(tired) {shoulder} You're tired. That's the most beautiful thing a person can be at the end of a day. :: Estás cansado. Es lo más hermoso que se puede estar al final del día.
+(lost) {shoulder} You lost? Then you and I know something the winner doesn't: how much it matters to us. :: ¿Perdiste? Entonces tú y yo sabemos algo que el ganador no: cuánto nos importa.
+(mystyle) {fist} That stance... that's mine! You wear it well! :: Esa postura... ¡es la mía! ¡Te queda bien!
+(knows:kakashi) {point} You've been training with Kakashi! What did he say about me? No! Don't tell me! ...Later, tell me. :: ¡Has estado entrenando con Kakashi! ¿Qué dijo de mí? ¡No! ¡No me lo digas! ...Luego me lo dices.
+(clones) Look at all of you! Everybody, push-ups! :: ¡Cuántos son! ¡Todos, flexiones!
+(dark) You train at night too? Shh. So do I. The others call it snoring. :: ¿Tú también entrenas de noche? Shh. Yo también. Los demás lo llaman roncar.
+[how]
+{thumb} Burning! I ran up the mountain on my hands this morning. It's shorter that way, because you're looking at the sky. :: ¡Ardiendo! Esta mañana subí la montaña con las manos. Así se hace más corta, porque vas mirando el cielo.
+My left knee predicts the weather and my right knee predicts my left knee. I'm wonderful! :: Mi rodilla izquierda predice el clima y la derecha predice a la izquierda. ¡Estoy de maravilla!
+[bye]
+{thumb} Run home! Don't walk! :: ¡Vete corriendo a casa! ¡No camines!
+If I can't see you tomorrow at dawn, I'll do two hundred squats for the both of us! :: ¡Si mañana al amanecer no te veo, haré doscientas sentadillas por los dos!
+[story]
+{open} Who am I? The boy who failed the academy's exam. My name was on no list. So I stood outside the wall, in the spring, and trained where everybody could see me fail. :: ¿Quién soy? El niño que reprobó el examen de la academia. Mi nombre no estaba en ninguna lista. Así que me paré fuera del muro, en primavera, y entrené donde todos pudieran verme fracasar.
+{think} My father was a genin all his life. People laughed at him in the street and he laughed with them. He told me: a loss only counts when you stop knowing what you were protecting. :: Mi padre fue genin toda la vida. La gente se reía de él en la calle y él se reía con ellos. Me dijo: una derrota solo cuenta cuando dejas de saber qué protegías.
+(bond1) {slump} One day seven swordsmen stood between my friends and home. My father opened the eighth gate. I never heard anybody laugh about him again. :: Un día, siete espadachines se pusieron entre mis amigos y nuestro hogar. Mi padre abrió la octava puerta. Nunca más oí a nadie reírse de él.
+(bond1) {point} Kakashi was born with everything. I decided to be his rival. He didn't notice for a year. Best year of my life! :: Kakashi nació con todo. Yo decidí ser su rival. Tardó un año en enterarse. ¡El mejor año de mi vida!
+(bond2) {nod} The gates... I'll teach them to you. But listen: they aren't a weapon. They are a price. I open one only when I've already said, in here, who it's for. :: Las puertas... te las enseñaré. Pero escucha: no son un arma. Son un precio. Solo abro una cuando ya he dicho, aquí dentro, para quién es.
+(bond3) {shoulder} If I ever open the last one, don't be sad. Be there. Count my kicks. And then tell it wrong, with more kicks. :: Si algún día abro la última, no estés triste. Ven. Cuenta mis patadas. Y luego cuéntalo mal, con más patadas.
+[news]
+{point} I raced a cart to the river. The cart had a horse. We agreed on a draw! :: Corrí contra una carreta hasta el río. La carreta tenía caballo. ¡Acordamos un empate!
+Somebody in the village sells green cloth again. I've bought all of it. :: Alguien en el pueblo vuelve a vender tela verde. La compré toda.
+[about:kakashi]
+{fist} My eternal rival! He'll tell you it isn't so. That's how I know he's nervous! :: ¡Mi eterno rival! Te dirá que no es así. ¡Por eso sé que está nervioso!
+(knows:kakashi) {nod} He visits a stone every morning. He won't tell you. Don't ask; just don't let him be alone too long. :: Visita una piedra todas las mañanas. No te lo dirá. No preguntes; solo no dejes que esté solo demasiado tiempo.
+[about:jiraiya]
+{scratch} A great shinobi. Don't read his books. Well... read them when you're older. :: Un gran shinobi. No leas sus libros. Bueno... léelos cuando seas mayor.
+[about:silver_fang]
+{bow} That old man turned my best kick aside with two fingers. I've been smiling about it for weeks. :: Ese viejo desvió mi mejor patada con dos dedos. Llevo semanas sonriendo.
+[about:suiryu]
+{cross} All that talent, and he naps! Somebody should make him run. Shall we make him run? :: ¡Todo ese talento, y se echa siestas! Alguien debería hacerlo correr. ¿Lo hacemos correr?
+[about:garou]
+{think} He works hard. Harder than most good people. I think about that a lot. :: Se esfuerza. Más que mucha gente buena. Pienso bastante en eso.
+[about:tsunade]
+{thumb} She once threw me through a wall. It was a wall I had been meaning to go through! :: Una vez me lanzó a través de una pared. ¡Era una pared que yo ya quería atravesar!
+[pupils]
+{thumb} Renji shouts too much and Mai doesn't shout enough. Between them they're one perfect student! :: Renji grita demasiado y Mai demasiado poco. ¡Entre los dos son un alumno perfecto!
+[teach]
+{thumb} With all my heart! What will it be? :: ¡Con todo el corazón! ¿Qué será?
+[spar]
+{fist} YES! I mean... yes. How do you want it? :: ¡SÍ! Digo... sí. ¿Cómo lo quieres?
+[spar.begin]
+SHOW ME! :: ¡MUÉSTRAME!
+[test.begin]
+SHOW ME YOUR FIRE! :: ¡MUÉSTRAME TU FUEGO!
+[spar.won]
+{laugh} %1$s times! HA! I have to go and train! :: ¡%1$s veces! ¡JA! ¡Tengo que irme a entrenar!
+[spar.lost]
+{thumb} %2$s for me, %1$s for you! And did you see? You got up every single time! :: ¡%2$s para mí, %1$s para ti! ¿Y viste? ¡Te levantaste todas las veces!
+[words]
+{thumb} You! Listen! There is somebody out there who decided today is an easy day. Go and ruin it! :: ¡Tú! ¡Escucha! Ahí fuera hay alguien que decidió que hoy era un día fácil. ¡Ve y arruínaselo!
+[method.what]
+{point} My way? We race! Around those posts and back here, both of us. Nobody has ever learned taijutsu sitting down! :: ¿Mi manera? ¡Corremos! Alrededor de esos postes y de vuelta aquí, los dos. ¡Nadie aprendió taijutsu sentado!
+[method.begin]
+LAST ONE THERE DOES SQUATS! :: ¡EL ÚLTIMO HACE SENTADILLAS!
+[method.won]
+{laugh} You ran like somebody was waiting for you! Tomorrow the posts stand further out! :: ¡Corriste como si alguien te esperara! ¡Mañana los postes estarán más lejos!
+[method.lost]
+{thumb} Too slow! But you ran all the way, and that's the part that grows! :: ¡Demasiado lento! Pero corriste hasta el final, ¡y esa es la parte que crece!
+[gift]
+{shoulder} %s. I can't teach you anything more about getting up. You do it better than me. Take my breath: in when they swing, out when you do. My father's. Now yours. :: %s. Ya no puedo enseñarte nada más sobre levantarse. Lo haces mejor que yo. Llévate mi respiración: adentro cuando ellos golpean, afuera cuando golpeas tú. Era de mi padre. Ahora es tuya.
+[street]
+One more! One more! ...One more! :: ¡Una más! ¡Una más! ...¡Una más!
+%s! Straight back! :: ¡%s! ¡Espalda recta!
+Youth is not an age! :: ¡La juventud no es una edad!
+[drill]
+Renji, lower! Mai, louder! :: ¡Renji, más abajo! ¡Mai, más fuerte!
+Nobody is tired! We're only warm! :: ¡Nadie está cansado! ¡Solo estamos calientes!
+Beautiful! Ugly! Beautiful again! :: ¡Hermoso! ¡Feo! ¡Hermoso otra vez!
+[asks]
+? {point} Tell me something. When your legs say no, and there's nobody watching: do you stop? :: Dime algo. Cuando las piernas dicen que no y nadie está mirando: ¿te detienes?
+> 2 answer=honest | Sometimes, yes. :: A veces, sí. => Honest! Good! Next time, do one more, and then stop. That's the whole secret, and I give it away for free! :: ¡Honesto! ¡Bien! La próxima vez haz una más y luego te detienes. ¡Ese es todo el secreto, y lo regalo!
+> 1 answer=never | Never. :: Nunca. => HA! Then I'll be watching your legs, not your mouth! :: ¡JA! ¡Entonces miraré tus piernas, no tu boca!
+> 0 answer=lazy | What legs? :: ¿Qué piernas? => ...Oh, we have so much work to do. I'm so happy. :: ...Oh, tenemos tanto trabajo. Qué feliz soy.
+? (bond1) {think} Who do you train for? Don't say 'for myself'. I've tried that one. It runs out around the third hour. :: ¿Para quién entrenas? No digas «para mí». Ya lo probé. Se acaba hacia la tercera hora.
+> 3 for=people | For people I don't want to lose. :: Por gente que no quiero perder. => ...Give me a moment. There's something in both my eyes. :: ...Dame un momento. Se me metió algo en los dos ojos.
+> 1 for=rival | For somebody I have to beat. :: Por alguien a quien tengo que vencer. => A rival! Send them my thanks! You don't know yet how much you love them! :: ¡Un rival! ¡Dale las gracias de mi parte! ¡Aún no sabes cuánto lo quieres!
+> 0 for=unknown | I don't know yet. :: Todavía no lo sé. => Then run until you know. It usually comes on a hill. :: Entonces corre hasta que lo sepas. Suele llegar en una cuesta.

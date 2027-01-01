@@ -1,0 +1,301 @@
+{
+ "tone": "hard",
+ "pitch": 1.04,
+ "speed": 1.1,
+ "seal": "賭",
+ "edge": "3E7D5A",
+ "like": [
+  "tone_hard",
+  "anyone"
+ ],
+ "words": {
+  "max_health": 4.0,
+  "melee_damage": 0.06
+ },
+ "minutes": 10,
+ "field": {
+  "medical_power": 0.2,
+  "xp_vitality": 0.2
+ },
+ "gift": {
+  "max_health": 2.0,
+  "health_regen": 0.05
+ },
+ "method": {
+  "kind": "stones",
+  "train": "durability",
+  "with": "rocks"
+ },
+ "day": [
+  {
+   "from": 0,
+   "do": "sleep"
+  },
+  {
+   "from": 4500,
+   "do": "walk"
+  },
+  {
+   "from": 7000,
+   "do": "stand"
+  },
+  {
+   "from": 10000,
+   "do": "sit"
+  },
+  {
+   "from": 13000,
+   "do": "stand"
+  },
+  {
+   "from": 19500,
+   "do": "sleep"
+  }
+ ],
+ "topics": {
+  "meet": [
+   {
+    "id": "meet.1",
+    "do": "cross"
+   }
+  ],
+  "hello": [
+   {
+    "id": "hello.1",
+    "do": "nod"
+   },
+   {
+    "id": "hello.2",
+    "if": [
+     "hurt"
+    ],
+    "do": "point"
+   },
+   {
+    "id": "hello.3",
+    "if": [
+     "blood"
+    ],
+    "do": "slump"
+   },
+   {
+    "id": "hello.4",
+    "if": [
+     "won"
+    ]
+   },
+   {
+    "id": "hello.5",
+    "if": [
+     "dark"
+    ]
+   },
+   {
+    "id": "hello.6",
+    "if": [
+     "clan:senju"
+    ],
+    "do": "think"
+   }
+  ],
+  "how": [
+   {
+    "id": "how.1"
+   }
+  ],
+  "bye": [
+   {
+    "id": "bye.1",
+    "do": "wave"
+   }
+  ],
+  "story": [
+   {
+    "id": "story.1"
+   },
+   {
+    "id": "story.2",
+    "do": "cross"
+   },
+   {
+    "id": "story.3",
+    "if": [
+     "bond1"
+    ],
+    "do": "slump"
+   },
+   {
+    "id": "story.4",
+    "if": [
+     "bond2"
+    ],
+    "do": "think"
+   },
+   {
+    "id": "story.5",
+    "if": [
+     "bond3"
+    ],
+    "do": "fist"
+   }
+  ],
+  "news": [
+   {
+    "id": "news.1"
+   }
+  ],
+  "about:jiraiya": [
+   {
+    "id": "about_jiraiya.1",
+    "do": "cross"
+   }
+  ],
+  "about:orochimaru": [
+   {
+    "id": "about_orochimaru.1",
+    "do": "shake"
+   }
+  ],
+  "about:might_guy": [
+   {
+    "id": "about_might_guy.1"
+   }
+  ],
+  "about:medic_tsubaki": [
+   {
+    "id": "about_medic_tsubaki.1",
+    "do": "nod"
+   }
+  ],
+  "teach": [
+   {
+    "id": "teach.1",
+    "do": "cross"
+   }
+  ],
+  "spar": [
+   {
+    "id": "spar.1",
+    "do": "fist"
+   }
+  ],
+  "spar.begin": [
+   {
+    "id": "spar.begin.1"
+   }
+  ],
+  "test.begin": [
+   {
+    "id": "test.begin.1"
+   }
+  ],
+  "spar.won": [
+   {
+    "id": "spar.won.1",
+    "do": "scratch"
+   }
+  ],
+  "words": [
+   {
+    "id": "words.1",
+    "do": "shoulder"
+   }
+  ],
+  "method.what": [
+   {
+    "id": "method.what.1",
+    "do": "point"
+   }
+  ],
+  "method.begin": [
+   {
+    "id": "method.begin.1"
+   }
+  ],
+  "method.won": [
+   {
+    "id": "method.won.1",
+    "do": "nod"
+   }
+  ],
+  "method.lost": [
+   {
+    "id": "method.lost.1",
+    "do": "cross"
+   }
+  ],
+  "gift": [
+   {
+    "id": "gift.1",
+    "do": "slump"
+   }
+  ],
+  "street": [
+   {
+    "id": "street.1"
+   },
+   {
+    "id": "street.2"
+   }
+  ],
+  "bet.ask": [
+   {
+    "id": "bet.ask.1",
+    "do": "point"
+   }
+  ],
+  "bet.won": [
+   {
+    "id": "bet.won.1",
+    "do": "laugh"
+   }
+  ],
+  "bet.lost": [
+   {
+    "id": "bet.lost.1",
+    "do": "slump"
+   }
+  ],
+  "bet.done": [
+   {
+    "id": "bet.done.1",
+    "do": "cross"
+   }
+  ],
+  "bet.over": [
+   {
+    "id": "bet.over.1",
+    "do": "laugh"
+   }
+  ],
+  "bet.broke": [
+   {
+    "id": "bet.broke.1",
+    "do": "shake"
+   }
+  ]
+ },
+ "asks": [
+  {
+   "id": "ask.1",
+   "do": "think",
+   "answers": [
+    {
+     "id": "1",
+     "bond": 2.0,
+     "set": "stake=me"
+    },
+    {
+     "id": "2",
+     "bond": 1.0,
+     "set": "stake=all"
+    },
+    {
+     "id": "3",
+     "bond": 1.0,
+     "set": "stake=none"
+    }
+   ]
+  }
+ ]
+}

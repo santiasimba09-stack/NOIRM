@@ -155,6 +155,7 @@ public final class Downed {
 
     /** {@code player} collapses (tests and the death hook). */
     public static void goDown(ServerPlayer player) {
+        com.noirm.talk.FightEye.ended(player, false);
         player.setHealth(1f);
         player.invulnerableTime = 20;
         DOWNED.put(player.getUUID(), new State(player.level().getGameTime()));

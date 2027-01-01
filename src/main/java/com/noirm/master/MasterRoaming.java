@@ -367,6 +367,12 @@ public final class MasterRoaming {
 
     /** One rumour about a canon master: where they're said to be (with the nearest known stone), or that they're gone. */
     public static Component rumour(ServerPlayer player) {
+        if (player.getRandom().nextInt(3) == 0) {
+            Component camp = MasterCamps.rumour(player);
+            if (camp != null) {
+                return camp;
+            }
+        }
         List<ResourceLocation> canon = new ArrayList<>();
         MasterData.all().forEach((id, def) -> {
             if (Apprentices.isCanon(def)) {

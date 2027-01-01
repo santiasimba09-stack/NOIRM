@@ -1,0 +1,22 @@
+tone = hard
+pitch = 0.76
+speed = 0.8
+seal = 墓
+edge = 5A5A66
+like = villager, anyone
+gift = resolve=0.12, genjutsu_resist=0.05
+method = {"kind": "chores", "chores": [["minecraft:poppy", 5], ["minecraft:cobblestone", 24], ["minecraft:bread", 3]]}
+[meet]
+You're not here to visit anybody. They don't mind. Ishi. I keep the graves. Mostly I listen. :: No vienes a visitar a nadie. A ellos no les importa. Ishi. Cuido las tumbas. Sobre todo escucho.
+[chore.1]
+Five poppies. Say something to each of them when you pick it. Anything. :: Cinco amapolas. Dile algo a cada una al cortarla. Lo que sea.
+[chore.2]
+Twenty-four stones for the wall. Put each one down before you think about the next. :: Veinticuatro piedras para el muro. Deja cada una en su sitio antes de pensar en la siguiente.
+[chore.3]
+Three loaves. Two for us. :: Tres panes. Dos para nosotros.
+[chore.thanks]
+...Hm. They say you have a good voice. :: ...Hm. Dicen que tienes buena voz.
+[gift]
+{bow} Every one of these tried to frighten me at night, the first year. Then I knew all the names. That is the whole secret: what you have spoken to can't haunt you. I was ANBU for twenty years. I buried every one I put here. :: El primer año, todos estos intentaban asustarme de noche. Luego me supe los nombres. Ese es todo el secreto: a lo que le hablaste ya no te persigue. Fui ANBU veinte años. Enterré a cada uno que traje aquí.
+[after]
+The third loaf? It was for him. He's new. :: ¿El tercer pan? Era para él. Es nuevo.

@@ -1,0 +1,68 @@
+# Suiryu: champion, napper, flirts with victory; humbled once and secretly glad
+tone = dry
+pitch = 1.0
+speed = 1.0
+seal = 冥
+edge = 3A4E9A
+like = tone_dry, anyone
+words = melee_damage=0.06, max_stamina=8
+minutes = 10
+field = xp_taijutsu=0.2, xp_speed=0.2
+gift = max_stamina=8, melee_damage=0.03
+method = {"kind": "tag", "train": "speed"}
+day = 0 sleep, 5000 sit, 7000 train, 9000 walk, 12500 sit, 15000 walk, 17000 sleep
+
+[meet]
+{hips} Oh, a fan? No? A challenger? ...Also no? Then you're the most interesting person I've met today. I'm Suiryu. Undefeated. Well. Mostly. :: ¿Oh, un admirador? ¿No? ¿Un retador? ...¿Tampoco? Entonces eres la persona más interesante que he conocido hoy. Soy Suiryu. Invicto. Bueno. Casi.
+[hello]
+{wave} %s. Did I win something and forget to pick it up? :: %s. ¿Gané algo y olvidé recogerlo?
+(dawn) ...Do you know what time it is? I do. That's the problem. :: ...¿Sabes qué hora es? Yo sí. Ese es el problema.
+(won) {nod} Won, did you? Feels nice. The trick is to still like it the hundredth time. :: Ganaste, ¿no? Se siente bien. El truco es que te siga gustando a la centésima.
+(lost) {shoulder} You lost? Me too, once. Best thing that ever happened to my nose. :: ¿Perdiste? Yo también, una vez. Lo mejor que le pasó a mi nariz.
+(tired) You look like you need a nap. I'm a master of those, too. :: Tienes cara de necesitar una siesta. De eso también soy maestro.
+(mystyle) {nod} Void Fist! Look at you, hips and everything. :: ¡Puño del Vacío! Mírate, con cadera y todo.
+[how]
+Gorgeous, as you can see. Bored, as you can hear. :: Precioso, como ves. Aburrido, como oyes.
+[bye]
+{wave} Go on. I'll be here, resting heroically. :: Anda. Aquí estaré, descansando heroicamente.
+[story]
+{hips} I won my first tournament at fifteen. The prize was a pig. I gave it a name. That was the last time a prize meant anything. :: Gané mi primer torneo a los quince. El premio era un cerdo. Le puse nombre. Fue la última vez que un premio significó algo.
+{shrug} People told me to become a hero. I said: why? I'm strong so that I can do what I like. And what I like is lunch. :: Me decían que fuera héroe. Yo decía: ¿para qué? Soy fuerte para hacer lo que me gusta. Y lo que me gusta es almorzar.
+(bond1) {slump} Then monsters came to a tournament. Real ones. I fought until I couldn't see, and I begged somebody to come. I had never needed anyone before. I didn't know how to say it. :: Entonces llegaron monstruos a un torneo. De verdad. Peleé hasta que no veía y rogué que viniera alguien. Nunca había necesitado a nadie. No sabía cómo decirlo.
+(bond2) {nod} Two came who were weaker than me. They knew they'd lose. They came anyway. I've been training properly ever since. Tell nobody. :: Vinieron dos más débiles que yo. Sabían que perderían. Vinieron igual. Desde entonces entreno en serio. No se lo digas a nadie.
+[news]
+There's a tournament somewhere. There always is. I'm thinking of letting somebody else win. Thinking. :: Hay un torneo por ahí. Siempre hay uno. Estoy pensando en dejar ganar a otro. Pensando.
+[about:garou]
+{think} I've heard he's collecting champions. I've started locking my door. To keep him from getting hurt, of course. :: Dicen que colecciona campeones. Empecé a cerrar mi puerta con llave. Para que no se lastime él, claro.
+[about:might_guy]
+{shrug} He makes me run. I say no, and somehow we're already running. :: Me hace correr. Le digo que no y, no sé cómo, ya estamos corriendo.
+[about:silver_fang]
+{nod} The old man offered me tea and I couldn't land one kick on him. While he poured. :: El viejo me ofreció té y no pude acertarle ni una patada. Mientras lo servía.
+[teach]
+{think} You want to look this good? That'll take a while. Let's start with the kicks. :: ¿Quieres verte así de bien? Eso tarda. Empecemos por las patadas.
+[spar]
+{scratch} Mm. All right. I'd just got comfortable, though. :: Mm. Está bien. Aunque justo me había acomodado.
+[spar.begin]
+Make me open both eyes. :: Haz que abra los dos ojos.
+[spar.won]
+{laugh} Both eyes! You made me open both eyes! :: ¡Los dos ojos! ¡Me hiciste abrir los dos ojos!
+[words]
+{hips} Strong people are mostly people who decided it's going to be funny. Go and have a laugh. :: La gente fuerte es, sobre todo, gente que decidió que iba a ser divertido. Ve y ríete un rato.
+[method.what]
+{point} You want my way? Touch me. That's all. I won't hit you, I won't even take my hands out of my pockets. Just touch me. People cry, usually. :: ¿Quieres mi manera? Tócame. Nada más. No te pegaré, ni sacaré las manos de los bolsillos. Solo tócame. La gente suele llorar.
+[method.begin]
+Over here! :: ¡Por aquí!
+[method.won]
+{laugh} All right, all right! That tickles! You cut my corners. Good hips. :: ¡Ya, ya! ¡Haces cosquillas! Me cerraste las esquinas. Buena cadera.
+[method.lost]
+{wave} Nope! You ran to where I was. I'm never there. Run to where I'd like to be. :: ¡Nop! Corriste a donde yo estaba. Nunca estoy ahí. Corre a donde me gustaría estar.
+[gift]
+{nod} I used to think strength was for doing whatever I want. Turns out I want to give you this. Strange, hm? Here: how to hit without getting tired of it. :: Yo creía que la fuerza era para hacer lo que quisiera. Resulta que quiero darte esto. Raro, ¿no? Toma: cómo golpear sin cansarte de hacerlo.
+[street]
+Mm? I'm training. Breathing is training. :: ¿Mm? Estoy entrenando. Respirar es entrenar.
+Nice walk you've got. Seven out of ten. :: Bonito andar. Siete de diez.
+[asks]
+? {think} Be honest. Strong, rich or loved. You only get one. :: Sé honesto. Fuerte, rico o querido. Solo uno.
+> 2 want=loved | Loved. :: Querido. => Huh. I'd have laughed at that, a few years ago. Loudly. :: Huh. Hace unos años me habría reído de eso. Muy fuerte.
+> 1 want=strong | Strong. :: Fuerte. => Classic. I have it, it's nice. It doesn't answer when you talk to it, though. :: Clásico. Yo la tengo, está bien. Aunque no contesta cuando le hablas.
+> 1 want=rich | Rich. :: Rico. => Finally somebody honest! Lunch is on you. :: ¡Por fin alguien honesto! Tú pagas el almuerzo.

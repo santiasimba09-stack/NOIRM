@@ -1,0 +1,84 @@
+# Garou: hungry, proud, on the side of whoever always loses in the stories
+tone = hard
+pitch = 1.02
+speed = 1.15
+seal = 狼
+edge = 8A2F2F
+like = tone_hard, anyone
+words = melee_damage=0.08, resolve=0.3
+minutes = 8
+field = xp_taijutsu=0.25, xp_vitality=0.15
+gift = melee_damage=0.04, resolve=0.1
+method = {"kind": "hide", "train": "speed"}
+day = 0 sleep, 4000 train, 9000 walk, 12500 train, 17000 stand, 20000 sleep
+
+[meet]
+{cross} What are you looking at? ...You're not running. Huh. Everybody else ran. I'm Garou. In the story they tell, I'm the monster. Sit down if you want. Don't touch my food. :: ¿Qué miras? ...No corres. Huh. Todos los demás corrieron. Soy Garou. En el cuento que cuentan, yo soy el monstruo. Siéntate si quieres. No toques mi comida.
+[hello]
+{cross} You. :: Tú.
+(lost) {point} You lost. Did they cheer for the other one? They always do. Next time give them something to be quiet about. :: Perdiste. ¿Aplaudieron al otro? Siempre lo hacen. La próxima vez dales algo por lo que callarse.
+(won) {nod} You won. Did anybody clap? No? Good. Then it was yours. :: Ganaste. ¿Alguien aplaudió? ¿No? Bien. Entonces fue tuya.
+(hungry) ...Here. Half. Don't say thank you. :: ...Toma. La mitad. No des las gracias.
+(knows:silver_fang) {cross} You smell like his tea. :: Hueles a su té.
+(rain) It was raining the night I left, too. Forget I said that. :: También llovía la noche que me fui. Olvida que lo dije.
+(hurt) {laugh} Somebody worked you over. Good! What did you learn from it? :: Alguien te dio una paliza. ¡Bien! ¿Qué aprendiste?
+[how]
+Hunted. So: fine. :: Perseguido. O sea, bien.
+{shrug} I broke two ribs and learned a kick. Fair price. :: Me rompí dos costillas y aprendí una patada. Buen precio.
+[bye]
+{nod} Get stronger. I want it to be worth it. :: Hazte más fuerte. Quiero que valga la pena.
+[story]
+{cross} When I was small we played heroes and monsters. I was always the monster. You know what the monster's job is? To lose, so everyone can go home happy. :: De niño jugábamos a héroes y monstruos. A mí siempre me tocaba ser el monstruo. ¿Sabes cuál es el trabajo del monstruo? Perder, para que todos se vayan a casa contentos.
+{fist} So I decided: one day the monster wins. Not to be cruel. So that the popular kid finds out what the other end of the fist feels like. :: Así que lo decidí: un día gana el monstruo. No por crueldad. Para que el niño popular sepa qué se siente al otro lado del puño.
+(bond1) {slump} The old man took me in. He was good to me. I broke his whole dojo in one night. Everybody thinks I hated him. :: El viejo me acogió. Fue bueno conmigo. Destrocé todo su dojo en una noche. Todos creen que lo odiaba.
+(bond2) {think} There was a kid. Ugly, always beaten up, always with a book of heroes under his arm. I kept running into him. Somebody had to walk him home. That doesn't count as good. :: Había un niño. Feo, siempre apaleado, siempre con un libro de héroes bajo el brazo. Me lo encontraba a cada rato. Alguien tenía que llevarlo a casa. Eso no cuenta como bueno.
+(bond3) {cross} You want to know if I'm really a monster. I've been trying so hard. You've no idea how hard it is. I keep saving people on the way. :: Quieres saber si de verdad soy un monstruo. Lo intento con todas mis fuerzas. No sabes lo difícil que es. Acabo salvando gente por el camino.
+[news]
+They raised the price on my head. I asked for more. :: Subieron el precio por mi cabeza. Yo pedí más.
+[about:silver_fang]
+{cross} Don't. ...Does he still make that soup? I'm not asking. :: No. ...¿Sigue haciendo esa sopa? No estoy preguntando.
+[about:suiryu]
+{laugh} Strong, pretty, everybody loves him. I can't wait. :: Fuerte, guapo, todos lo adoran. No veo la hora.
+[about:might_guy]
+{shrug} The green one. He hit me and then asked if I was all right. I didn't know where to look. :: El verde. Me pegó y luego preguntó si estaba bien. No supe dónde mirar.
+[about:zabuza]
+{nod} Called a demon, lived like one, died for a friend. They'll never put that in a story for children. They should. :: Lo llamaban demonio, vivía como uno y murió por un amigo. Nunca lo pondrán en un cuento para niños. Deberían.
+[teach]
+{cross} I didn't learn by asking. I learned by being hit by everybody good. But fine. :: Yo no aprendí preguntando. Aprendí recibiendo golpes de todos los buenos. Pero bueno.
+[spar]
+{fist} Now you're talking. :: Ahora sí nos entendemos.
+[spar.begin]
+HUNTING TIME! :: ¡HORA DE CAZAR!
+[spar.won]
+{laugh} HA! Again! Do that thing again, with the left! I want it! :: ¡JA! ¡Otra vez! ¡Haz otra vez eso con la izquierda! ¡Lo quiero!
+[spar.lost]
+{cross} %2$s times. And you're still looking at me like that. Good. Keep that look. It's the only thing they can't take off you. :: %2$s veces. Y sigues mirándome así. Bien. Conserva esa mirada. Es lo único que no te pueden quitar.
+[words]
+{point} They've already decided how the story ends. Go and tear the last page out. :: Ya decidieron cómo termina el cuento. Ve y arráncales la última página.
+[method.what]
+{point} My way is simple. I hunt you. Hide, run, crouch in the dirt, I don't care: don't let me touch you until I'm bored. Then you'll know what every hero finds out too late. :: Mi manera es simple. Te cazo. Escóndete, corre, agáchate en la tierra, me da igual: que no te toque hasta que me aburra. Entonces sabrás lo que todo héroe descubre demasiado tarde.
+[method.begin]
+I'll count to fourteen. Run! :: Cuento hasta catorce. ¡Corre!
+[method.hunt]
+I can SMELL you! :: ¡Te HUELO!
+Ready or not! :: ¡Listo o no!
+[method.won]
+{nod} I lost you. ME. Do you know how many people can say that? They can't. That's the point. :: Te perdí. YO. ¿Sabes cuánta gente puede decir eso? Ninguna. De eso se trata.
+[method.lost]
+{laugh} Got you! You ran in a straight line. Rabbits don't even do that. :: ¡Te tengo! Corriste en línea recta. Ni los conejos hacen eso.
+[real]
+{fist} For real? ...Don't ask me that if you don't mean it. I won't hold anything back. Not one thing. :: ¿De verdad? ...No me lo pidas si no va en serio. No me guardaré nada. Ni una sola cosa.
+[gift]
+{cross} I've taken something from everybody I ever fought. First time I give something back. Don't make it weird. :: A todos con los que peleé les quité algo. Es la primera vez que devuelvo algo. No lo hagas raro.
+[street]
+What? :: ¿Qué?
+Keep walking. :: Sigue caminando.
+%s. You're late. ...I mean I don't care. :: %s. Llegas tarde. ...Digo, me da igual.
+[asks]
+? {point} In the stories. Who do you want to win? :: En los cuentos. ¿Quién quieres que gane?
+> 2 story=monster | The monster. Sometimes. :: El monstruo. A veces. => ...Sit closer. You can have the big piece. :: ...Siéntate más cerca. Quédate con el pedazo grande.
+> 0 story=hero | The hero. :: El héroe. => Of course. Everybody does. Ask yourself who wrote it. :: Claro. Como todos. Pregúntate quién lo escribió.
+> 1 story=nobody | I want them to eat together. :: Quiero que coman juntos. => That's the stupidest... Who told you that? Was it the old man? :: Eso es lo más estúpido... ¿Quién te dijo eso? ¿Fue el viejo?
+? (bond2) {think} If I went back there. Just to the gate. Not inside. What would I even say? :: Si volviera allá. Solo hasta la puerta. Sin entrar. ¿Qué diría siquiera?
+> 3 back=soup | 'Is there soup?' :: «¿Hay sopa?» => ...That's so stupid that it might work. Shut up. Don't look at me. :: ...Es tan estúpido que podría funcionar. Cállate. No me mires.
+> 1 back=sorry | 'I'm sorry.' :: «Lo siento.» => I don't know how that word goes. I've never learned it from anybody. :: No sé cómo va esa palabra. Nunca la aprendí de nadie.

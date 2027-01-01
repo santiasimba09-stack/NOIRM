@@ -82,7 +82,7 @@ public final class GymHall {
                 return;
             }
             if (trains && owner.getRandom().nextInt(6) == 0) {
-                owner.say(Component.translatable("villager.noirm.gym.shout." + owner.getRandom().nextInt(LINES), player.getDisplayName()), 70);
+                owner.say(Component.translatable("villager.noirm.gym.shout." + owner.getRandom().nextInt(LINES), player.getDisplayName()));
                 level.playSound(null, owner.blockPosition(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1.2f, 0.7f);
                 return;
             }
@@ -93,7 +93,7 @@ public final class GymHall {
         boolean named = Records.of(level).held().values().stream().anyMatch(h -> h.player() && h.who().equals(player.getScoreboardName()));
         int strength = ShinobiCapability.get(player).map(d -> d.body().streak()).orElse(0);
         owner.say(named ? Component.translatable("villager.noirm.gym.champion", player.getDisplayName()) : !known ? Component.translatable("villager.noirm.gym.first")
-                : strength >= 3 ? Component.translatable("villager.noirm.gym.streak", player.getDisplayName(), strength) : Component.translatable("villager.noirm.gym.back", player.getDisplayName()), 90);
+                : strength >= 3 ? Component.translatable("villager.noirm.gym.streak", player.getDisplayName(), strength) : Component.translatable("villager.noirm.gym.back", player.getDisplayName()));
         level.playSound(null, owner.blockPosition(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1.2f, 0.7f);
         if (named) { // your name on the wall: you eat here for nothing
             ItemStack meal = new ItemStack(Dishes.ITEMS.get("beef_bowl").get());

@@ -1,0 +1,22 @@
+tone = warm
+pitch = 0.94
+speed = 0.9
+seal = 鐘
+edge = 9A7A2E
+like = villager, anyone
+gift = perception=0.08, parry_window=0.05
+method = {"kind": "chores", "chores": [["minecraft:copper_ingot", 8], ["minecraft:leather", 4], ["minecraft:candle", 2]]}
+[meet]
+Don't tell me. Tall, tired, something metal on the left side. ...I've been blind since I was nine, child, I'm not rude, I'm listening. Kane. I ring the bell. :: No me digas. Cansancio, prisa y algo de metal al lado izquierdo. ...Soy ciego desde los nueve años; no es grosería, estoy escuchando. Kane. Yo toco la campana.
+[chore.1]
+Eight copper ingots, to patch the bell. Knock each one and bring me only those that sing the same. :: Ocho lingotes de cobre, para remendar la campana. Golpea cada uno y tráeme solo los que canten igual.
+[chore.2]
+Four pieces of leather for the rope. Walk here at night, and don't use your eyes more than you have to. :: Cuatro cueros para la cuerda. Ven de noche, y no uses los ojos más de lo necesario.
+[chore.3]
+Two candles. They aren't for me. They're for you: light one, shut your eyes, and tell me when it goes out. :: Dos velas. No son para mí. Son para ti: enciende una, cierra los ojos y dime cuándo se apaga.
+[chore.thanks]
+{nod} You stopped rattling. :: Ya no haces tanto ruido.
+[gift]
+{bow} Eleven people have come to this tower to kill me. I heard all of them take the breath before. That's the moment: the breath before. Now listen to mine. ...There. You heard it. :: Once personas vinieron a esta torre a matarme. A todas les oí la respiración de antes. Ese es el momento: la respiración de antes. Ahora escucha la mía. ...Ahí. La oíste.
+[after]
+I knew it was you at the corner. :: Supe que eras tú desde la esquina.

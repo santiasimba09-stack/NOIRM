@@ -35,7 +35,7 @@ import java.util.List;
 /**
  * A canon master outside the classroom (docs/WAVE_MASTERS.md, sections A and D):
  * <ul>
- *   <li><b>The real fight:</b> hit them twice within {@link #PROVOKE_WINDOW} ticks outside a spar and they fight for
+ *   <li><b>The real fight:</b> asked for in words ({@link MasterTalk}), they fight for
  *       real at legend tier ({@code apprenticeship.boss}): their jutsu, substitution evasions, their summons at half
  *       health, a boss bar. Run ({@link #BOSS_LEASH}) or go down and they let you go. Killed, they're gone
  *       {@code return_days} days, and their killer gets no lessons for {@code grudge_days}.</li>
@@ -46,8 +46,6 @@ import java.util.List;
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class MasterBoss {
-    /** The second hit within this many ticks starts the real fight. */
-    public static final int PROVOKE_WINDOW = 200;
     /** Get this far away and the fight is over (they let you go). */
     public static final double BOSS_LEASH = 48;
     /** The boss bar shows to players this close. */
@@ -69,21 +67,7 @@ public final class MasterBoss {
 
     // ================================================================ provocation and the real fight
 
-    /** A player hit a calm canon master outside a spar: a warning, or (the second time) the real fight. True if handled. */
-    public static boolean provoked(MasterNinja master, Player player) {
-        MasterDefinition def = master.definition();
-        if (!Apprentices.isCanon(def) || master.isSparring() || !(player instanceof ServerPlayer)) {
-            return false;
-        }
-        if (master.provoke(player, PROVOKE_WINDOW)) {
-            startBoss(master, player);
-        } else {
-            player.displayClientMessage(Component.translatable("message.noirm.master.provoke_warn", master.getDisplayName())
-                    .withStyle(ChatFormatting.RED), true);
-        }
-        return true;
-    }
-
+    /** The real fight. Only ever asked for in words ({@link MasterTalk}): a punch too many after a spar starts nothing. */
     public static void startBoss(MasterNinja master, Player player) {
         MasterDefinition def = master.definition();
         if (!Apprentices.isCanon(def)) {

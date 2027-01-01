@@ -1,0 +1,220 @@
+{
+ "tone": "hard",
+ "pitch": 0.66,
+ "speed": 0.75,
+ "seal": "石",
+ "edge": "6B6458",
+ "like": [
+  "tone_hard",
+  "anyone"
+ ],
+ "words": {
+  "damage_taken": -0.07,
+  "resolve": 0.2
+ },
+ "minutes": 12,
+ "field": {
+  "xp_control": 0.2,
+  "xp_durability": 0.2
+ },
+ "gift": {
+  "damage_taken": -0.03,
+  "chakra_regen": 0.05
+ },
+ "method": {
+  "kind": "still",
+  "train": "durability"
+ },
+ "day": [
+  {
+   "from": 0,
+   "do": "sit"
+  },
+  {
+   "from": 9000,
+   "do": "walk"
+  },
+  {
+   "from": 10500,
+   "do": "sit"
+  },
+  {
+   "from": 16000,
+   "do": "sleep"
+  }
+ ],
+ "topics": {
+  "meet": [
+   {
+    "id": "meet.1",
+    "do": "nod"
+   }
+  ],
+  "hello": [
+   {
+    "id": "hello.1",
+    "do": "nod"
+   },
+   {
+    "id": "hello.2",
+    "if": [
+     "newday"
+    ]
+   },
+   {
+    "id": "hello.3",
+    "if": [
+     "rain"
+    ]
+   },
+   {
+    "id": "hello.4",
+    "if": [
+     "tired"
+    ]
+   },
+   {
+    "id": "hello.5",
+    "if": [
+     "weights"
+    ]
+   }
+  ],
+  "how": [
+   {
+    "id": "how.1"
+   }
+  ],
+  "bye": [
+   {
+    "id": "bye.1",
+    "do": "nod"
+   }
+  ],
+  "story": [
+   {
+    "id": "story.1"
+   },
+   {
+    "id": "story.2",
+    "if": [
+     "bond1"
+    ]
+   },
+   {
+    "id": "story.3",
+    "if": [
+     "bond2"
+    ],
+    "do": "slump"
+   },
+   {
+    "id": "story.4",
+    "if": [
+     "bond3"
+    ],
+    "do": "nod"
+   }
+  ],
+  "news": [
+   {
+    "id": "news.1"
+   }
+  ],
+  "about:jiraiya": [
+   {
+    "id": "about_jiraiya.1"
+   }
+  ],
+  "about:silver_fang": [
+   {
+    "id": "about_silver_fang.1",
+    "do": "nod"
+   }
+  ],
+  "about:taiko": [
+   {
+    "id": "about_taiko.1"
+   }
+  ],
+  "spar.no": [
+   {
+    "id": "spar.no.1",
+    "do": "shake"
+   }
+  ],
+  "words": [
+   {
+    "id": "words.1",
+    "do": "nod"
+   }
+  ],
+  "method.what": [
+   {
+    "id": "method.what.1",
+    "do": "nod"
+   }
+  ],
+  "method.begin": [
+   {
+    "id": "method.begin.1"
+   }
+  ],
+  "method.tempt": [
+   {
+    "id": "method.tempt.1"
+   },
+   {
+    "id": "method.tempt.2"
+   },
+   {
+    "id": "method.tempt.3"
+   }
+  ],
+  "method.won": [
+   {
+    "id": "method.won.1",
+    "do": "nod"
+   }
+  ],
+  "method.lost": [
+   {
+    "id": "method.lost.1",
+    "do": "shake"
+   }
+  ],
+  "gift": [
+   {
+    "id": "gift.1",
+    "do": "nod"
+   }
+  ],
+  "street": [
+   {
+    "id": "street.1"
+   }
+  ]
+ },
+ "asks": [
+  {
+   "id": "ask.1",
+   "answers": [
+    {
+     "id": "1",
+     "bond": 2.0,
+     "set": "up=slow"
+    },
+    {
+     "id": "2",
+     "bond": 0.0,
+     "set": "up=run"
+    },
+    {
+     "id": "3",
+     "bond": 1.0,
+     "set": "up=already"
+    }
+   ]
+  }
+ ]
+}

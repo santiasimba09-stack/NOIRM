@@ -102,7 +102,7 @@ public final class MistCamp {
     }
 
     /** A level, natural, dry 7x7 spot near {@code from}, or null. Never on anything somebody built. */
-    private static BlockPos spot(ServerLevel level, BlockPos from) {
+    static BlockPos spot(ServerLevel level, BlockPos from) {
         var random = level.getRandom();
         for (int i = 0; i < TRIES; i++) {
             double a = random.nextDouble() * Math.PI * 2;

@@ -3723,6 +3723,104 @@
     ]
    ]
   },
+  "slug_princess": {
+   "skin": [
+    [
+     "#f0c9a8",
+     1
+    ]
+   ],
+   "hair_style": [
+    [
+     "twin_tails",
+     1
+    ]
+   ],
+   "hair_color": [
+    [
+     "#e3cf8f",
+     1
+    ]
+   ],
+   "eyes": [
+    [
+     "sharp",
+     1
+    ]
+   ],
+   "eye_color": [
+    [
+     "#9a6a34",
+     1
+    ]
+   ],
+   "brows": [
+    [
+     "thin",
+     1
+    ]
+   ],
+   "shirt": [
+    [
+     "wrap",
+     1
+    ]
+   ],
+   "shirt_color": [
+    [
+     "#b9bec6",
+     1
+    ]
+   ],
+   "pants": [
+    [
+     "long",
+     1
+    ]
+   ],
+   "pants_color": [
+    [
+     "#2b3550",
+     1
+    ]
+   ],
+   "wraps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "mark": [
+    [
+     "diamond",
+     1
+    ]
+   ],
+   "accessory": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory_color": [
+    [
+     "#1f2638",
+     3
+    ],
+    [
+     "#22252b",
+     3
+    ],
+    [
+     "#3a3f48",
+     2
+    ],
+    [
+     "#2c2330",
+     1
+    ]
+   ]
+  },
   "void_master": {
    "skin": [
     [
@@ -11279,6 +11377,14 @@
    "beard": "moustache",
    "strength": "2",
    "detail": "crows_feet"
+  },
+  "slug_princess": {
+   "jaw": "heart",
+   "nose": "small",
+   "mouth": "neutral",
+   "lashes": "long",
+   "strength": "1",
+   "eyes": "keen"
   },
   "void_master": {
    "jaw": "square",

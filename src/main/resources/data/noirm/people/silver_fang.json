@@ -1,0 +1,315 @@
+{
+ "tone": "warm",
+ "pitch": 0.78,
+ "speed": 0.85,
+ "seal": "流",
+ "edge": "5C7C8A",
+ "like": [
+  "tone_warm",
+  "anyone"
+ ],
+ "words": {
+  "guard": 0.15,
+  "damage_taken": -0.05
+ },
+ "minutes": 10,
+ "field": {
+  "xp_taijutsu": 0.2,
+  "xp_durability": 0.15
+ },
+ "gift": {
+  "guard": 0.06,
+  "parry_window": 0.05
+ },
+ "method": {
+  "kind": "stones",
+  "train": "speed",
+  "with": "pebbles"
+ },
+ "day": [
+  {
+   "from": 0,
+   "do": "train"
+  },
+  {
+   "from": 2500,
+   "do": "teach"
+  },
+  {
+   "from": 6000,
+   "do": "sit"
+  },
+  {
+   "from": 9000,
+   "do": "train"
+  },
+  {
+   "from": 11500,
+   "do": "walk"
+  },
+  {
+   "from": 13500,
+   "do": "sit"
+  },
+  {
+   "from": 16000,
+   "do": "sleep"
+  }
+ ],
+ "topics": {
+  "meet": [
+   {
+    "id": "meet.1",
+    "do": "bow"
+   }
+  ],
+  "hello": [
+   {
+    "id": "hello.1",
+    "do": "nod"
+   },
+   {
+    "id": "hello.2",
+    "if": [
+     "mystyle"
+    ],
+    "do": "nod"
+   },
+   {
+    "id": "hello.3",
+    "if": [
+     "rain"
+    ]
+   },
+   {
+    "id": "hello.4",
+    "if": [
+     "knows:garou"
+    ],
+    "do": "slump"
+   },
+   {
+    "id": "hello.5",
+    "if": [
+     "hurt"
+    ],
+    "do": "shake"
+   }
+  ],
+  "how": [
+   {
+    "id": "how.1",
+    "do": "laugh"
+   }
+  ],
+  "bye": [
+   {
+    "id": "bye.1",
+    "do": "bow"
+   }
+  ],
+  "story": [
+   {
+    "id": "story.1",
+    "do": "laugh"
+   },
+   {
+    "id": "story.2",
+    "do": "open"
+   },
+   {
+    "id": "story.3",
+    "if": [
+     "bond1"
+    ],
+    "do": "slump"
+   },
+   {
+    "id": "story.4",
+    "if": [
+     "bond2"
+    ],
+    "do": "think"
+   },
+   {
+    "id": "story.5",
+    "if": [
+     "bond3"
+    ],
+    "do": "shoulder"
+   }
+  ],
+  "news": [
+   {
+    "id": "news.1"
+   }
+  ],
+  "about:garou": [
+   {
+    "id": "about_garou.1",
+    "do": "slump"
+   }
+  ],
+  "about:might_guy": [
+   {
+    "id": "about_might_guy.1",
+    "do": "laugh"
+   }
+  ],
+  "about:suiryu": [
+   {
+    "id": "about_suiryu.1",
+    "do": "think"
+   }
+  ],
+  "about:stone_hermit": [
+   {
+    "id": "about_stone_hermit.1",
+    "do": "nod"
+   }
+  ],
+  "teach": [
+   {
+    "id": "teach.1",
+    "do": "nod"
+   }
+  ],
+  "pupils": [
+   {
+    "id": "pupils.1",
+    "do": "laugh"
+   }
+  ],
+  "spar": [
+   {
+    "id": "spar.1",
+    "do": "nod"
+   }
+  ],
+  "spar.begin": [
+   {
+    "id": "spar.begin.1"
+   }
+  ],
+  "spar.won": [
+   {
+    "id": "spar.won.1",
+    "do": "laugh"
+   }
+  ],
+  "spar.lost": [
+   {
+    "id": "spar.lost.1",
+    "do": "shoulder"
+   }
+  ],
+  "words": [
+   {
+    "id": "words.1",
+    "do": "nod"
+   }
+  ],
+  "method.what": [
+   {
+    "id": "method.what.1",
+    "do": "point"
+   }
+  ],
+  "method.begin": [
+   {
+    "id": "method.begin.1"
+   }
+  ],
+  "method.won": [
+   {
+    "id": "method.won.1",
+    "do": "nod"
+   }
+  ],
+  "method.lost": [
+   {
+    "id": "method.lost.1",
+    "do": "shake"
+   }
+  ],
+  "gift": [
+   {
+    "id": "gift.1",
+    "do": "bow"
+   }
+  ],
+  "street": [
+   {
+    "id": "street.1"
+   },
+   {
+    "id": "street.2"
+   }
+  ],
+  "drill": [
+   {
+    "id": "drill.1"
+   },
+   {
+    "id": "drill.2"
+   },
+   {
+    "id": "drill.3"
+   }
+  ]
+ },
+ "asks": [
+  {
+   "id": "ask.1",
+   "do": "think",
+   "answers": [
+    {
+     "id": "1",
+     "bond": 2.0,
+     "set": "break=balance"
+    },
+    {
+     "id": "2",
+     "bond": 0.0,
+     "set": "break=arm"
+    },
+    {
+     "id": "3",
+     "bond": 1.0,
+     "set": "break=nothing"
+    }
+   ]
+  },
+  {
+   "id": "ask.2",
+   "if": [
+    "bond1"
+   ],
+   "do": "slump",
+   "answers": [
+    {
+     "id": "1",
+     "bond": 3.0,
+     "set": "garou=home"
+    },
+    {
+     "id": "2",
+     "bond": 1.0,
+     "set": "garou=stop"
+    }
+   ]
+  }
+ ],
+ "pupils": [
+  {
+   "name": "Charo",
+   "look": "generic:11aa",
+   "tone": "pupil_lazy"
+  },
+  {
+   "name": "Ichika",
+   "look": "generic:52b0",
+   "tone": "pupil_proud"
+  }
+ ]
+}

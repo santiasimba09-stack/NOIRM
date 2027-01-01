@@ -1,0 +1,143 @@
+# People who don't waste words: the Hermit, Tsunade, Garou, the swordsman
+tone = hard
+
+[hello]
+(asleep) ...You had better be on fire. :: ...Más vale que te estés quemando.
+{nod} %s. :: %s.
+(again) You again. :: Otra vez tú.
+(long) You took your time. :: Te tomaste tu tiempo.
+(hurt) {cross} You're bleeding on my floor. :: Me estás manchando el suelo de sangre.
+(hungry) Your stomach is louder than you are. Eat. :: Tu estómago hace más ruido que tú. Come.
+(dark) It's late. This had better be good. :: Es tarde. Más vale que sea importante.
+(rain) You're dripping. :: Estás goteando.
+(won) {nod} You won. Don't get used to it. :: Ganaste. No te acostumbres.
+(lost) {cross} You lost. Good. Now you'll listen. :: Perdiste. Bien. Ahora vas a escuchar.
+(tired) You can hardly stand. Talk fast. :: Apenas te tienes en pie. Habla rápido.
+[how]
+Alive. :: Con vida.
+{shrug} Why? :: ¿Por qué?
+Same as yesterday. :: Igual que ayer.
+[bye]
+Go. :: Vete.
+{nod} Don't die. :: No te mueras.
+Close the door. There is none? Then go quietly. :: Cierra la puerta. ¿No hay? Entonces vete en silencio.
+[teach]
+{cross} Ask for something I can answer. :: Pide algo que pueda responder.
+[spar]
+{fist} Finally. How? :: Por fin. ¿Cómo?
+[spar.begin]
+Now! :: ¡Ahora!
+[spar.hurt]
+{shake} I don't hit what is already broken. Heal. :: No golpeo lo que ya está roto. Cúrate.
+[spar.won]
+{nod} %1$s to %2$s. Yours. :: %1$s a %2$s. Tuya.
+Hm. You've changed. :: Hm. Has cambiado.
+[spar.lost]
+{cross} %2$s times. Count them tonight when they hurt. :: %2$s veces. Cuéntalas esta noche cuando duelan.
+Mine. Again tomorrow. :: Mía. Mañana otra vez.
+[untouched.won]
+{nod} Nothing. I hit nothing. Good. :: Nada. No le di a nada. Bien.
+[untouched.lost]
+{shake} Dead three times. :: Muerto tres veces.
+[serious.won]
+{bow} ...Good. :: ...Bien.
+[serious.lost]
+{help} You're still breathing. Most aren't. :: Sigues respirando. La mayoría no.
+[test.won]
+{nod} Enough. You'll do. :: Basta. Servirás.
+[test.lost]
+{shake} No. Come back stronger, or don't. :: No. Vuelve más fuerte, o no vuelvas.
+[help]
+Get up. :: Levántate.
+[catch]
+{shake} It's over. Hands down. :: Se acabó. Baja las manos.
+Enough. :: Basta.
+[punch]
+{shake} If you want a fight, use your mouth first. :: Si quieres pelear, usa primero la boca.
+[words]
+{point} Don't be brave. Be first. :: No seas valiente. Sé el primero.
+You know what you're doing. So do it. :: Sabes lo que haces. Así que hazlo.
+[gift]
+{nod} I don't say this twice. You earned it. Take it and go. :: No lo digo dos veces. Te lo ganaste. Tómalo y vete.
+[eye.none]
+{cross} I haven't seen you fight. So I look at the body. :: No te he visto pelear. Así que miro el cuerpo.
+[good.parry]
+You parry. %1$s times. Keep that. :: Desvías. %1$s veces. Consérvalo.
+[good.dodge]
+You move. %1$s blows missed you. :: Te mueves. %1$s golpes fallaron.
+[good.guard]
+Your guard holds. %1$s of %2$s. :: Tu guardia aguanta. %1$s de %2$s.
+[good.sharp]
+You don't waste blows. %3$s%% land. :: No desperdicias golpes. Acierta el %3$s%%.
+[good.counter]
+You answer well. %1$s counters. :: Respondes bien. %1$s contraataques.
+[good.stands]
+{nod} You should have died there. You didn't. :: Ahí deberías haber muerto. No moriste.
+[good.calm]
+You keep your breath. :: Conservas el aliento.
+[good.heart]
+You're stubborn. That counts for something. :: Eres terco. Eso vale algo.
+[flaw.back]
+{point} Your back. %1$s of %2$s blows came from there. %4$s saw it. So did I. :: Tu espalda. %1$s de %2$s golpes vinieron de ahí. %4$s lo vio. Yo también.
+[flaw.left]
+{point} Your left side is dead. %1$s of %2$s. :: Tu lado izquierdo está muerto. %1$s de %2$s.
+[flaw.right]
+{point} Your right side is dead. %1$s of %2$s. :: Tu lado derecho está muerto. %1$s de %2$s.
+[flaw.open]
+{shake} You don't defend. %1$s of %2$s blows simply hit you. :: No te defiendes. %1$s de %2$s golpes te dieron sin más.
+[flaw.broken]
+{shake} You hide behind your arms until they break. %1$s times. :: Te escondes detrás de los brazos hasta que se rompen. %1$s veces.
+[flaw.greedy]
+{shake} Greedy. %1$s of %2$s blows hit you while you were swinging. :: Codicioso. %1$s de %2$s golpes te dieron mientras atacabas.
+[flaw.casting]
+{shake} Seals in front of a fist. %1$s times. Stupid. :: Sellos delante de un puño. %1$s veces. Estúpido.
+[flaw.breath]
+{cross} You gasp like a fish. %1$s of %2$s fights. :: Jadeas como un pez. %1$s de %2$s peleas.
+[flaw.empty]
+{cross} No chakra left, in %1$s of %2$s fights. Then you were just a coat with legs. :: Sin chakra en %1$s de %2$s peleas. A partir de ahí eras un abrigo con piernas.
+[flaw.same]
+{shake} The same opening. %1$s of %2$s. I'd kill you on the second. :: La misma entrada. %1$s de %2$s. Yo te mataría en la segunda.
+[flaw.nojutsu]
+{cross} %2$s fights and no jutsu. Did you forget them at home? :: %2$s peleas y ningún jutsu. ¿Los olvidaste en casa?
+[flaw.onlyjutsu]
+{cross} %1$s jutsu, %2$s blows. What do you do when the chakra is gone? :: %1$s jutsus, %2$s golpes. ¿Qué haces cuando se acaba el chakra?
+[flaw.jutsuhits]
+{point} You stand in front of jutsu and watch. %1$s of %2$s hits. :: Te paras delante de los jutsus a mirar. %1$s de %2$s golpes.
+[flaw.thrown]
+{point} %1$s of %2$s hits were thrown at you. You let them. :: %1$s de %2$s golpes te los lanzaron. Y tú los dejaste.
+[flaw.wild]
+{shake} You swing at nothing. %1$s of %2$s. :: Golpeas a la nada. %1$s de %2$s.
+[flaw.still]
+{point} You don't move. %1$s of %2$s blows hit a statue. :: No te mueves. %1$s de %2$s golpes le dieron a una estatua.
+[flaw.legs]
+{point} Weak legs. :: Piernas débiles.
+[flaw.arms]
+{point} Weak arms. :: Brazos débiles.
+[flaw.heart]
+{point} One good hit and you're done. Build a body. :: Un buen golpe y se acabó. Constrúyete un cuerpo.
+[flaw.control]
+{point} Your chakra leaks. :: Se te escapa el chakra.
+[plan.begin]
+%1$s. Go. :: %1$s. Ve.
+[plan.going]
+{cross} %2$s of %3$s. %4$s days. Why are you here? :: %2$s de %3$s. %4$s días. ¿Qué haces aquí?
+[plan.other]
+{shake} One thing at a time. You owe %5$s: %2$s of %3$s. :: Una cosa a la vez. Le debes a %5$s: %2$s de %3$s.
+[plan.late]
+{cross} Too late. Again, from the start. :: Demasiado tarde. Otra vez, desde el principio.
+[plan.dropped]
+{shrug} Your skin, not mine. :: Es tu pellejo, no el mío.
+[plan.refused]
+{shrug} Then why ask? :: ¿Entonces para qué preguntas?
+[plan.denied]
+{cross} %4$s would disagree. :: %4$s no estaría de acuerdo.
+[plan.done]
+{nod} Good. :: Bien.
+[plan.done_other]
+{nod} %s's work. It shows. :: Trabajo de %s. Se nota.
+[plan.better]
+%1$s%% before. %2$s%% now. That's what work does. :: %1$s%% antes. %2$s%% ahora. Eso hace el trabajo.
+[plan.same]
+%1$s%%, %2$s%%. You did it. You haven't understood it. :: %1$s%%, %2$s%%. Lo hiciste. No lo has entendido.
+[plan.worse]
+{shake} %1$s%% before, %2$s%% now. Worse. Think about that. :: %1$s%% antes, %2$s%% ahora. Peor. Piénsalo.

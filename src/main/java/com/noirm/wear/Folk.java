@@ -155,6 +155,9 @@ public final class Folk {
 
     /** What a ninja wears under and beside their gear; nothing for the ones with a look of their own. */
     public static String of(SparringNinja ninja) {
+        if (ninja instanceof com.noirm.entity.MasterNinja master) {
+            return master.definition() == null ? "" : master.definition().wear().trim().replaceAll(" +", ";");
+        }
         if (!ninja.gearRolled() || ninja.isSimCopy() || ninja.getClass() != SparringNinja.class || NinjaLook.ownFace(ninja.outfit()) || ninja.clanId().startsWith(com.noirm.gear.ClanOutfits.TEST_PREFIX)) {
             return "";
         }

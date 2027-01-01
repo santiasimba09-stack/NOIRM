@@ -109,11 +109,32 @@ public final class Spar {
         m.ninja.stopFighting();
         m.ninja.setLastHurtByMob(null);
         player.setLastHurtByMob(null);
+        QUIET.put(m.ninja, new Quiet(player.getUUID(), player.level().getGameTime() + PEACE));
         m.ninja.setHealth(Math.max(m.ninja.getHealth(), m.ninja.getMaxHealth() * 0.6f));
         player.setHealth(Math.max(player.getHealth(), player.getMaxHealth() * 0.5f));
         player.sendSystemMessage(Component.translatable(won ? "clan.noirm.spar.won" : "clan.noirm.spar.lost", m.ninja.getDisplayName()).withStyle(won ? ChatFormatting.GOLD : ChatFormatting.GRAY));
         player.level().playSound(null, player.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1f, won ? 1.6f : 0.8f);
         m.end.accept(won);
+    }
+
+    /** After a friendly fight the last blows still in the air hurt nobody, and nobody takes them for a new fight. */
+    public static final int PEACE = 200;
+
+    private record Quiet(UUID player, long until) {}
+
+    private static final Map<SparringNinja, Quiet> QUIET = com.noirm.data.BodyMaps.weak();
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void sparPeace(net.minecraftforge.event.entity.living.LivingAttackEvent event) {
+        Entity by = event.getSource().getEntity(), hit = event.getEntity();
+        if (hit.level().isClientSide() || by == null || QUIET.isEmpty()) {
+            return;
+        }
+        SparringNinja n = hit instanceof SparringNinja a ? a : by instanceof SparringNinja b ? b : null;
+        Quiet q = n == null ? null : QUIET.get(n);
+        if (q != null && hit.level().getGameTime() < q.until && q.player.equals((n == hit ? by : hit).getUUID()) && !sparring(n)) {
+            event.setCanceled(true);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

@@ -1,0 +1,71 @@
+{
+ "tone": "warm",
+ "pitch": 0.94,
+ "speed": 0.9,
+ "seal": "鐘",
+ "edge": "9A7A2E",
+ "like": [
+  "villager",
+  "anyone"
+ ],
+ "gift": {
+  "perception": 0.08,
+  "parry_window": 0.05
+ },
+ "method": {
+  "kind": "chores",
+  "chores": [
+   [
+    "minecraft:copper_ingot",
+    8
+   ],
+   [
+    "minecraft:leather",
+    4
+   ],
+   [
+    "minecraft:candle",
+    2
+   ]
+  ]
+ },
+ "topics": {
+  "meet": [
+   {
+    "id": "meet.1"
+   }
+  ],
+  "chore.1": [
+   {
+    "id": "chore.1.1"
+   }
+  ],
+  "chore.2": [
+   {
+    "id": "chore.2.1"
+   }
+  ],
+  "chore.3": [
+   {
+    "id": "chore.3.1"
+   }
+  ],
+  "chore.thanks": [
+   {
+    "id": "chore.thanks.1",
+    "do": "nod"
+   }
+  ],
+  "gift": [
+   {
+    "id": "gift.1",
+    "do": "bow"
+   }
+  ],
+  "after": [
+   {
+    "id": "after.1"
+   }
+  ]
+ }
+}

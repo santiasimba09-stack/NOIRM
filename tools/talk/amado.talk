@@ -1,0 +1,59 @@
+# Amado: a tired engineer of people, black coffee and worse jokes
+tone = dry
+pitch = 0.9
+speed = 1.05
+seal = 科
+edge = 46606E
+like = tone_dry, anyone
+words = stat_xp=0.1, jutsu_cost=-0.05
+minutes = 12
+field = stat_xp=0.12
+gift = stat_xp=0.03, chakra_regen=0.04
+method = {"kind": "quiz", "train": "durability"}
+day = 0 stand, 5000 read, 8000 stand, 12000 walk, 14000 stand, 20000 sleep
+
+[meet]
+{scratch} You came down the stairs. So you can read a door that says 'danger' and not care. Good, that's half the job. Amado. I make things. Sometimes the things say good morning. :: Bajaste las escaleras. O sea que sabes leer una puerta que dice «peligro» y no te importa. Bien, eso es la mitad del trabajo. Amado. Fabrico cosas. A veces las cosas me dan los buenos días.
+[hello]
+{nod} %s. Don't lean on that. Or that. Stand... there. :: %s. No te apoyes en eso. Ni en eso. Párate... ahí.
+(hurt) I can replace that. I'm saying it as a friend. And as a salesman. :: Eso te lo puedo cambiar. Lo digo como amigo. Y como vendedor.
+(tired) Coffee? It's mostly solvent. :: ¿Café? Es casi todo disolvente.
+[how]
+I've slept four hours since Tuesday. It's Tuesday. A different one. :: He dormido cuatro horas desde el martes. Es martes. Otro.
+[story]
+I've always built what I was asked to. Then one day I read through the list of who was asking. :: Siempre construí lo que me pedían. Un día me puse a leer la lista de quiénes lo pedían.
+(bond1) {slump} I had a daughter. An illness took her, a very ordinary one. I've built twelve people since. I still can't build that one. :: Tuve una hija. Se la llevó una enfermedad muy común. Desde entonces he construido a doce personas. A ella todavía no puedo.
+(bond2) {think} You'll say it's wrong. You're probably right. Hand me that screwdriver. :: Dirás que está mal. Probablemente tengas razón. Pásame ese destornillador.
+[about:orochimaru]
+{shrug} He does it out of curiosity. I do it out of grief. I'm told that the results look the same. :: Él lo hace por curiosidad. Yo, por pena. Me dicen que los resultados se ven iguales.
+[about:medic_tsubaki]
+{nod} We argue by letter. She wins. I keep the letters. :: Discutimos por carta. Ella gana. Yo guardo las cartas.
+[about:shibi]
+Nanomachines, but with opinions. I'm jealous. :: Nanomáquinas, pero con opiniones. Me da envidia.
+[spar.no]
+{shake} Look at my knees. Now look at yours. No. :: Mira mis rodillas. Ahora mira las tuyas. No.
+[words]
+{think} I've run the numbers. You lose four times in ten. So be one of the other six. :: Hice los cálculos. Pierdes cuatro de cada diez. Así que sé una de las otras seis.
+[method.what]
+{scratch} My method is that I ask and you think. It's cheap, and nobody has to sign anything. Three questions. :: Mi método es que yo pregunto y tú piensas. Es barato y nadie tiene que firmar nada. Tres preguntas.
+[method.won]
+{nod} %1$s of %2$s. If you ever get tired of being hit, there's a chair here. :: %1$s de %2$s. Si algún día te cansas de que te peguen, aquí hay una silla.
+[method.lost]
+{shrug} %1$s of %2$s. Well, we know more than before. That's what we say when something explodes. :: %1$s de %2$s. Bueno, sabemos más que antes. Eso decimos cuando algo explota.
+[quiz.right]
+{nod} Correct. The light stays green. :: Correcto. La luz sigue verde.
+[quiz.wrong]
+{scratch} And that was the sprinkler. :: Y eso fue el rociador.
+[quiz]
+A machine works, and you don't know why. What do you do? :: Una máquina funciona y no sabes por qué. ¿Qué haces? | Stop it and find out. :: Pararla y averiguarlo. | Leave it alone. :: No tocarla. | Sell it. :: Venderla. | why: what works by accident also stops by accident. :: lo que funciona por accidente también se para por accidente.
+You want to know if a new pill helps. Who takes it? :: Quieres saber si una píldora nueva sirve. ¿Quién la toma? | Half of them, and nobody knows which half. :: La mitad, y nadie sabe qué mitad. | Everybody who is ill. :: Todos los enfermos. | Your best friend. :: Tu mejor amigo. | why: everybody feels better when somebody is watching. :: todos se sienten mejor cuando alguien los mira.
+An arm of steel is stronger than yours. What is it worse at? :: Un brazo de acero es más fuerte que el tuyo. ¿En qué es peor? | Getting stronger. :: En hacerse más fuerte. | Lifting. :: En levantar peso. | Hitting. :: En golpear. | why: yours repairs itself bigger every night. I've never managed that. :: el tuyo se repara más grande cada noche. Yo nunca lo he logrado.
+Two measurements disagree. Which one is right? :: Dos mediciones no coinciden. ¿Cuál es la correcta? | I measure again. :: Vuelvo a medir. | The newer one. :: La más nueva. | The one I like. :: La que me gusta. | why: the third one will be wrong too, but now you know by how much. :: la tercera también estará mal, pero ahora sabes por cuánto.
+[gift]
+{nod} I wrote you a manual. Of you. What to feed it, how long to cool it, when to stop. Everybody should have one. Most people get it too late. :: Te escribí un manual. De ti. Qué darle de comer, cuánto enfriarlo, cuándo parar. Todos deberían tener uno. A la mayoría le llega tarde.
+[street]
+If it beeps, it's fine. If it stops beeping, run. :: Si pita, está bien. Si deja de pitar, corre.
+[asks]
+? {think} I can make a copy of somebody who died. Same face, same laugh. It won't know it isn't them. Should I? :: Puedo hacer una copia de alguien que murió. La misma cara, la misma risa. No sabrá que no es esa persona. ¿Debería?
+> 2 copy=no | No. :: No. => ...You answered quickly. I've been on that question for nine years. :: ...Contestaste rápido. Yo llevo nueve años con esa pregunta.
+> 1 copy=yes | If you'd love them for who they are. :: Si la quisieras por quien es. => Hm. That's the part I hadn't calculated. :: Hm. Esa es la parte que no había calculado.

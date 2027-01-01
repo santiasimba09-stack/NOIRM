@@ -1,0 +1,70 @@
+{
+ "tone": "dry",
+ "pitch": 0.8,
+ "speed": 0.85,
+ "seal": "渡",
+ "edge": "3F6F86",
+ "like": [
+  "villager",
+  "anyone"
+ ],
+ "gift": {
+  "max_stamina": 8.0,
+  "xp_speed": 0.05
+ },
+ "method": {
+  "kind": "chores",
+  "chores": [
+   [
+    "minecraft:oak_planks",
+    12
+   ],
+   [
+    "minecraft:string",
+    8
+   ],
+   [
+    "minecraft:cod",
+    6
+   ]
+  ]
+ },
+ "topics": {
+  "meet": [
+   {
+    "id": "meet.1"
+   }
+  ],
+  "chore.1": [
+   {
+    "id": "chore.1.1"
+   }
+  ],
+  "chore.2": [
+   {
+    "id": "chore.2.1"
+   }
+  ],
+  "chore.3": [
+   {
+    "id": "chore.3.1"
+   }
+  ],
+  "chore.thanks": [
+   {
+    "id": "chore.thanks.1"
+   }
+  ],
+  "gift": [
+   {
+    "id": "gift.1",
+    "do": "bow"
+   }
+  ],
+  "after": [
+   {
+    "id": "after.1"
+   }
+  ]
+ }
+}

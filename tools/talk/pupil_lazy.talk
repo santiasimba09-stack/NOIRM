@@ -1,0 +1,24 @@
+tone = dry
+pitch = 1.14
+speed = 0.8
+seal = 弟
+edge = 7C8A5A
+like = tone_dry, anyone
+[meet]
+{scratch} Oh. Somebody who came here on purpose. :: Oh. Alguien que vino aquí a propósito.
+[hello]
+{wave} %s. Stand there a moment, would you? You're between me and the old man. Perfect. :: %s. ¿Te paras ahí un momento? Estás entre el viejo y yo. Perfecto.
+[how]
+Horizontal, if anybody would let me. :: Acostado, si alguien me dejara.
+[learn.ask]
+{think} I've got one thing. Before you block: ask if it's going to hit you at all. Half of them don't. Saves so much work. :: Tengo una sola cosa. Antes de cubrirte, pregúntate si de verdad te va a dar. La mitad no da. Ahorra muchísimo trabajo.
+[news]
+Soup tonight. That's all the news a man needs. :: Hoy hay sopa. No hace falta más noticia.
+[street]
+I'm flowing. This is what flowing looks like. :: Estoy fluyendo. Así se ve fluir.
+[spar]
+{shrug} Will it be quick? ...Fine. :: ¿Será rápido? ...Bueno.
+[spar.won]
+{shrug} You win. Can I lie here a bit? :: Ganaste. ¿Puedo quedarme aquí tirado un rato?
+[spar.lost]
+{scratch} Huh. I won. Don't tell him, he'll make me do it again. :: Huh. Gané. No le digas, me hará repetirlo.

@@ -1,0 +1,56 @@
+# Taiko of the Falls: a big drum of a man who sits under a waterfall and laughs
+tone = warm
+pitch = 0.72
+speed = 1.0
+seal = 滝
+edge = 3F7F96
+like = tone_warm, anyone
+words = resolve=0.4, genjutsu_resist=0.15
+minutes = 12
+field = xp_willpower=0.25, xp_control=0.15
+gift = genjutsu_resist=0.08, resolve=0.1
+method = {"kind": "still", "train": "reserves"}
+day = 0 sit, 4000 walk, 6000 sit, 11000 walk, 13000 sit, 17000 sleep
+
+[meet]
+{laugh} Hm-hm! Speak up! I've had water in my ears for thirty years! Taiko! And that behind me is the Falls! It's more famous than I am! :: ¡Hm-hm! ¡Habla fuerte! ¡Tengo agua en los oídos desde hace treinta años! ¡Taiko! ¡Y lo de atrás es la Cascada! ¡Es más famosa que yo!
+[hello]
+{laugh} WHAT? Oh, it's you, %s! :: ¿QUÉ? ¡Ah, eres tú, %s!
+(beast) {shoulder} Two of you again. Hello, %s. And hello, you, down there. :: Otra vez son dos. Hola, %s. Y hola a ti, ahí abajo.
+(rain) More water! Everybody is so generous today! :: ¡Más agua! ¡Hoy todos están tan generosos!
+(lost) {shoulder} You've brought somebody with you. He looks like you, only angrier. Sit. We'll talk to him together. :: Trajiste a alguien contigo. Se parece a ti, pero más enojado. Siéntate. Hablaremos con él entre los dos.
+[how]
+{laugh} Wrinkled! :: ¡Arrugado!
+[story]
+I was a war drummer. I drummed four hundred men up a hill. That's a strange sound, when they stop coming down again. :: Fui tambor de guerra. Hice subir a cuatrocientos hombres a una colina a golpe de tambor. Es un sonido extraño, cuando dejan de bajar.
+(bond1) {slump} After that I heard them every night. I came here because the Falls are louder. It took me a year to notice they weren't drowning the men out. They were letting them speak one at a time. :: Después los oía todas las noches. Vine porque la Cascada es más ruidosa. Tardé un año en notar que no los tapaba. Los dejaba hablar de uno en uno.
+(bond2) {nod} I know all four hundred names now. I say them in the morning. That's what people hear when they think that I'm singing. :: Ahora sé los cuatrocientos nombres. Los digo por la mañana. Eso oye la gente cuando cree que canto.
+[about:stone_hermit]
+{laugh} That man once told me a joke. I understood it eight years later! :: ¡Ese hombre me contó un chiste una vez! ¡Lo entendí ocho años después!
+[about:jiraiya]
+{scratch} He came to study the bathing spots. There are none. He stayed for the water, in the end. :: Vino a estudiar los lugares de baño. No hay. Al final se quedó por el agua.
+[spar.no]
+{laugh} Fight? Me? I'd sit on somebody and then feel sorry! :: ¿Pelear? ¿Yo? ¡Me sentaría encima de alguien y luego me daría pena!
+[words]
+{fist} Boom. Hear that? Boom. That's yours. Fight in time with that, not with theirs. :: Bum. ¿Lo oyes? Bum. Es el tuyo. Pelea al ritmo de ese, no al de ellos.
+[method.what]
+{open} Sit still with me! The mind is a monkey; first it screams, then it throws things, then it gets bored and sits on your lap! :: ¡Quédate quieto conmigo! La mente es un mono: primero grita, luego tira cosas, ¡y después se aburre y se te sienta en las piernas!
+[method.begin]
+Shhhhh! :: ¡Shhhhh!
+[method.tempt]
+%s! Your shoe! :: ¡%s! ¡Tu zapato!
+Did you lock the door this morning? :: ¿Cerraste la puerta esta mañana?
+Don't think about a red fox. :: No pienses en un zorro rojo.
+[method.won]
+{laugh} The monkey is asleep! Shh! Don't wake it! :: ¡El mono se durmió! ¡Shh! ¡No lo despiertes!
+[method.lost]
+{laugh} The monkey won! It wins against me twice a week! :: ¡Ganó el mono! ¡A mí me gana dos veces por semana!
+[gift]
+{shoulder} Put your hand here. Boom. That's four hundred and one. I've put you in the song, %s. While I'm singing, nothing gets into your head uninvited. :: Pon la mano aquí. Bum. Con ese van cuatrocientos uno. Te puse en la canción, %s. Mientras yo cante, nada entrará en tu cabeza sin permiso.
+[street]
+Hmmm-hm-hmmm... :: Hmmm-hm-hmmm...
+[asks]
+? {think} When it's completely quiet. What do you hear? :: Cuando todo está en silencio. ¿Qué oyes?
+> 2 quiet=someone | Somebody I miss. :: A alguien que extraño. => Good. Say good morning to them. They like it. :: Bien. Dale los buenos días. Les gusta.
+> 1 quiet=nothing | Nothing. :: Nada. => Really? ...Come and sit for a longer while. :: ¿De verdad? ...Ven y siéntate un rato más largo.
+> 1 quiet=you | You. You're very loud. :: A ti. Eres muy ruidoso. => HA HA! WHAT? :: ¡JA, JA! ¿QUÉ?

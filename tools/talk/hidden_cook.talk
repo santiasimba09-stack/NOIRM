@@ -1,0 +1,22 @@
+tone = warm
+pitch = 1.1
+speed = 1.2
+seal = 麺
+edge = B8562E
+like = villager, anyone
+gift = food_power=0.15, health_regen=0.05
+method = {"kind": "chores", "chores": [["minecraft:wheat", 16], ["minecraft:egg", 6], ["minecraft:bone", 8]]}
+[meet]
+In or out, you're letting the steam go! I'm Yuki. I make noodles. Nobody has ever asked why my knives are so good. :: ¡Adentro o afuera, que se escapa el vapor! Soy Yuki. Hago fideos. Nunca nadie me preguntó por qué mis cuchillos son tan buenos.
+[chore.1]
+I need sixteen wheat. Cut it all at the same height. Don't look at your hand, look at the next stalk. :: Necesito dieciséis de trigo. Córtalo todo a la misma altura. No mires la mano, mira el tallo que sigue.
+[chore.2]
+Six eggs! If one cracks, you held it. Don't hold things. Let them lie in your hand. :: ¡Seis huevos! Si uno se rompe, es que lo agarraste. No agarres las cosas. Deja que descansen en tu mano.
+[chore.3]
+Eight bones, for the broth. From something that didn't want to give them. :: Ocho huesos, para el caldo. De algo que no quería darlos.
+[chore.thanks]
+Lovely! Sit, eat. No, slower. Taste it. That's half of staying alive. :: ¡Qué bien! Siéntate, come. No, más despacio. Saboréalo. Eso es media supervivencia.
+[gift]
+{laugh} My kitchen fed the Third Army for eleven winters, and nobody ever got past me to the soup. You look, you don't grip, you take what you need: that's the whole style. And here is the recipe. :: Mi cocina alimentó al Tercer Ejército once inviernos, y nadie pasó nunca sobre mí para llegar a la sopa. Miras, no aprietas, tomas lo que necesitas: ese es todo el estilo. Y aquí está la receta.
+[after]
+You're thin. Sit. :: Estás flaco. Siéntate.

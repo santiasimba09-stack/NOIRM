@@ -1,0 +1,341 @@
+{
+ "tone": "plain",
+ "topics": {
+  "cure.back": [
+   {
+    "id": "cure.back.1",
+    "do": "point"
+   }
+  ],
+  "cure.left": [
+   {
+    "id": "cure.left.1",
+    "do": "point"
+   }
+  ],
+  "cure.right": [
+   {
+    "id": "cure.right.1",
+    "do": "point"
+   }
+  ],
+  "cure.open": [
+   {
+    "id": "cure.open.1",
+    "do": "fist"
+   }
+  ],
+  "cure.broken": [
+   {
+    "id": "cure.broken.1",
+    "do": "shake"
+   }
+  ],
+  "cure.greedy": [
+   {
+    "id": "cure.greedy.1",
+    "do": "point"
+   }
+  ],
+  "cure.casting": [
+   {
+    "id": "cure.casting.1",
+    "do": "think"
+   }
+  ],
+  "cure.breath": [
+   {
+    "id": "cure.breath.1"
+   }
+  ],
+  "cure.empty": [
+   {
+    "id": "cure.empty.1",
+    "do": "think"
+   }
+  ],
+  "cure.same": [
+   {
+    "id": "cure.same.1",
+    "do": "point"
+   }
+  ],
+  "cure.nojutsu": [
+   {
+    "id": "cure.nojutsu.1",
+    "do": "open"
+   }
+  ],
+  "cure.onlyjutsu": [
+   {
+    "id": "cure.onlyjutsu.1",
+    "do": "fist"
+   }
+  ],
+  "cure.jutsuhits": [
+   {
+    "id": "cure.jutsuhits.1",
+    "do": "point"
+   }
+  ],
+  "cure.thrown": [
+   {
+    "id": "cure.thrown.1",
+    "do": "point"
+   }
+  ],
+  "cure.wild": [
+   {
+    "id": "cure.wild.1",
+    "do": "think"
+   }
+  ],
+  "cure.still": [
+   {
+    "id": "cure.still.1",
+    "do": "point"
+   }
+  ],
+  "cure.legs": [
+   {
+    "id": "cure.legs.1"
+   }
+  ],
+  "cure.arms": [
+   {
+    "id": "cure.arms.1",
+    "do": "fist"
+   }
+  ],
+  "cure.heart": [
+   {
+    "id": "cure.heart.1"
+   }
+  ],
+  "cure.control": [
+   {
+    "id": "cure.control.1",
+    "do": "think"
+   }
+  ],
+  "busy": [
+   {
+    "id": "busy.1"
+   }
+  ],
+  "cut": [
+   {
+    "id": "cut.1"
+   },
+   {
+    "id": "cut.2"
+   }
+  ],
+  "no": [
+   {
+    "id": "no.1",
+    "do": "shake"
+   }
+  ],
+  "story.later": [
+   {
+    "id": "story.later.1"
+   }
+  ],
+  "story.end": [
+   {
+    "id": "story.end.1"
+   }
+  ],
+  "pupils": [
+   {
+    "id": "pupils.1"
+   }
+  ],
+  "news": [
+   {
+    "id": "news.1"
+   },
+   {
+    "id": "news.2",
+    "if": [
+     "rain"
+    ]
+   },
+   {
+    "id": "news.3"
+   }
+  ],
+  "method.tomorrow": [
+   {
+    "id": "method.tomorrow.1"
+   }
+  ],
+  "method.again": [
+   {
+    "id": "method.again.1",
+    "do": "nod"
+   }
+  ],
+  "method.all": [
+   {
+    "id": "method.all.1",
+    "do": "nod"
+   }
+  ],
+  "method.refused": [
+   {
+    "id": "method.refused.1",
+    "do": "shrug"
+   }
+  ],
+  "method.won": [
+   {
+    "id": "method.won.1",
+    "do": "nod"
+   }
+  ],
+  "method.lost": [
+   {
+    "id": "method.lost.1",
+    "do": "shake"
+   }
+  ],
+  "method.begin": [
+   {
+    "id": "method.begin.1"
+   }
+  ],
+  "method.tempt": [
+   {
+    "id": "method.tempt.1"
+   },
+   {
+    "id": "method.tempt.2"
+   },
+   {
+    "id": "method.tempt.3"
+   }
+  ],
+  "method.hunt": [
+   {
+    "id": "method.hunt.1"
+   }
+  ],
+  "method.caught": [
+   {
+    "id": "method.caught.1"
+   }
+  ],
+  "hello.plandone": [
+   {
+    "id": "hello.plandone.1",
+    "do": "nod"
+   }
+  ],
+  "test.begin": [
+   {
+    "id": "test.begin.1"
+   }
+  ],
+  "real": [
+   {
+    "id": "real.1",
+    "do": "shake"
+   }
+  ],
+  "real.no": [
+   {
+    "id": "real.no.1"
+   }
+  ],
+  "hello": [
+   {
+    "id": "hello.1"
+   }
+  ],
+  "how": [
+   {
+    "id": "how.1",
+    "do": "shrug"
+   }
+  ],
+  "bye": [
+   {
+    "id": "bye.1",
+    "do": "nod"
+   }
+  ],
+  "teach": [
+   {
+    "id": "teach.1",
+    "do": "nod"
+   }
+  ],
+  "street": [
+   {
+    "id": "street.1"
+   }
+  ],
+  "learn.tomorrow": [
+   {
+    "id": "learn.tomorrow.1"
+   }
+  ],
+  "learn.done": [
+   {
+    "id": "learn.done.1",
+    "do": "nod"
+   }
+  ],
+  "spar.hurt": [
+   {
+    "id": "spar.hurt.1",
+    "do": "shake"
+   }
+  ],
+  "spar.won": [
+   {
+    "id": "spar.won.1",
+    "do": "nod"
+   }
+  ],
+  "spar.lost": [
+   {
+    "id": "spar.lost.1",
+    "do": "help"
+   }
+  ],
+  "spar.begin": [
+   {
+    "id": "spar.begin.1"
+   }
+  ],
+  "wake": [
+   {
+    "id": "wake.1",
+    "do": "scratch"
+   }
+  ],
+  "jutsu.shown": [
+   {
+    "id": "jutsu.shown.1",
+    "do": "nod"
+   },
+   {
+    "id": "jutsu.shown.2",
+    "do": "point"
+   }
+  ],
+  "chore.thanks": [
+   {
+    "id": "chore.thanks.1"
+   }
+  ],
+  "after": [
+   {
+    "id": "after.1"
+   }
+  ]
+ }
+}

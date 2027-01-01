@@ -1,0 +1,70 @@
+{
+ "tone": "hard",
+ "pitch": 0.76,
+ "speed": 0.8,
+ "seal": "墓",
+ "edge": "5A5A66",
+ "like": [
+  "villager",
+  "anyone"
+ ],
+ "gift": {
+  "resolve": 0.12,
+  "genjutsu_resist": 0.05
+ },
+ "method": {
+  "kind": "chores",
+  "chores": [
+   [
+    "minecraft:poppy",
+    5
+   ],
+   [
+    "minecraft:cobblestone",
+    24
+   ],
+   [
+    "minecraft:bread",
+    3
+   ]
+  ]
+ },
+ "topics": {
+  "meet": [
+   {
+    "id": "meet.1"
+   }
+  ],
+  "chore.1": [
+   {
+    "id": "chore.1.1"
+   }
+  ],
+  "chore.2": [
+   {
+    "id": "chore.2.1"
+   }
+  ],
+  "chore.3": [
+   {
+    "id": "chore.3.1"
+   }
+  ],
+  "chore.thanks": [
+   {
+    "id": "chore.thanks.1"
+   }
+  ],
+  "gift": [
+   {
+    "id": "gift.1",
+    "do": "bow"
+   }
+  ],
+  "after": [
+   {
+    "id": "after.1"
+   }
+  ]
+ }
+}

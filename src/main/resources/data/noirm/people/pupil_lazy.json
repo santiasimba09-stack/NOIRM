@@ -1,0 +1,64 @@
+{
+ "tone": "dry",
+ "pitch": 1.14,
+ "speed": 0.8,
+ "seal": "弟",
+ "edge": "7C8A5A",
+ "like": [
+  "tone_dry",
+  "anyone"
+ ],
+ "topics": {
+  "meet": [
+   {
+    "id": "meet.1",
+    "do": "scratch"
+   }
+  ],
+  "hello": [
+   {
+    "id": "hello.1",
+    "do": "wave"
+   }
+  ],
+  "how": [
+   {
+    "id": "how.1"
+   }
+  ],
+  "learn.ask": [
+   {
+    "id": "learn.ask.1",
+    "do": "think"
+   }
+  ],
+  "news": [
+   {
+    "id": "news.1"
+   }
+  ],
+  "street": [
+   {
+    "id": "street.1"
+   }
+  ],
+  "spar": [
+   {
+    "id": "spar.1",
+    "do": "shrug"
+   }
+  ],
+  "spar.won": [
+   {
+    "id": "spar.won.1",
+    "do": "shrug"
+   }
+  ],
+  "spar.lost": [
+   {
+    "id": "spar.lost.1",
+    "do": "scratch"
+   }
+  ]
+ }
+}

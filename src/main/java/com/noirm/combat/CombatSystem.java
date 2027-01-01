@@ -1026,6 +1026,9 @@ public final class CombatSystem {
         FlowSystem.onStart(entity, state, id, move, dodgeCounter || riposte ? null : from); // positions, strings (and the depth)
         state.patternFrom = state.comboDepth > 0 ? from : null;
         PatternMemory.onAttack(entity, id, state.patternFrom); // ninjas fighting you remember your strings
+        if (entity instanceof Player who) {
+            com.noirm.talk.FightEye.swung(who, id, state.comboDepth == 0);
+        }
 
         if (target != null) {
             Sharingan.onAttackWindup(entity, target, Math.round(windup));
@@ -1646,6 +1649,9 @@ public final class CombatSystem {
             damage *= Math.max(0.5f, 1f - 0.1f * targetState.juggleHits);
         }
         if (guarded) {
+            if (target instanceof Player who) {
+                com.noirm.talk.FightEye.answered(who, attacker, "guard");
+            }
             boolean shield = !gentleFist && blocksWithShield(target, damage); // Gentle Fist goes through shields
             float pierce = hit.pierce();
             if (attackerState.feintArmed && style.feint().isPresent()) {
@@ -1670,6 +1676,10 @@ public final class CombatSystem {
             if (armour <= 0f || floored) {
                 stagger(target, targetState, floored ? Math.max(hit.hitstun(), KNOCKDOWN_TICKS) : hit.hitstun());
             }
+        }
+        boolean loaded = com.noirm.master.ChakraStrength.loads(attacker, hit.isHeavy() || hit.knockdown(), guarded); // Tsunade's fist
+        if (loaded) {
+            damage *= com.noirm.master.ChakraStrength.DAMAGE;
         }
         attackerState.feintArmed = false;
         if (hit.clinch() == CombatMove.Hit.Clinch.RELEASE && attackerState.clinchTarget == target) {
@@ -1711,6 +1721,10 @@ public final class CombatSystem {
         boolean great = com.noirm.weapon.WeaponFeel.great(attacker);
         if (great) {
             knockback *= com.noirm.weapon.WeaponFeel.GREAT_KNOCKBACK;
+        }
+        if (loaded) {
+            knockback = Math.max(0.6f, knockback) * com.noirm.master.ChakraStrength.THROW;
+            com.noirm.master.ChakraStrength.landed(attacker, target);
         }
         if (ender == CombatMove.Hit.Ender.SPLAT) {
             knockback = Math.max(knockback, ENDER_SPLAT_KNOCKBACK);
@@ -2128,6 +2142,7 @@ public final class CombatSystem {
         enterPhase(entity, state, CombatPhase.STAGGER, POSTURE_BREAK_STUN);
         state.markDirty();
         CombatEffects.postureBreak(entity);
+        com.noirm.talk.FightEye.broken(entity);
     }
 
     /** Breaks {@code target}'s posture outright, as {@code attacker}'s doing: the finisher's window opens (commands, tests). */

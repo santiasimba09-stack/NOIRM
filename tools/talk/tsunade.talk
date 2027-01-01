@@ -1,0 +1,85 @@
+# Tsunade: temper, dice, the best hands in the world, and two graves
+tone = hard
+pitch = 1.04
+speed = 1.1
+seal = 賭
+edge = 3E7D5A
+like = tone_hard, anyone
+words = max_health=4, melee_damage=0.06
+minutes = 10
+field = medical_power=0.2, xp_vitality=0.2
+gift = max_health=2, health_regen=0.05
+method = {"kind": "stones", "train": "durability", "with": "rocks"}
+day = 0 sleep, 4500 walk, 7000 stand, 10000 sit, 13000 stand, 19500 sleep
+
+[meet]
+{cross} If you're here to collect a debt, I'm not her. If you've come to play, sit down. ...Oh, you want to learn. Worse. Tsunade. Don't call me 'granny'. Somebody did, once. Once. :: Si vienes a cobrar una deuda, yo no soy ella. Si vienes a jugar, siéntate. ...Ah, quieres aprender. Peor. Tsunade. No me digas «abuela». Alguien lo hizo una vez. Una.
+[hello]
+{nod} %s. Lend me a hundred ryo. ...Never mind, I'd only lose it. :: %s. Préstame cien ryo. ...Olvídalo, solo los perdería.
+(hurt) {point} Come here. Hold still. ...Who stitched this, a carpenter? :: Ven acá. Quieto. ...¿Quién te cosió esto, un carpintero?
+(blood) {slump} ...Wash that off. Please. Before you come any closer. :: ...Lávate eso. Por favor. Antes de acercarte más.
+(won) You won? I had money on it. I'd bet against you. That's a compliment, I always lose. :: ¿Ganaste? Había apostado. En contra de ti. Es un cumplido, siempre pierdo.
+(dark) One more round. Then I'll sleep. :: Una ronda más. Después duermo.
+(clan:senju) {think} ...You have my grandfather's forehead. Stubborn as a door. :: ...Tienes la frente de mi abuelo. Terco como una puerta.
+[how]
+Winning. That's what worries me. :: Ganando. Eso es lo que me preocupa.
+[bye]
+{wave} Out. And eat meat! :: Fuera. ¡Y come carne!
+[story]
+My grandfather built a village and gave me a necklace. He also taught me dice. Two of those three were a mistake. :: Mi abuelo construyó una aldea y me dio un collar. También me enseñó a jugar a los dados. Dos de esas tres cosas fueron un error.
+{cross} In the war I said: every team needs a medic. They laughed, a whole room of them. I'd counted how many would still be alive. They stopped laughing when I read out the names. :: En la guerra dije: cada equipo necesita un médico. Se rieron, toda una sala. Yo había contado cuántos seguirían vivos. Dejaron de reírse cuando leí los nombres.
+(bond1) {slump} I gave that necklace to my little brother. The next day, he was twelve forever. Then I gave it to a man I loved. I don't give presents now. :: Ese collar se lo di a mi hermanito. Al día siguiente tuvo doce años para siempre. Después se lo di a un hombre al que amaba. Ya no hago regalos.
+(bond2) {think} After that I couldn't look at blood. The best medic alive, sick at the sight of it. So I drank, and I rolled dice, for twenty years. You may laugh. I do. :: Después de eso no podía ver sangre. La mejor médica del mundo, mareada al verla. Así que bebí y tiré los dados veinte años. Puedes reírte. Yo lo hago.
+(bond3) {fist} Then a loud brat bet me his whole dream that he'd learn a jutsu in a week. I've never been so glad to lose. :: Entonces un mocoso gritón me apostó todo su sueño a que aprendería un jutsu en una semana. Nunca me alegré tanto de perder.
+[news]
+There's a new dice house down the road. I've been asked not to come. That's how I know it's good. :: Hay una casa de dados nueva por el camino. Me pidieron que no vaya. Por eso sé que es buena.
+[about:jiraiya]
+{cross} An idiot. A pervert. ...He's always there when it matters, and he always makes a joke of it, so that you don't have to thank him. :: Un idiota. Un pervertido. ...Siempre está cuando importa, y siempre lo vuelve un chiste, para que no tengas que darle las gracias.
+[about:orochimaru]
+{shake} We had the same teacher. I healed his hands once, when we were fourteen. I think about that. :: Tuvimos el mismo maestro. Una vez le curé las manos, a los catorce. Pienso en eso.
+[about:might_guy]
+He broke his leg and ran here on it, to save me the walk. :: Se rompió una pierna y vino corriendo con ella, para ahorrarme el camino.
+[about:medic_tsubaki]
+{nod} She sends me corrections to my own book. She's right, too. Don't tell her. :: Me manda correcciones a mi propio libro. Y tiene razón. No se lo digas.
+[teach]
+{cross} Fists or healing? It's the same thing: knowing exactly where. :: ¿Puños o curar? Es lo mismo: saber exactamente dónde.
+[spar]
+{fist} With one finger, or do you want to fly? :: ¿Con un dedo, o quieres volar?
+[spar.begin]
+Brace yourself. :: Agárrate.
+[test.begin]
+I'll use one finger. Maybe two! :: Usaré un dedo. ¡Quizá dos!
+[spar.won]
+{scratch} ...Huh. I lost. Good. It's when I win that something terrible happens. :: ...Huh. Perdí. Bien. Cuando gano es cuando pasa algo terrible.
+[words]
+{shoulder} A medic's first rule is: don't die. It's a good rule for everyone. Now go and hit them hard enough that they need me. :: La primera regla de un médico es no morir. Es buena regla para todos. Ahora ve y pégales tan fuerte que me necesiten a mí.
+[method.what]
+{point} A medic who gets hit can't heal anyone. So: I throw rocks, and you aren't there. Don't look at me like that, they're small. For me. :: Un médico al que golpean no puede curar a nadie. Así que yo lanzo rocas y tú no estás ahí. No me mires así, son pequeñas. Para mí.
+[method.begin]
+HEADS UP! :: ¡CUIDADO ARRIBA!
+[method.won]
+{nod} Not bad. My students cried the first time. All of them. I'm very proud of it. :: Nada mal. Mis alumnos lloraron la primera vez. Todos. Estoy muy orgullosa de eso.
+[method.lost]
+{cross} And that was the slow arm. Come here, let me see the bruise. :: Y ese era el brazo lento. Ven, déjame ver el moretón.
+[gift]
+{slump} I said I don't give presents. The two I gave... you know. But you're still here, and I checked twice. So take it: a hundred small lives, saved up. And don't you dare die. :: Dije que no hago regalos. Los dos que hice... ya sabes. Pero tú sigues aquí, lo revisé dos veces. Así que toma: cien vidas pequeñas, ahorradas. Y ni se te ocurra morirte.
+[street]
+Come on, come on, sixes... :: Vamos, vamos, seises...
+What are you grinning at? :: ¿De qué te ríes?
+[bet.ask]
+{point} You want lessons? I'll play you for it. Dice. Three throws, two wins take it. You win, I teach you. You lose, you pay for the sake. :: ¿Quieres lecciones? Te las juego. Dados. Tres tiradas, gana quien gane dos. Si ganas, te enseño. Si pierdes, pagas el sake.
+[bet.won]
+{laugh} You rolled %1$s, I rolled %2$s. Yours. I've known I'd lose since breakfast. :: Sacaste %1$s, yo saqué %2$s. Tuya. Sabía que perdería desde el desayuno.
+[bet.lost]
+{slump} You rolled %1$s, I rolled %2$s. I WON that one. ...That's bad. That's very bad. Stay close tonight. :: Sacaste %1$s, yo saqué %2$s. Esa la GANÉ. ...Eso es malo. Muy malo. No te alejes esta noche.
+[bet.done]
+{cross} Two for you. A bet is a bet. From today you're my student, and my first lesson is: never gamble. :: Dos para ti. Una apuesta es una apuesta. Desde hoy eres mi estudiante, y mi primera lección es: nunca apuestes.
+[bet.over]
+{laugh} Two for me! That never... oh no. Well, pay the man. Come back tomorrow, my luck won't last. :: ¡Dos para mí! Eso nunca... ay, no. Bueno, paga. Vuelve mañana, mi suerte no dura.
+[bet.broke]
+{shake} You can't even pay for the sake. Go and earn something. :: Ni siquiera puedes pagar el sake. Ve y gánate algo.
+[asks]
+? {think} Everybody bets something. What would you put on the table, if it mattered? :: Todos apuestan algo. ¿Qué pondrías tú en la mesa, si de verdad importara?
+> 2 stake=me | Myself. Nobody else. :: A mí. A nadie más. => Good. I've buried the other kind of answer. :: Bien. A los que dieron la otra respuesta los enterré.
+> 1 stake=all | Everything. :: Todo. => Somebody said that to me with a grin like that. He's Hokage material, that one. You? We'll see. :: Alguien me dijo eso con esa misma sonrisa. Ese tiene madera de Hokage. ¿Tú? Ya veremos.
+> 1 stake=none | I don't gamble. :: Yo no apuesto. => Then you'll be richer than me and have fewer stories. :: Entonces serás más rico que yo y tendrás menos historias.

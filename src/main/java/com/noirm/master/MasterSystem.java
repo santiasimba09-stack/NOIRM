@@ -136,6 +136,13 @@ public final class MasterSystem {
         if (com.noirm.jiraiya.ImpressTest.wants(player, master)) {
             return com.noirm.jiraiya.ImpressTest.start(player, master); // Jiraiya reads; his tadpoles test you
         }
+        if (DiceBet.is(master) && player instanceof net.minecraft.server.level.ServerPlayer gambler) {
+            com.noirm.talk.Talk.Conversation c = com.noirm.talk.Talk.open(gambler, master, MasterTalk.person(master)); // Tsunade: dice, not fists
+            if (c != null) {
+                DiceBet.offer(c, MasterTalk::menu);
+            }
+            return true;
+        }
         CombatSystem.setCombatMode(player, true); // a spar is a fight: hands up
         master.beginSpar(player);
         player.sendSystemMessage(MIST_TRIAL.equals(def.trial())
@@ -152,13 +159,17 @@ public final class MasterSystem {
         boolean wasPupil = ShinobiCapability.get(student).map(d -> d.masters().passed(String.valueOf(master.masterId()))).orElse(false);
         student.sendSystemMessage(Component.translatable(messageKey, master.getDisplayName())
                 .withStyle(passed ? ChatFormatting.GREEN : ChatFormatting.GRAY));
-        if (passed) {
+        boolean test = master.round() == MasterNinja.Round.TEST;
+        if (passed && test) {
             passTest(student, master.masterId());
             student.level().playSound(null, master.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.NEUTRAL, 0.8f, 1.2f);
         }
         if (wasPupil) {
             Apprentices.onSparEnded(student, master, passed, bell); // the entry test itself isn't a lesson step
             LessonTrials.onSparEnded(student, master.masterId(), passed); // ...nor a trial's spar step
+        }
+        if (student instanceof net.minecraft.server.level.ServerPlayer player) {
+            MasterTalk.afterSpar(player, master, passed);
         }
     }
 
@@ -199,8 +210,12 @@ public final class MasterSystem {
                 return;
             }
             master.countTaken();
+            if (master.sparPartner() != player) {
+                event.setAmount(Math.min(event.getAmount(), Math.max(0f, player.getHealth() - 1f))); // that one ended it
+                return;
+            }
             // A spar holds back: one blow takes at most SPAR_HIT_CAP of your health (wave "feel"; no one-shots).
-            event.setAmount(Math.min(event.getAmount(), player.getMaxHealth() * SPAR_HIT_CAP));
+            event.setAmount(Math.min(event.getAmount(), player.getMaxHealth() * (master.round() == MasterNinja.Round.PRACTICE ? 0.05f : SPAR_HIT_CAP)));
             float floor = floor(player, master.definition());
             if (player.getHealth() - event.getAmount() <= floor) {
                 event.setAmount(Math.max(0f, player.getHealth() - floor));

@@ -1,0 +1,27 @@
+# Academy students and young ninjas
+tone = warm
+pitch = 1.25
+speed = 1.2
+seal = 忍
+edge = 4A7AA0
+like = tone_warm, anyone
+[meet]
+{wave} Are you a real ninja? Like, with missions? Can I see your hands? :: ¿Eres un ninja de verdad? ¿O sea, con misiones? ¿Me dejas ver tus manos?
+[hello]
+{wave} %s! I can nearly do the clone jutsu! It has a face now! :: ¡%s! ¡Ya casi me sale el jutsu de clones! ¡Ahora tiene cara!
+(clones) HOW do you do that?! Mine come out lying down. :: ¿¡CÓMO haces eso!? A mí me salen acostados.
+[how]
+We had leaf training. I sneezed. :: Hicimos lo de la hoja. Estornudé.
+[learn.ask]
+{thumb} Our teacher says: chakra goes where you look. So look at where you want your feet, and they stick! It works on walls. Mostly. :: Nuestra maestra dice: el chakra va adonde miras. ¡Así que mira dónde quieres los pies y se pegan! Funciona en las paredes. Casi siempre.
+{think} I know a trick for seals! Say a silly word for each one. Mine is rat, cow, soup. You never forget it. :: ¡Sé un truco para los sellos! Di una palabra tonta para cada uno. Los míos son rata, vaca, sopa. No se olvida nunca.
+[news]
+Somebody painted a moustache on the stone heads. It wasn't me. It was a good moustache. :: Alguien les pintó bigote a las cabezas de piedra. No fui yo. Era un buen bigote.
+There's an old woman at the well who catches flies with two fingers. Everybody says I made it up. :: Hay una vieja junto al pozo que atrapa moscas con dos dedos. Todos dicen que lo inventé.
+[street]
+Rat, cow, soup... :: Rata, vaca, sopa...
+Hi! Hi! Hi! :: ¡Hola! ¡Hola! ¡Hola!
+[spar]
+{fist} For real?! With you?! Yes yes yes! :: ¿¡De verdad!? ¿¡Contigo!? ¡Sí, sí, sí!
+[spar.won]
+{laugh} I lasted longer than I thought I would! Nobody will believe me! :: ¡Aguanté más de lo que creía! ¡Nadie me va a creer!

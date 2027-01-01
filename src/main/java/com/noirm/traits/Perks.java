@@ -120,6 +120,7 @@ public final class Perks {
         long key = ((long) data.identity().version() << 40) ^ ((long) talents.changes() << 16) ^ Talents.version()
                 ^ ((long) data.dna().changes() << 52) // foreign blood (docs/WAVE_DNA.md)
                 ^ ((long) data.creator().childhood().hashCode() << 8) // what you did as a child
+                ^ ((long) data.talk().changes() << 22) // words, plans and gifts of people
                 ^ ((long) data.chakraIdentity().changes() << 28) ^ ((long) com.noirm.chakra.ChakraLooks.version() << 34); // chakra identity (wave 5)
         EnumMap<Perk, Float> cached = talents.cached(key);
         if (cached == null) {
@@ -128,6 +129,7 @@ public final class Perks {
             add(cached, com.noirm.creator.Childhood.perks(data.creator().childhood()));
             add(cached, data.identity().housePerks()); // the Hyūga main or branch house (ClanHouses)
             com.noirm.dna.Genome.contribute(cached, data.dna());
+            com.noirm.talk.Boosts.contribute(cached, data);
             talents.cache(key, cached);
         }
         return cached;

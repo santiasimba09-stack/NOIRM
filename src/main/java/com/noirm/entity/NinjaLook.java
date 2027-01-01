@@ -37,7 +37,7 @@ public final class NinjaLook {
     public static final List<String> FIXED_FOLDERS = List.of("taijutsu_master", "sage_hermit", "ninjutsu_scholar", "medic", "copy_ninja", "toad_sage", "snake_sannin", "medic_spy", "zabuza",
             "human_monster", "silver_fang", "void_master", "aburame_head",
             "itachi", "shisui", "obito", "madara", "izuna", "fugaku", "obito_bare", "ash_regent",
-            "nagato", "wheel_stranger");
+            "nagato", "wheel_stranger", "slug_princess");
     /** Not a clan and not one look either: each seed is somebody else, all dressed alike (the six bodies of {@code rinnegan/RinneNpcs}). */
     public static final String SHROUD = "shroud";
     /** Decoding order: changing it changes every ninja's look. */

@@ -1,0 +1,252 @@
+{
+ "tone": "dry",
+ "pitch": 1.0,
+ "speed": 1.0,
+ "seal": "冥",
+ "edge": "3A4E9A",
+ "like": [
+  "tone_dry",
+  "anyone"
+ ],
+ "words": {
+  "melee_damage": 0.06,
+  "max_stamina": 8.0
+ },
+ "minutes": 10,
+ "field": {
+  "xp_taijutsu": 0.2,
+  "xp_speed": 0.2
+ },
+ "gift": {
+  "max_stamina": 8.0,
+  "melee_damage": 0.03
+ },
+ "method": {
+  "kind": "tag",
+  "train": "speed"
+ },
+ "day": [
+  {
+   "from": 0,
+   "do": "sleep"
+  },
+  {
+   "from": 5000,
+   "do": "sit"
+  },
+  {
+   "from": 7000,
+   "do": "train"
+  },
+  {
+   "from": 9000,
+   "do": "walk"
+  },
+  {
+   "from": 12500,
+   "do": "sit"
+  },
+  {
+   "from": 15000,
+   "do": "walk"
+  },
+  {
+   "from": 17000,
+   "do": "sleep"
+  }
+ ],
+ "topics": {
+  "meet": [
+   {
+    "id": "meet.1",
+    "do": "hips"
+   }
+  ],
+  "hello": [
+   {
+    "id": "hello.1",
+    "do": "wave"
+   },
+   {
+    "id": "hello.2",
+    "if": [
+     "dawn"
+    ]
+   },
+   {
+    "id": "hello.3",
+    "if": [
+     "won"
+    ],
+    "do": "nod"
+   },
+   {
+    "id": "hello.4",
+    "if": [
+     "lost"
+    ],
+    "do": "shoulder"
+   },
+   {
+    "id": "hello.5",
+    "if": [
+     "tired"
+    ]
+   },
+   {
+    "id": "hello.6",
+    "if": [
+     "mystyle"
+    ],
+    "do": "nod"
+   }
+  ],
+  "how": [
+   {
+    "id": "how.1"
+   }
+  ],
+  "bye": [
+   {
+    "id": "bye.1",
+    "do": "wave"
+   }
+  ],
+  "story": [
+   {
+    "id": "story.1",
+    "do": "hips"
+   },
+   {
+    "id": "story.2",
+    "do": "shrug"
+   },
+   {
+    "id": "story.3",
+    "if": [
+     "bond1"
+    ],
+    "do": "slump"
+   },
+   {
+    "id": "story.4",
+    "if": [
+     "bond2"
+    ],
+    "do": "nod"
+   }
+  ],
+  "news": [
+   {
+    "id": "news.1"
+   }
+  ],
+  "about:garou": [
+   {
+    "id": "about_garou.1",
+    "do": "think"
+   }
+  ],
+  "about:might_guy": [
+   {
+    "id": "about_might_guy.1",
+    "do": "shrug"
+   }
+  ],
+  "about:silver_fang": [
+   {
+    "id": "about_silver_fang.1",
+    "do": "nod"
+   }
+  ],
+  "teach": [
+   {
+    "id": "teach.1",
+    "do": "think"
+   }
+  ],
+  "spar": [
+   {
+    "id": "spar.1",
+    "do": "scratch"
+   }
+  ],
+  "spar.begin": [
+   {
+    "id": "spar.begin.1"
+   }
+  ],
+  "spar.won": [
+   {
+    "id": "spar.won.1",
+    "do": "laugh"
+   }
+  ],
+  "words": [
+   {
+    "id": "words.1",
+    "do": "hips"
+   }
+  ],
+  "method.what": [
+   {
+    "id": "method.what.1",
+    "do": "point"
+   }
+  ],
+  "method.begin": [
+   {
+    "id": "method.begin.1"
+   }
+  ],
+  "method.won": [
+   {
+    "id": "method.won.1",
+    "do": "laugh"
+   }
+  ],
+  "method.lost": [
+   {
+    "id": "method.lost.1",
+    "do": "wave"
+   }
+  ],
+  "gift": [
+   {
+    "id": "gift.1",
+    "do": "nod"
+   }
+  ],
+  "street": [
+   {
+    "id": "street.1"
+   },
+   {
+    "id": "street.2"
+   }
+  ]
+ },
+ "asks": [
+  {
+   "id": "ask.1",
+   "do": "think",
+   "answers": [
+    {
+     "id": "1",
+     "bond": 2.0,
+     "set": "want=loved"
+    },
+    {
+     "id": "2",
+     "bond": 1.0,
+     "set": "want=strong"
+    },
+    {
+     "id": "3",
+     "bond": 1.0,
+     "set": "want=rich"
+    }
+   ]
+  }
+ ]
+}

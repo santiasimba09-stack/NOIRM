@@ -183,7 +183,7 @@ public final class Uniforms {
                 one.setPose(Pose.CROUCHING);
                 BENT.put(one, level.getGameTime() + 34);
                 if (!said && one instanceof VillageMerchant villager) {
-                    villager.say(Component.translatable("uniform.noirm.kage." + level.random.nextInt(3), Component.translatable(here.kageTitle)), 60);
+                    villager.say(Component.translatable("uniform.noirm.kage." + level.random.nextInt(3), Component.translatable(here.kageTitle)));
                     said = true;
                 }
             }
@@ -195,7 +195,7 @@ public final class Uniforms {
         for (Mob one : crowd(level, player)) {
             if (one instanceof VillageMerchant villager) {
                 if (said++ < 2) {
-                    villager.say(Component.translatable("uniform.noirm." + sign.name().toLowerCase(java.util.Locale.ROOT) + "." + level.random.nextInt(4)).withStyle(ChatFormatting.ITALIC), 70);
+                    villager.say(Component.translatable("uniform.noirm." + sign.name().toLowerCase(java.util.Locale.ROOT) + "." + level.random.nextInt(4)).withStyle(ChatFormatting.ITALIC));
                 }
                 Vec3 away = sign == Sign.ANBU || villager.distanceTo(player) > 6 ? null : DefaultRandomPos.getPosAway(villager, 8, 3, player.position());
                 if (away != null) {

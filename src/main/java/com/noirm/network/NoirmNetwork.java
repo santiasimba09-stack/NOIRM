@@ -11,7 +11,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 /** NOIRM's network channel: every packet between server and client is registered here. */
 public final class NoirmNetwork {
     /** Bump this when packets change, so mismatched client/server versions refuse to connect. */
-    private static final String PROTOCOL_VERSION = "82";
+    private static final String PROTOCOL_VERSION = "83";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             Noirm.id("main"),
@@ -197,6 +197,7 @@ public final class NoirmNetwork {
         id = com.noirm.training.SkillPackets.register(CHANNEL, id); // the skills beside the stats (protocol 79)
         id = com.noirm.workout.GymPackets.register(CHANNEL, id); // training (protocol 80)
         id = com.noirm.clone.ClonePackets.register(CHANNEL, id); // what your shadow clones do (protocol 82)
+        id = com.noirm.talk.TalkPackets.register(CHANNEL, id); // talking (protocol 83)
         id = com.noirm.rinnegan.RinneScreens.register(CHANNEL, id); // the Rinnegan (protocol 72)
     }
 

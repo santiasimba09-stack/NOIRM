@@ -205,19 +205,15 @@ public class VillageMerchant extends AbstractVillager implements com.noirm.wear.
         if (chatCooldown > 0) {
             chatCooldown--;
         }
-        // A speech bubble lasts a couple of seconds (and one left over from before a reload goes at once).
-        if (bubbleTicks > 0) {
-            bubbleTicks--;
-        }
-        if (bubbleTicks == 0 && isVehicle()) {
-            clearBubbles();
+        if (tickCount % 20 == 0 && isVehicle()) {
+            clearBubbles(); // (speech bubbles from before 0.70.0, when they floated over the head)
         }
     }
 
     // ------------------------------------------------------------ chatting
 
     private VillageMerchant chatPartner;
-    private int chatTicks, chatCooldown, bubbleTicks;
+    private int chatTicks, chatCooldown;
     private boolean chatStarter;
 
     public VillageMerchant chatPartner() {
@@ -250,46 +246,25 @@ public class VillageMerchant extends AbstractVillager implements com.noirm.wear.
         chatCooldown = 600 + getRandom().nextInt(600);
     }
 
-    /** Says one of this person's lines in a speech bubble for {@code ticks} ticks. */
-    public void sayLine(int ticks) {
+    /** One of this person's lines. */
+    public Component line() {
         String kind = role == Role.CHILD ? "child" : role == Role.CHIEF ? "chief" : "adult";
         int count = role == Role.CHILD ? CHILD_LINES : role == Role.CHIEF ? CHIEF_LINES : ADULT_LINES;
-        say(Component.translatable("villager.noirm.line." + kind + "." + getRandom().nextInt(count)), ticks);
+        return Component.translatable("villager.noirm.line." + kind + "." + getRandom().nextInt(count));
+    }
+
+    /** Says one of them, in passing. */
+    public void sayLine() {
+        say(line());
         playSound(getAmbientSound(), 0.6f, isBaby() ? 1.5f : 0.9f + getRandom().nextFloat() * 0.2f);
         swing(InteractionHand.MAIN_HAND);
     }
 
-    /**
-     * A speech bubble over this person's head: a small text display riding on them, gone after
-     * {@code ticks} ticks.
-     */
-    public void say(Component text, int ticks) {
-        if (!(level() instanceof ServerLevel server)) {
-            return;
+    /** Says something to whoever is near: the paper box beside their head (docs/WAVE_MASTERS_PEOPLE.md). */
+    public void say(Component text) {
+        if (com.noirm.config.NoirmConfig.TALK_STREETS.get()) {
+            com.noirm.talk.Talk.mutter(this, com.noirm.talk.Neighbours.person(this), text, 14);
         }
-        clearBubbles();
-        var bubble = EntityType.TEXT_DISPLAY.create(server);
-        if (bubble == null) {
-            return;
-        }
-        CompoundTag tag = new CompoundTag();
-        tag.putString("text", Component.Serializer.toJson(text));
-        tag.putString("billboard", "center");
-        tag.putString("alignment", "center"); // vanilla logs an error for a text display without one
-        tag.putInt("line_width", 140);
-        tag.putInt("background", 0xA0FFFFFF);
-        CompoundTag transformation = new CompoundTag();
-        transformation.put("left_rotation", floats(0f, 0f, 0f, 1f));
-        transformation.put("right_rotation", floats(0f, 0f, 0f, 1f));
-        transformation.put("translation", floats(0f, 0.95f, 0f)); // riders sit at three quarters of the height: lift it over the head
-        transformation.put("scale", floats(0.45f, 0.45f, 0.45f));
-        tag.put("transformation", transformation);
-        bubble.load(tag);
-        bubble.addTag(BUBBLE_TAG);
-        bubble.moveTo(getX(), getY() + getBbHeight(), getZ());
-        server.addFreshEntity(bubble);
-        bubble.startRiding(this, true);
-        bubbleTicks = ticks;
     }
 
     private static final String BUBBLE_TAG = "noirm_bubble";
@@ -309,14 +284,6 @@ public class VillageMerchant extends AbstractVillager implements com.noirm.wear.
                 passenger.discard();
             }
         }
-    }
-
-    private static net.minecraft.nbt.ListTag floats(float... values) {
-        net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
-        for (float value : values) {
-            list.add(net.minecraft.nbt.FloatTag.valueOf(value));
-        }
-        return list;
     }
 
     /** By day, out to work (or school); at night and in the rain, home. (Runs every two seconds.) */
@@ -350,13 +317,10 @@ public class VillageMerchant extends AbstractVillager implements com.noirm.wear.
         if (hand == InteractionHand.MAIN_HAND) {
             player.awardStat(Stats.TALKED_TO_VILLAGER);
         }
-        if (role != Role.MERCHANT || getOffers().isEmpty()) {
-            if (!level().isClientSide() && hand == InteractionHand.MAIN_HAND) {
-                String kind = role == Role.CHILD ? "child" : role == Role.CHIEF ? "chief" : "adult";
-                int count = role == Role.CHILD ? CHILD_LINES : role == Role.CHIEF ? CHIEF_LINES : ADULT_LINES;
-                Component line = Component.translatable("villager.noirm.line." + kind + "." + getRandom().nextInt(count));
-                player.displayClientMessage(Component.translatable("villager.noirm.says", getDisplayName(), line), false);
-                playSound(getAmbientSound(), 1f, isBaby() ? 1.5f : 1f);
+        if (role != Role.MERCHANT || getOffers().isEmpty() || player.isShiftKeyDown()) { // (crouch to talk to somebody who sells)
+            if (player instanceof net.minecraft.server.level.ServerPlayer speaker && hand == InteractionHand.MAIN_HAND) {
+                com.noirm.talk.Neighbours.open(speaker, this);
+                playSound(getAmbientSound(), 0.8f, isBaby() ? 1.5f : 1f);
             }
             return InteractionResult.sidedSuccess(level().isClientSide());
         }

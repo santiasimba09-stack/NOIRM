@@ -1,0 +1,70 @@
+{
+ "tone": "hard",
+ "pitch": 1.12,
+ "speed": 1.15,
+ "seal": "洗",
+ "edge": "4E8A92",
+ "like": [
+  "villager",
+  "anyone"
+ ],
+ "gift": {
+  "guard": 0.06,
+  "xp_durability": 0.05
+ },
+ "method": {
+  "kind": "chores",
+  "chores": [
+   [
+    "minecraft:white_wool",
+    10
+   ],
+   [
+    "minecraft:clay_ball",
+    12
+   ],
+   [
+    "minecraft:kelp",
+    6
+   ]
+  ]
+ },
+ "topics": {
+  "meet": [
+   {
+    "id": "meet.1"
+   }
+  ],
+  "chore.1": [
+   {
+    "id": "chore.1.1"
+   }
+  ],
+  "chore.2": [
+   {
+    "id": "chore.2.1"
+   }
+  ],
+  "chore.3": [
+   {
+    "id": "chore.3.1"
+   }
+  ],
+  "chore.thanks": [
+   {
+    "id": "chore.thanks.1"
+   }
+  ],
+  "gift": [
+   {
+    "id": "gift.1",
+    "do": "laugh"
+   }
+  ],
+  "after": [
+   {
+    "id": "after.1"
+   }
+  ]
+ }
+}

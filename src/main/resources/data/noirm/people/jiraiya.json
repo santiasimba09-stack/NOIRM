@@ -1,0 +1,286 @@
+{
+ "tone": "warm",
+ "pitch": 0.84,
+ "speed": 1.1,
+ "seal": "蛙",
+ "edge": "B0562A",
+ "like": [
+  "tone_warm",
+  "anyone"
+ ],
+ "words": {
+  "jutsu_power": 0.07,
+  "max_chakra": 20.0
+ },
+ "minutes": 10,
+ "field": {
+  "xp_reserves": 0.2,
+  "xp_control": 0.15
+ },
+ "gift": {
+  "jutsu_power": 0.03,
+  "max_chakra": 10.0
+ },
+ "method": {
+  "kind": "sneak",
+  "train": "speed"
+ },
+ "day": [
+  {
+   "from": 0,
+   "do": "sleep"
+  },
+  {
+   "from": 3500,
+   "do": "walk"
+  },
+  {
+   "from": 5500,
+   "do": "write"
+  },
+  {
+   "from": 9000,
+   "do": "stand"
+  },
+  {
+   "from": 11000,
+   "do": "walk"
+  },
+  {
+   "from": 13000,
+   "do": "sit"
+  },
+  {
+   "from": 18500,
+   "do": "sleep"
+  }
+ ],
+ "topics": {
+  "meet": [
+   {
+    "id": "meet.1",
+    "do": "hips"
+   }
+  ],
+  "hello": [
+   {
+    "id": "hello.1",
+    "do": "laugh"
+   },
+   {
+    "id": "hello.2",
+    "if": [
+     "rain"
+    ]
+   },
+   {
+    "id": "hello.3",
+    "if": [
+     "rinnegan"
+    ],
+    "do": "think"
+   },
+   {
+    "id": "hello.4",
+    "if": [
+     "beast"
+    ],
+    "do": "shoulder"
+   },
+   {
+    "id": "hello.5",
+    "if": [
+     "clones"
+    ],
+    "do": "think"
+   }
+  ],
+  "how": [
+   {
+    "id": "how.1",
+    "do": "scratch"
+   }
+  ],
+  "bye": [
+   {
+    "id": "bye.1",
+    "do": "wave"
+   }
+  ],
+  "story": [
+   {
+    "id": "story.1",
+    "do": "laugh"
+   },
+   {
+    "id": "story.2",
+    "do": "think"
+   },
+   {
+    "id": "story.3",
+    "if": [
+     "bond1"
+    ],
+    "do": "slump"
+   },
+   {
+    "id": "story.4",
+    "if": [
+     "bond2"
+    ],
+    "do": "nod"
+   },
+   {
+    "id": "story.5",
+    "if": [
+     "bond3"
+    ],
+    "do": "shoulder"
+   }
+  ],
+  "news": [
+   {
+    "id": "news.1"
+   }
+  ],
+  "about:orochimaru": [
+   {
+    "id": "about_orochimaru.1",
+    "do": "slump"
+   }
+  ],
+  "about:tsunade": [
+   {
+    "id": "about_tsunade.1",
+    "do": "laugh"
+   }
+  ],
+  "about:kakashi": [
+   {
+    "id": "about_kakashi.1",
+    "do": "thumb"
+   }
+  ],
+  "about:stone_hermit": [
+   {
+    "id": "about_stone_hermit.1",
+    "do": "think"
+   }
+  ],
+  "teach": [
+   {
+    "id": "teach.1",
+    "do": "open"
+   }
+  ],
+  "spar.begin": [
+   {
+    "id": "spar.begin.1"
+   }
+  ],
+  "words": [
+   {
+    "id": "words.1",
+    "do": "shoulder"
+   }
+  ],
+  "method.what": [
+   {
+    "id": "method.what.1",
+    "do": "laugh"
+   }
+  ],
+  "method.begin": [
+   {
+    "id": "method.begin.1"
+   }
+  ],
+  "method.caught": [
+   {
+    "id": "method.caught.1"
+   },
+   {
+    "id": "method.caught.2"
+   }
+  ],
+  "method.won": [
+   {
+    "id": "method.won.1",
+    "do": "laugh"
+   }
+  ],
+  "method.lost": [
+   {
+    "id": "method.lost.1",
+    "do": "shake"
+   }
+  ],
+  "real": [
+   {
+    "id": "real.1",
+    "do": "think"
+   }
+  ],
+  "gift": [
+   {
+    "id": "gift.1",
+    "do": "shoulder"
+   }
+  ],
+  "street": [
+   {
+    "id": "street.1"
+   },
+   {
+    "id": "street.2"
+   }
+  ]
+ },
+ "asks": [
+  {
+   "id": "ask.1",
+   "do": "think",
+   "answers": [
+    {
+     "id": "1",
+     "bond": 2.0,
+     "set": "end=home"
+    },
+    {
+     "id": "2",
+     "bond": 1.0,
+     "set": "end=win"
+    },
+    {
+     "id": "3",
+     "bond": 1.0,
+     "set": "end=open"
+    }
+   ]
+  },
+  {
+   "id": "ask.2",
+   "if": [
+    "bond1"
+   ],
+   "do": "slump",
+   "answers": [
+    {
+     "id": "1",
+     "bond": 2.0,
+     "set": "hate=listen"
+    },
+    {
+     "id": "2",
+     "bond": 0.0,
+     "set": "hate=stronger"
+    },
+    {
+     "id": "3",
+     "bond": 2.0,
+     "set": "hate=unknown"
+    }
+   ]
+  }
+ ]
+}
