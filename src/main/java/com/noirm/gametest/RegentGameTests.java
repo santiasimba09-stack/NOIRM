@@ -153,7 +153,9 @@ public final class RegentGameTests {
 
     private static float struck(GameTestHelper helper, boolean roof) {
         com.noirm.world.Destruction.healNear(helper.getLevel(), helper.absoluteVec(new Vec3(1.5, 1, 1.5)), 8);
-        TestKit.openFloor(helper, 0, 0, 2, 2, 8); // after the healing: what an older crater gives back must not stand between them
+        // after the healing (what an older crater gives back must not stand between them), and as high as a star looks for a roof:
+        // what another test left hanging 40 blocks up took the blow
+        TestKit.openFloor(helper, 0, 0, 2, 2, 48);
         TestKit.floor(helper);
         for (int x = 0; x < 3; x++) {
             for (int z = 0; z < 3; z++) {
@@ -169,6 +171,7 @@ public final class RegentGameTests {
         }
         helper.assertTrue(star.isRemoved(), "it came down");
         float lost = before - golem.getHealth();
+        helper.assertTrue(roof || star.target().y < golem.getY() + 1.5, "nothing stands over the arena, it struck " + (star.target().y - golem.getY()) + " up");
         helper.assertTrue(!roof || star.target().y > golem.getY() + 2, "a roof is what it strikes, at " + (star.target().y - golem.getY()));
         golem.discard();
         return lost;
