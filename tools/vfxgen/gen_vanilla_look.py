@@ -1,7 +1,7 @@
 """gen_vanilla_look.py: Minecraft's own fire, water, smoke and flame, drawn like NOIRM's jutsu (docs/WAVE_CHAKRA_LOOKS.md).
 
 Writes, over the game's own ones (assets/minecraft): textures/block/{fire_0,fire_1,soul_fire_0,soul_fire_1,campfire_fire,
-soul_campfire_fire,water_still,water_flow}.png with their .mcmeta, and particles/{smoke,large_smoke,cloud,poof,flame,small_flame,
+soul_campfire_fire,water_still,water_flow}.png with their .mcmeta, and particles/{explosion,smoke,large_smoke,cloud,poof,flame,small_flame,
 soul_fire_flame,campfire_cosy_smoke,campfire_signal_smoke}.json with their pictures in assets/noirm/textures/particle/ink_*.png.
 Everything loops. Run from the repository root: python3 tools/vfxgen/gen_vanilla_look.py [--sheet out.png]
 """
@@ -109,6 +109,38 @@ def puff(k, seed, size=16):
     return a
 
 
+def blast(k, seed, size=32):
+    """One drawing of an explosion, k 0-1: a torn white star, a ball of flame with an ink line, then smoke that opens from the middle."""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:size, 0:size] + 0.5 - size / 2
+    far, way = np.hypot(x, y) / (size / 2), np.arctan2(y, x)
+    spikes = rng.random(12)
+    a0 = (way / (2 * np.pi) + 0.5) * 12
+    i0 = np.floor(a0).astype(int)
+    f = np.abs(a0 - i0 - 0.5) * 2
+    spike = spikes[i0 % 12] * (1 - f)
+    grid = lattice(rng, 8, 8)
+    lumps = noise(grid, x / size * 8 + 4, y / size * 8 + 4 + k * 2)
+    a = np.zeros((size, size, 4), np.uint8)
+    if k < 0.16:
+        d = 0.42 + 0.55 * spike - far
+        bands = ((0, FIRE[1]), (0.1, FIRE[2]), (0.22, FIRE[3]))
+    else:
+        r = 0.55 + 0.4 * np.sqrt(k)
+        d = r + 0.22 * (lumps - 0.5) * 2 - far
+        hole = far - (k - 0.45) * 1.7 - 0.5 * (lumps - 0.5)
+        d = np.minimum(d, hole)
+        hot = max(0.0, 1 - k * 1.9)
+        smoke = ((0, (62, 58, 62)), (0.07, (112, 106, 108)), (0.2, (158, 152, 152)))
+        fire_ = ((0, INK_FIRE), (0.07, FIRE[0]), (0.16, FIRE[1]), (0.3, FIRE[2]), (0.46, FIRE[3]))
+        bands = fire_ if hot > 0.45 else smoke
+    for limit, c in bands:
+        a[d > limit] = tuple(c) + (255,)
+    if 0.28 < k < 0.55:  # the last of the fire inside the smoke
+        a[(d > 0.2) & (lumps > 0.55)] = tuple(FIRE[1]) + (255,)
+    return a
+
+
 def tongue(colours, ink, size=16):
     y, x = np.mgrid[0:size, 0:size] + 0.5
     up = 1 - y / size
@@ -150,8 +182,10 @@ def main():
             save(f"{art}puff_{kind}_{i}.png", a)
     save(art + "flame.png", tongue(FIRE, INK_FIRE))
     save(art + "soul_flame.png", tongue(SOUL, INK_SOUL))
+    for i in range(12):
+        save(f"{art}blast_{i}.png", blast(i / 11, 5))
     puff_names = [f"noirm:ink_puff_0_{i}" for i in range(8)]
-    lists = {"smoke": puff_names, "large_smoke": [n.replace("_0_", "_1_") for n in puff_names], "cloud": puff_names, "poof": [n.replace("_0_", "_1_") for n in puff_names],
+    lists = {"explosion": [f"noirm:ink_blast_{i}" for i in range(12)], "smoke": puff_names, "large_smoke": [n.replace("_0_", "_1_") for n in puff_names], "cloud": puff_names, "poof": [n.replace("_0_", "_1_") for n in puff_names],
              "flame": ["noirm:ink_flame"], "small_flame": ["noirm:ink_flame"], "soul_fire_flame": ["noirm:ink_soul_flame"],
              "campfire_cosy_smoke": [f"noirm:ink_puff_{k}_{i}" for i in (0, 1, 2) for k in (0, 1)], "campfire_signal_smoke": [f"noirm:ink_puff_{k}_{i}" for i in (0, 1, 2) for k in (0, 1)]}
     os.makedirs(MC + "/particles", exist_ok=True)

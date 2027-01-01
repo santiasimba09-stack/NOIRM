@@ -686,6 +686,7 @@ public final class JutsuCaster {
         com.noirm.traits.HitNature.push(def.nature().orElse(null));
         try {
             flourish(caster, id, def);
+            GiveWay.before(context); // ninjas near where it goes spring aside
             if (!JutsuMeeting.met(context)) {
                 JutsuMeeting.let(caster, () -> behavior.cast(context));
             }

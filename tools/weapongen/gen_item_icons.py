@@ -20,7 +20,7 @@ SOLID = {
     "scythe": (0, 12, -45), "sai": (0, 15, -45), "giant_fan": (0, 10, -40), "bow": (0, 0, -45), "gun": (0, 0, -45), "raijin_sword": (0, 20, -45), "totsuka": (0, 20, -45),
     "seven_star_sword": (0, 20, -45), "banana_fan": (0, 10, -40), "golden_rope": (0, 20, -20), "crimson_gourd": (0, 20, -20),
     "kubikiribocho": (0, 8, -45), "samehada": (0, 20, -45), "kiba": (0, 12, -45), "nuibari": (0, 15, -45), "kabutowari": (0, 12, -45), "shibuki": (0, 10, -45),
-    "hiramekarei": (0, 10, -45), "war_fan": (0, 10, -45),
+    "hiramekarei": (0, 10, -45), "war_fan": (0, 10, -45), "war_arrow": (0, 0, -45),
 }
 
 

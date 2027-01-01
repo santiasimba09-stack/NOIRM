@@ -254,16 +254,12 @@ public final class WaterWalking {
         });
     }
 
-    /** Ripples under the feet, splashes while moving, a soft sound now and then. */
+    /** (The glow under the soles is the client's: client/eyes/ChakraFeet.) Splashes while moving, a soft sound now and then. */
     private static void effects(LivingEntity entity, Walk walk, boolean running, boolean moving) {
         if (!(entity.level() instanceof ServerLevel level)) {
             return;
         }
         Vec3 feet = entity.position().add(0, 0.02, 0);
-        int rippleEvery = running ? 4 : moving ? 7 : 30;
-        if (walk.ticksOn % rippleEvery == 1) {
-            Vfx.burst(level, Vfx.ring(0xBFE6FF, running ? 1.3f : moving ? 0.9f : 0.7f, running ? 10 : 16), feet, 1, 0, 0);
-        }
         if (moving && walk.ticksOn % 2 == 0) {
             level.sendParticles(ParticleTypes.SPLASH, feet.x, feet.y + 0.05, feet.z, running ? 4 : 2, 0.2, 0.02, 0.2, 0.1);
         }
