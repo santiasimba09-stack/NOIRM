@@ -27,6 +27,10 @@ public final class Ink {
     public Vec3 at = Vec3.ZERO, to = Vec3.ZERO;
     public float size = 1, wide = 1, power = 0;
     public int life = 20, on = -1, key, edge, seed;
+    /** Whose jutsu this belongs to (entity id + 1; 0: nobody's), so that it goes when that jutsu is cut off. */
+    public int by;
+    /** Whose jutsu is being played out on the server right now ({@code jutsu/JutsuMeeting}). */
+    public static Entity caster;
 
     private Ink() {}
 
@@ -84,6 +88,15 @@ public final class Ink {
         return this;
     }
 
+    /** Everything {@code caster} has in the air with a key of its own stops here and now: their jutsu was met or cut off. */
+    public static void cutOff(Entity caster) {
+        Ink i = of(InkKind.FLASH, InkLook.WHITE).at(caster.position());
+        i.life = 0;
+        i.key = caster.getId() * 64 + 1;
+        i.by = caster.getId() + 1;
+        i.send(caster.level());
+    }
+
     /** The same with a number of its own. */
     public Ink key(int which) {
         this.key = which;
@@ -99,7 +112,7 @@ public final class Ink {
     /** Things that go on for as long as they are asked for; the others happen once. */
     public static boolean goesOn(InkKind kind) {
         return switch (kind) {
-            case CUBE, CONE, PANE, FIST, BIRD, JET, BEAM, WHIRL, AURA, HOOP, DOME, BALL, POOL, FLAMES, FLAME_ROW, ARM, GATHER, SHADOW, SEAL, LINES_ROUND, LINES_UP, SURGE, STAR, SLICES, HOUND, SPEAR, ENCASE, COIL, SUN, THUNDERHEAD, MASS, EFFIGY, SPIDER, ROOT, RIBS, HAND, CHAIN, FRAME, GRIP, BARRIER, MARK, ORBS, RASENGAN, CORKSCREW, WINGS, FAN, GULLET, MIRE, COAT -> true;
+            case CUBE, CONE, PANE, FIST, BIRD, JET, BEAM, WHIRL, AURA, HOOP, DOME, BALL, POOL, FLAMES, FLAME_ROW, ARM, GATHER, SHADOW, SEAL, LINES_ROUND, LINES_UP, SURGE, STAR, SLICES, HOUND, SPEAR, ENCASE, COIL, SUN, THUNDERHEAD, MASS, EFFIGY, SPIDER, ROOT, RIBS, HAND, CHAIN, FRAME, GRIP, BARRIER, MARK, ORBS, RASENGAN, CORKSCREW, WINGS, FAN, GULLET, MIRE, COAT, CLASH, NECK, ECLIPSE, VEIL -> true;
             default -> false;
         };
     }
@@ -131,6 +144,7 @@ public final class Ink {
             Entity body = server.getEntity(on);
             where = body == null ? at : body.position();
         }
+        by = caster == null || life <= 0 ? by : caster.getId() + 1;
         double reach = Math.min(FAR, NEAR + 12 * Math.max(size, wide));
         for (ServerPlayer player : server.players()) {
             if (player.position().distanceToSqr(where) < reach * reach) {
@@ -156,6 +170,7 @@ public final class Ink {
         buf.writeVarInt(i.key);
         buf.writeInt(i.edge);
         buf.writeShort(i.seed);
+        buf.writeVarInt(i.by);
     }
 
     public static Ink decode(FriendlyByteBuf buf) {
@@ -174,6 +189,7 @@ public final class Ink {
         i.key = buf.readVarInt();
         i.edge = buf.readInt();
         i.seed = buf.readShort();
+        i.by = buf.readVarInt();
         return i;
     }
 

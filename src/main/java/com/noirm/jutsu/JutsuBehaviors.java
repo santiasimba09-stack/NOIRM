@@ -95,6 +95,7 @@ public final class JutsuBehaviors {
             Map.entry("beam", ElementalBehaviors::beam),
             Map.entry("buff", ElementalBehaviors::buff),
             Map.entry("mode", ModeSystem::toggle),
+            Map.entry("cover", Cover::cast),
             Map.entry("dome", CanonTechniques::dome),
             Map.entry("heal", CanonTechniques.HEAL),
             Map.entry("rasengan", CanonTechniques::rasengan),
@@ -604,11 +605,15 @@ public final class JutsuBehaviors {
             Vec3 look = ctx.look();
             Vec3 eye = caster.getEyePosition().add(0, -0.25, 0);
             ParticleOptions particle = JutsuProjectile.particle(nature(ctx));
+            double far = Arts.free(caster, eye, look, p.range());
+            if (far < p.range() - 1.5 && tick % 7 == 3) {
+                Arts.parts(ctx.level(), eye.add(look.scale(far)), look, com.noirm.vfx.ink.InkLook.of(nature(ctx)), 0.6);
+            }
             if (nature(ctx) == Nature.FIRE) {
-                com.noirm.vfx.FireVfx.stream(ctx.level(), eye, look, p.range());
+                com.noirm.vfx.FireVfx.stream(ctx.level(), eye, look, (float) far);
             } else {
-                com.noirm.vfx.Vfx.cone(ctx.level(), eye, look, p.range(), com.noirm.vfx.Vfx.palette(nature(ctx)), 0.7f);
-                for (double d = 0.8; d <= p.range(); d += 1.2) {
+                com.noirm.vfx.Vfx.cone(ctx.level(), eye, look, (float) far, com.noirm.vfx.Vfx.palette(nature(ctx)), 0.7f);
+                for (double d = 0.8; d <= far; d += 1.2) {
                     JutsuEffects.particlesAt(ctx.level(), eye.add(look.scale(d)), particle, 2, d * 0.12, 0.02);
                 }
             }
@@ -617,6 +622,9 @@ public final class JutsuBehaviors {
             }
             if (tick % 4 == 0) {
                 for (LivingEntity target : inCone(caster, p.range(), 30)) {
+                    if (!target.hasLineOfSight(caster)) {
+                        continue; // behind something it cannot go through
+                    }
                     JutsuEffects.hit(caster, target, p.damage() * ctx.power(), p.knockback(), p.posture() * ctx.power(),
                             p.fireSeconds(), target.position().subtract(caster.position()));
                 }

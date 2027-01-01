@@ -24,10 +24,46 @@ import java.util.List;
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, value = Dist.CLIENT)
 public final class InkWorld {
     private static final int MOST = 320;
-    private static final List<Fx> SHOWN = new ArrayList<>();
+    private static List<Fx> SHOWN = new ArrayList<>();
     private static Level of;
     /** Ticks shown so far. The level's own time jumps back whenever the server lags, and a jutsu would start over. */
     static long clock;
+    /** The little stage that is being played or drawn right now, instead of the world ({@link InkStage}). */
+    static InkStage stage;
+    private static List<Fx> worlds;
+    private static long worldClock;
+
+    /** From here to {@link #leave} everything is about {@code other}: its drawings, its clock, its bodies. */
+    static void enter(InkStage other) {
+        worlds = SHOWN;
+        worldClock = clock;
+        stage = other;
+        SHOWN = other.shown;
+        clock = other.clock;
+    }
+
+    static void leave() {
+        stage.clock = clock;
+        stage = null;
+        SHOWN = worlds;
+        clock = worldClock;
+    }
+
+    /** The body with this number, in the world or on the stage. */
+    static Entity body(int id) {
+        return stage != null ? stage.body(id) : Minecraft.getInstance().level.getEntity(id);
+    }
+
+    static int showing() {
+        return SHOWN.size();
+    }
+
+    /** A tick for the drawings on a stage. */
+    static void step() {
+        long now = ++clock;
+        SHOWN.removeIf(fx -> now > fx.until + (fx.kept ? InkKinds.ending(fx) : 0));
+        SHOWN.forEach(fx -> fx.moved++);
+    }
 
     /** One playing: what was asked for and where it is now. */
     static final class Fx {
@@ -59,7 +95,20 @@ public final class InkWorld {
         if (mc.level == null) {
             return;
         }
+        if (stage == null) {
+            InkRecorder.heard(ask);
+        }
         long now = clock;
+        if (ask.life <= 0) { // somebody's jutsu was cut off
+            int whose = (ask.key - 1) / 64;
+            SHOWN.removeIf(fx -> fx.ask.by == ask.by && !fx.kept && fx.ask.life > 12 && now - fx.start < 30);
+            for (Fx fx : SHOWN) {
+                if (fx.kept && fx.ask.key > 0 && (fx.ask.key - 1) / 64 == whose && fx.ask.on < 0) {
+                    fx.until = Math.min(fx.until, now);
+                }
+            }
+            return;
+        }
         if (ask.key < 0 && !Ink.goesOn(ask.kind)) { // a burst: one of its like beside it a moment ago is enough
             for (Fx fx : SHOWN) {
                 double by = 0.35 + ask.size * 0.6;
@@ -136,6 +185,9 @@ public final class InkWorld {
         if (mc.level == null) {
             return;
         }
+        quiet(mc);
+        InkRecorder.tick(mc);
+        InkIcons.tick();
         long now = ++clock;
         SHOWN.removeIf(fx -> now > fx.until + (fx.kept ? InkKinds.ending(fx) : 0));
         for (Fx fx : SHOWN) {
@@ -200,7 +252,7 @@ public final class InkWorld {
                 to = fx.toBefore.lerp(fx.to, t);
             }
             if (fx.ask.on >= 0) {
-                Entity body = mc.level.getEntity(fx.ask.on);
+                Entity body = body(fx.ask.on);
                 if (body == null) {
                     continue;
                 }
@@ -226,6 +278,41 @@ public final class InkWorld {
             }
         }
         return 0;
+    }
+
+    private static float hush;
+    private static boolean silent;
+
+    /** How far all colour and sound is gone (0-1): two spheres are being ground together close by. */
+    static float hush() {
+        return hush;
+    }
+
+    private static void quiet(Minecraft mc) {
+        float want = 0;
+        for (Fx fx : SHOWN) {
+            if (fx.ask.kind == InkKind.ECLIPSE && clock <= fx.until) {
+                float near = Mth.clamp(1.6f - (float) Math.sqrt(mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(fx.at)) / 30f, 0, 1);
+                want = Math.max(want, near * Mth.clamp((clock - fx.start - 10) / 14f, 0, 1));
+            }
+        }
+        hush = want < hush ? Math.max(want, hush - 0.34f) : want;
+        boolean now = want > 0.7f;
+        if (now != silent) {
+            silent = now;
+            if (now) {
+                mc.getSoundManager().pause();
+            } else {
+                mc.getSoundManager().resume();
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void inkSound(net.minecraftforge.client.event.sound.PlaySoundEvent event) {
+        if (silent && event.getSound() != null && event.getSound().getSource() != net.minecraft.sounds.SoundSource.MASTER) {
+            event.setSound(null);
+        }
     }
 
     static boolean any(InkKind kind) {

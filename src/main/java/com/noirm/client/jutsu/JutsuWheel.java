@@ -183,7 +183,7 @@ public final class JutsuWheel extends Screen {
         }
         if (com.noirm.client.PowerKeys.JUTSU_SCREEN.matches(key, scan)) {
             QuickBar.closed();
-            Minecraft.getInstance().setScreen(new com.noirm.client.JutsuScreen());
+            Minecraft.getInstance().setScreen(new com.noirm.client.arts.ArtsScreen(-1));
             return true;
         }
         return QuickBar.WHEEL.matches(key, scan) || super.keyPressed(key, scan, mods); // (Tab must not walk through buttons)

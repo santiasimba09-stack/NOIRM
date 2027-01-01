@@ -132,12 +132,7 @@ public final class CommandGuide {
                 .add("fusion_force", "/noirm fusion force <nature>", "/noirm fusion force wood", true)
                 .add("fusion_progress", "/noirm fusion progress <0-100>", "/noirm fusion progress 100", true)
                 .add("fusion_fail", "/noirm fusion fail", "/noirm fusion fail", true)
-                .add("fusion_abandon", "/noirm fusion abandon", "/noirm fusion abandon", false)
-                .add("workshop", "/noirm workshop", "/noirm workshop", false)
-                .add("workshop_open", "/noirm workshop open", "/noirm workshop open", false)
-                .add("workshop_create", "/noirm workshop create <nature> <shape> <size> <speed> <power> <range> <name>", "/noirm workshop create wind ball 3 3 3 3 Spiral Gale", false)
-                .add("workshop_forget", "/noirm workshop forget <number>", "/noirm workshop forget 1", false)
-                .add("workshop_scroll", "/noirm workshop scroll <number>", "/noirm workshop scroll 1", false);
+                .add("fusion_abandon", "/noirm fusion abandon", "/noirm fusion abandon", false);
         section("eyes")
                 .add("show", "/noirm eyes", "/noirm eyes", false)
                 .add("tree", "/noirm eyes tree [skill]", "/noirm eyes tree far_hands", false)

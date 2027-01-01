@@ -8,6 +8,7 @@ uniform int Way;
 uniform vec2 Step;
 uniform float Time;
 uniform float Much;
+uniform float Grey;
 
 in vec2 at;
 out vec4 fragColor;
@@ -37,5 +38,11 @@ void main() {
     vec3 under = texture(Sampler1, at + bend * hot * 0.016 * vec2(Step.x / Step.y, 1.0)).rgb;
     vec3 light = shine.rgb * Much;
     float full = max(under.r, max(under.g, under.b));
-    fragColor = vec4(under + light * (1.0 - full * full * 0.85), 1.0);
+    vec3 all = under + light * (1.0 - full * full * 0.85);
+    if (Grey > 0.0) { // two spheres ground together: ink on paper, nothing else
+        float g = dot(all, vec3(0.30, 0.59, 0.11));
+        g = smoothstep(0.10, 0.78, g);
+        all = mix(all, vec3(g), Grey);
+    }
+    fragColor = vec4(all, 1.0);
 }

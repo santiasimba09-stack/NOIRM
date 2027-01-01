@@ -52,7 +52,7 @@ public final class InkKekkei {
             case HAND -> hand(t, stuff, at, to.subtract(at), s, w, a.power, broken, seed);
             case WHALE -> whale(a, t, stuff, at, to, s, age, life, seed);
             case CHAIN -> chain(t, at, to, s, w, age, broken, seed);
-            case UNMAKE -> unmake(t, at, mc.level.getEntity(a.on), age, life, seed);
+            case UNMAKE -> unmake(t, at, InkWorld.body(a.on), age, life, seed);
             case FRAME -> frame(t, at, s, a.power > 0, age, broken, seed);
             default -> { }
         }

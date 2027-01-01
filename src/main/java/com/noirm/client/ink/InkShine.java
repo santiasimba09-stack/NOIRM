@@ -27,9 +27,9 @@ final class InkShine {
     private InkShine() {}
 
     /** {@code bodies} draws the shining bodies into the small picture; it gets the world's depth picture. */
-    static void draw(Minecraft mc, float much, float time, java.util.function.IntConsumer bodies) {
-        RenderTarget main = mc.getMainRenderTarget();
-        if (shader == null || much <= 0 || main.getDepthTextureId() < 0) {
+    static void draw(Minecraft mc, float much, float grey, float time, java.util.function.IntConsumer bodies) {
+        RenderTarget main = InkPass.canvas(mc);
+        if (shader == null || much <= 0 && grey <= 0 || main.getDepthTextureId() < 0) {
             return;
         }
         int into = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
@@ -61,6 +61,7 @@ final class InkShine {
         shader.safeGetUniform("Step").set(1f / main.width, 1f / main.height);
         shader.safeGetUniform("Time").set(time);
         shader.safeGetUniform("Much").set(much);
+        shader.safeGetUniform("Grey").set(grey);
         RenderSystem.setShaderTexture(0, small.getColorTextureId());
         RenderSystem.setShaderTexture(1, copy.getColorTextureId());
         RenderSystem.colorMask(true, true, true, false);

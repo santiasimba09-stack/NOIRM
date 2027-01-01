@@ -90,6 +90,11 @@ public final class JutsuBook {
         mastery.computeIfPresent(id, (k, v) -> v + amount);
     }
 
+    /** Brings a known jutsu up to this many ★ (never down). */
+    public void raiseMastery(ResourceLocation id, int level) {
+        mastery.computeIfPresent(id, (k, v) -> Math.max(v, LEVEL_XP[Math.min(level, LEVEL_XP.length) - 1]));
+    }
+
     /** 0 (new) to the jutsu's own ceiling ({@link #maxMastery}). */
     public int masteryLevel(ResourceLocation id) {
         return levelFor(xp(id), maxMastery(id));

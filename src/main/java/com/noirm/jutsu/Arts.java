@@ -85,6 +85,34 @@ final class Arts {
         return seen != null ? seen : near(caster, chest(caster), range).stream().filter(caster::hasLineOfSight).min(Comparator.comparingDouble(caster::distanceToSqr)).orElse(null);
     }
 
+    /** A wall, a pillar, a boulder stands in its way and is not too big: it opens round it and comes together again behind. */
+    static void parts(ServerLevel level, Vec3 at, Vec3 way, InkLook look, double thick) {
+        Vec3 flat = way.multiply(1, 0, 1);
+        if (flat.lengthSqr() < 0.04) {
+            return;
+        }
+        flat = flat.normalize();
+        Vec3 side = new Vec3(-flat.z, 0, flat.x), in = at.add(flat.scale(0.7));
+        if (!solid(level, in) || !solid(level, in.add(0, 1, 0))) {
+            return;
+        }
+        int left = 0, right = 0, up = 1;
+        while (left < 5 && solid(level, in.add(side.scale(-left - 1)))) {
+            left++;
+        }
+        while (right < 5 && solid(level, in.add(side.scale(right + 1)))) {
+            right++;
+        }
+        while (up < 6 && solid(level, in.add(0, up + 1, 0))) {
+            up++;
+        }
+        if (left >= 5 && right >= 5 && up >= 6) {
+            return;
+        }
+        double wide = (left + right + 1) / 2.0;
+        show(InkKind.SPLIT, look, in.add(side.scale((right - left) / 2.0))).along(way).size(Math.min(Math.max(wide, up * 0.6), 5) + 0.7).wide(thick).life(20).send(level);
+    }
+
     /** How far a straight way is free. */
     static double free(LivingEntity caster, Vec3 from, Vec3 way, double range) {
         HitResult hit = caster.level().clip(new ClipContext(from, from.add(way.scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));

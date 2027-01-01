@@ -1,0 +1,14 @@
+{
+  "nature": "dust",
+  "behavior": "cover",
+  "rank": "S",
+  "chakra_cost": 60,
+  "cooldown": 300,
+  "unlock": {
+    "after": "noirm:jinton/expanding_cube",
+    "mastery": 5
+  },
+  "params": {
+    "duration": 0
+  }
+}

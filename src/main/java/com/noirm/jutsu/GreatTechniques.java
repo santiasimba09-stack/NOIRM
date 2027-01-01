@@ -52,7 +52,7 @@ public final class GreatTechniques {
 
     /** Plays something out over the next ticks: {@code step} gets the game time and returns true when done. */
     static void later(java.util.function.LongPredicate step) {
-        PENDING.add(step::test);
+        PENDING.add(JutsuMeeting.canBeCut(step)::test);
     }
 
     // ---------------------------------------------------------------- strike (Kirin)
@@ -74,7 +74,7 @@ public final class GreatTechniques {
         int[] countdown = {Math.max(1, p.duration())};
         level.playSound(null, at.x, at.y, at.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 2f, 0.6f);
         Vec3[] spot = {at};
-        PENDING.add(now -> {
+        later(now -> {
             if (target != null && target.isAlive()) {
                 spot[0] = target.position(); // it follows its target, like the dragon it's named for
             }
@@ -149,7 +149,7 @@ public final class GreatTechniques {
             com.noirm.vfx.Vfx.quake(level, origin, 0.6f, halfWidth * 4);
         }
         int[] age = {0};
-        PENDING.add(now -> {
+        later(now -> {
             travelled[0] = fire ? travelled[0] + speed : p.range() * com.noirm.vfx.ink.InkPaths.wave(++age[0], life);
             if ((fire ? travelled[0] > p.range() : age[0] > rolls) || !caster.isAlive()) {
                 if (nature == Nature.WATER && caster.isAlive()) {

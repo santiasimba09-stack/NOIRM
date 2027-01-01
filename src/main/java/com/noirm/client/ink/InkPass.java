@@ -50,6 +50,8 @@ public final class InkPass {
     private static Uniform[] u;
     private static final String[] NAMES = {"ModelViewMat", "Shape", "Stuff", "Seed", "Grow", "Break", "Line", "Day", "Solid", "Size", "P", "Q", "Core", "Light", "Mid", "Dark", "InkColor", "SpineA", "SpineB", "SpineC", "Time"};
     private static int used;
+    /** What is drawn into, if not the game's own picture. */
+    static com.mojang.blaze3d.pipeline.RenderTarget canvas;
     private static Vec3 eye = Vec3.ZERO;
 
     private InkPass() {}
@@ -66,6 +68,8 @@ public final class InkPass {
         InkTones tones;
         ResourceLocation picture;
         boolean twoSided, glow, behind;
+        /** Over 0: not drawn itself, only the air bends where it is, this much. */
+        float air;
 
         void reset(InkMesh mesh, int shape, int stuff, InkTones tones) {
             this.mesh = mesh;
@@ -89,6 +93,12 @@ public final class InkPass {
             twoSided = stuff == WIND || stuff == AURA || stuff == SEAL;
             glow = false;
             behind = false;
+            air = 0;
+        }
+
+        Body air(float much) {
+            this.air = much;
+            return this;
         }
 
         /** Where it stands in the world. The turns after it are around that place. */
@@ -253,6 +263,24 @@ public final class InkPass {
         used = 0;
     }
 
+    static com.mojang.blaze3d.pipeline.RenderTarget canvas(Minecraft mc) {
+        return canvas == null ? mc.getMainRenderTarget() : canvas;
+    }
+
+    /** Draws a stage's bodies: {@code view} only turns, {@code from} is where it is looked at from. */
+    static void stage(Minecraft mc, Matrix4f view, Matrix4f proj, Vec3 from, float partial, Runnable more) {
+        Vec3 was = eye;
+        eye = from;
+        used = 0;
+        InkWorld.gather(partial, null);
+        more.run();
+        if (used > 0 && shader != null) {
+            draw(mc, view, proj, null, partial);
+        }
+        used = 0;
+        eye = was;
+    }
+
     private static void draw(Minecraft mc, Matrix4f view, Matrix4f proj, Camera camera, float partial) {
         DRAWN.clear();
         for (int i = 0; i < used; i++) {
@@ -288,18 +316,19 @@ public final class InkPass {
         s.clear();
         boolean shines = false;
         for (int i = from; i < DRAWN.size() && !shines; i++) {
-            shines = SHINES[DRAWN.get(i).stuff] >= 0.3f && DRAWN.get(i).far < 9216;
+            shines = (SHINES[DRAWN.get(i).stuff] >= 0.3f || DRAWN.get(i).air > 0) && DRAWN.get(i).far < 9216;
         }
         float much = InkShine.shader == null ? 0 : com.noirm.vfx.VfxSettings.jutsuGlow();
-        if (shines && much > 0) {
+        float grey = InkWorld.stage == null ? InkWorld.hush() : 0;
+        if (shines && much > 0 || grey > 0 && InkShine.shader != null) {
             RenderSystem.disableBlend();
-            InkShine.draw(mc, much, time, depth -> {
+            InkShine.draw(mc, much, grey, time, depth -> {
                 RenderSystem.disableBlend();
                 RenderSystem.enableDepthTest();
                 RenderSystem.depthFunc(515);
                 RenderSystem.depthMask(true);
                 s.setSampler("Sampler2", depth);
-                s.safeGetUniform("Page").set((float) (mc.getMainRenderTarget().width / 3), (float) (mc.getMainRenderTarget().height / 3));
+                s.safeGetUniform("Page").set((float) (canvas(mc).width / 3), (float) (canvas(mc).height / 3));
                 s.apply();
                 paint(mc, view, from, time, true);
                 VertexBuffer.unbind();
@@ -322,8 +351,11 @@ public final class InkPass {
         boolean light = false;
         for (int i = from; i < DRAWN.size(); i++) {
             Body b = DRAWN.get(i);
+            if (b.air > 0 && !glowing) {
+                continue;
+            }
             if (glowing) {
-                shine.set(SHINES[b.stuff], HOT[b.stuff]);
+                shine.set(b.air > 0 ? 0 : SHINES[b.stuff], b.air > 0 ? b.air : HOT[b.stuff]);
                 shine.upload();
             }
             if (b.glow && !light && !glowing) {
@@ -428,6 +460,9 @@ public final class InkPass {
     }
 
     public static float light(Minecraft mc, BlockPos at) {
+        if (InkWorld.stage != null) {
+            return InkStage.DAY;
+        }
         int packed = LevelRenderer.getLightColor(mc.level, at);
         float block = (packed >> 4 & 15) / 15f, sky = (packed >> 20 & 15) / 15f * (mc.level.getSkyDarken(1f));
         return Mth.clamp(0.2f + 0.85f * Math.max(block * 0.9f, sky), 0.2f, 1f);

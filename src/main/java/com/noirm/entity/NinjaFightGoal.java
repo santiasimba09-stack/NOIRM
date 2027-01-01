@@ -511,8 +511,40 @@ public class NinjaFightGoal extends Goal {
                 ? Math.max(CHAKRA_RESERVE, ninja.maxChakra() * com.noirm.ally.Tactics.CONSERVE_RESERVE) : CHAKRA_RESERVE;
     }
 
+    private boolean answered;
+
+    /** Somebody lets a great jutsu go at this one: answer it with one of their own, so that they meet. The better the ninja, the more often. */
+    private boolean answerJutsu(LivingEntity target, double distance) {
+        JutsuDefinition coming = com.noirm.jutsu.JutsuMeeting.coming(target, ninja);
+        if (coming == null) {
+            answered = false;
+            return false;
+        }
+        if (answered || distance < 4 || distance > 26 || !CombatSystem.canAct(ninja)) {
+            return false;
+        }
+        answered = true;
+        if (ninja.getRandom().nextFloat() > Math.min(0.75f, 0.25f + com.noirm.bounty.NinjaClass.power(ninja) * 0.004f)) {
+            return false;
+        }
+        List<ResourceLocation> options = new java.util.ArrayList<>(ninja.castableJutsu().stream().filter(id -> {
+            JutsuDefinition def = JutsuData.get(id);
+            return def != null && com.noirm.jutsu.JutsuMeeting.front(def) && def.cast() != CastType.CHANNEL && JutsuCaster.npcReady(ninja, id) && JutsuCaster.checkRequirements(ninja, id, def) == JutsuCaster.Result.OK
+                    && ninja.chakra() - JutsuCaster.cost(ninja, id, def) >= chakraReserve();
+        }).toList());
+        if (options.isEmpty()) {
+            return false;
+        }
+        options.sort(java.util.Comparator.comparingInt(id -> com.noirm.jutsu.JutsuClash.beats(JutsuData.get(id).nature().orElse(null), coming.nature().orElse(null)) ? 0 : 1)); // what beats it, if they have it
+        return cast(options.get(0), target, 1f, false);
+    }
+
     /** Every few ticks, between combos: maybe use a jutsu that suits the range. */
     private void thinkJutsu(LivingEntity target, double distance, boolean retreating) {
+        if (com.noirm.ally.Tactics.jutsuUse(ninja) != com.noirm.ally.Tactics.JutsuUse.NONE && answerJutsu(target, distance)) {
+            jutsuRest = JUTSU_REST_MIN;
+            return;
+        }
         if (com.noirm.ally.Tactics.jutsuUse(ninja) == com.noirm.ally.Tactics.JutsuUse.NONE) {
             return; // told to fight without jutsu
         }

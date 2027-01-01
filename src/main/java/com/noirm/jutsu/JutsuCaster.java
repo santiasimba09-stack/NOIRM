@@ -208,6 +208,20 @@ public final class JutsuCaster {
         end(entity);
     }
 
+    /** What {@code casting} would be if {@code caster} let it go this moment ({@link JutsuMeeting}: it is needed now). */
+    static JutsuContext now(LivingEntity caster, Casting casting) {
+        float charge = casting.def.cast() == CastType.CHARGE ? net.minecraft.util.Mth.clamp(casting.ticks / (float) Math.max(1, casting.def.maxCharge()), 0.3f, 1f) : casting.charge;
+        return new JutsuContext(caster, casting.id, casting.def, power(caster, casting.id, casting.def), charge, Math.min(2f, casting.grown()));
+    }
+
+    /** What {@code entity} is casting is out, in another way than by itself: it counts as cast. */
+    static void spend(LivingEntity entity) {
+        Casting casting = CASTING.get(entity);
+        if (casting != null) {
+            stop(entity, casting, true);
+        }
+    }
+
     /** Forgets a casting and drops the weaving slow. Every way a cast ends goes through here. */
     private static void end(LivingEntity entity) {
         Casting casting = CASTING.remove(entity);
@@ -672,7 +686,9 @@ public final class JutsuCaster {
         com.noirm.traits.HitNature.push(def.nature().orElse(null));
         try {
             flourish(caster, id, def);
-            behavior.cast(context);
+            if (!JutsuMeeting.met(context)) {
+                JutsuMeeting.let(caster, () -> behavior.cast(context));
+            }
             com.noirm.aburame.Swarms.onJutsuCast(caster, def, power);
             com.noirm.rinnegan.RinneBell.jutsu(caster, def.chakraCost());
             com.noirm.summon.ToadOil.onJutsuCast(caster, id, def);
@@ -682,8 +698,23 @@ public final class JutsuCaster {
         return true;
     }
 
+    /** Lets {@code caster} hold a channelled jutsu for {@code ticks}, whatever it costs (for the recorder of the J screen's little stage). */
+    public static void show(LivingEntity caster, ResourceLocation id, int ticks) {
+        JutsuDefinition def = JutsuData.get(id);
+        JutsuBehavior behavior = JutsuBehaviors.get(def.behavior());
+        JutsuContext context = new JutsuContext(caster, id, def, 1f, 1f);
+        castAnimation(caster, "cast_seals", ticks);
+        flourish(caster, id, def);
+        behavior.cast(context);
+        int[] tick = {0};
+        GreatTechniques.later(now -> {
+            behavior.channel(context, ++tick[0]);
+            return tick[0] >= ticks || caster.isRemoved();
+        });
+    }
+
     /** An NPC's jutsu went off: its cooldown, training and mastery. */
-    private static void afterNpcCast(LivingEntity caster, ResourceLocation id, JutsuDefinition def) {
+    static void afterNpcCast(LivingEntity caster, ResourceLocation id, JutsuDefinition def) {
         NPC_READY_AT.computeIfAbsent(caster, e -> new HashMap<>()).put(id, caster.level().getGameTime() + cooldown(caster, id, def));
         if (caster instanceof com.noirm.entity.SparringNinja ninja) {
             com.noirm.ally.AllyTraining.onJutsuCast(ninja, def.chakraCost());
@@ -840,7 +871,10 @@ public final class JutsuCaster {
                 Mastery.cast(caster, id);
                 com.noirm.chakra.Aura.stir(caster, Mastery.great(def) ? 0.25f * context.grown() : 0.08f);
             }
-            behavior.cast(context);
+            Cover.cast(caster, id);
+            if (!JutsuMeeting.met(context)) { // something comes the other way: then they push against each other first
+                JutsuMeeting.let(caster, () -> behavior.cast(context));
+            }
             com.noirm.aburame.Swarms.onJutsuCast(caster, def, power); // fire burns swarms, wind scatters them
             com.noirm.rinnegan.RinneBell.jutsu(caster, def.chakraCost() * context.charge());
             Sharingan.onJutsuCast(caster, id);

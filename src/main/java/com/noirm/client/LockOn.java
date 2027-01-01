@@ -57,7 +57,7 @@ public final class LockOn {
         Vec3 look = player.getViewVector(1f);
         minecraft.level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RANGE),
                         e -> e != player && e.isAlive() && !(e instanceof ArmorStand) && !e.isSpectator() && player.hasLineOfSight(e)
-                                && !com.noirm.client.flow.MistClient.hides(e))
+                                && !com.noirm.client.flow.MistClient.hides(e) && !com.noirm.client.ink.InkVeil.hides(e))
                 .stream()
                 .filter(e -> angleTo(eyes, look, e) <= MAX_ANGLE)
                 .min(Comparator.comparingDouble(e -> angleTo(eyes, look, e) + player.distanceTo(e)))
@@ -70,7 +70,7 @@ public final class LockOn {
         if (targetId == -1 || player == null) {
             return;
         }
-        if (target == null || player.distanceTo(target) > RANGE + 6) {
+        if (target == null || player.distanceTo(target) > RANGE + 6 || com.noirm.client.ink.InkVeil.hides(target)) {
             clear();
             return;
         }

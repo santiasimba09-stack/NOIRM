@@ -90,5 +90,11 @@ public enum InkKind {
     /** A bottomless mire, {@code size} round. */ MIRE,
     /** Everything pushed away from {@code at}, out to {@code size}. */ PUSH,
     /** The strokes left behind by somebody too fast to see, from {@code at} to {@code to}. */ STREAK,
-    /** A second skin of plates over the head and arms of the one it is on (client/ink/BodyCoat). */ COAT
+    /** A second skin of plates over the head and arms of the one it is on (client/ink/BodyCoat). */ COAT,
+    // --- where jutsu meet (client/ink/InkMeet)
+    /** The bright line where two jutsu push against each other, across the way {@code to}: {@code size} round; {@code power}: the other one's look. */ CLASH,
+    /** A beast held back with its head at {@code to}, its neck in a bow from {@code at}: {@code size} its head, {@code wide} how high the bow, {@code power} 1: a shark. */ NECK,
+    /** A jutsu that opens round a guard or a wall of {@code size} at {@code at} and goes on to {@code to}, {@code wide} thick. */ SPLIT,
+    /** The black and white ball of two spheres ground together, {@code size} round. All colour and sound goes while it stands. */ ECLIPSE,
+    /** Whoever it is on cannot be seen; {@code power} how much the air shivers there (1: they slip and show). */ VEIL
 }

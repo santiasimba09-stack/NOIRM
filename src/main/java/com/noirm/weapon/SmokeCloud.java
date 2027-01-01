@@ -32,13 +32,15 @@ import java.util.List;
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class SmokeCloud {
     public static final float RADIUS = 4f, FLASH_RADIUS = 10f;
+    public static final float STEAM = 6.5f;
+    public static final int STEAM_LASTS = 110;
     public static final int LASTS = 160, FLASH_STUN = 28, FLASH_BLIND = 60;
     /** Perception from which somebody finds you in the smoke anyway. */
     public static final float SEES_THROUGH = 70f;
 
-    private record Cloud(ServerLevel level, Vec3 at, long until) {
+    private record Cloud(ServerLevel level, Vec3 at, long until, float radius, boolean steam) {
         boolean holds(Vec3 p) {
-            return at.distanceToSqr(p) < RADIUS * RADIUS;
+            return at.distanceToSqr(p) < radius * radius;
         }
     }
 
@@ -47,11 +49,26 @@ public final class SmokeCloud {
     private SmokeCloud() {}
 
     public static void at(ServerLevel level, Vec3 at, Entity owner) {
-        CLOUDS.add(new Cloud(level, at.add(0, 1, 0), level.getGameTime() + LASTS));
+        CLOUDS.add(new Cloud(level, at.add(0, 1, 0), level.getGameTime() + LASTS, RADIUS, false));
         level.playSound(null, at.x, at.y, at.z, NoirmSounds.WEAPON_SMOKE.get(), SoundSource.PLAYERS, 1f, 1f);
         for (int i = 0; i < 46; i++) {
             Vec3 way = new Vec3(level.random.nextGaussian(), level.random.nextGaussian() * 0.6 + 0.2, level.random.nextGaussian()).normalize().scale(0.16 + level.random.nextFloat() * 0.18);
             Vfx.one(level, Vfx.smoke(shade(level), 2.6f, 46), at.add(0, 0.6, 0), way);
+        }
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(32))) {
+            if (mob.getTarget() != null && hides(mob, mob.getTarget())) {
+                mob.setTarget(null);
+                mob.getNavigation().stop();
+            }
+        }
+    }
+
+    /** Where fire met water: a wall of steam, bigger than a bomb's smoke and sooner gone. */
+    public static void steam(ServerLevel level, Vec3 at, Entity owner) {
+        CLOUDS.add(new Cloud(level, at.add(0, 1, 0), level.getGameTime() + STEAM_LASTS, STEAM, true));
+        for (int i = 0; i < 14; i++) {
+            Vec3 off = new Vec3(level.random.nextGaussian(), 0, level.random.nextGaussian()).scale(STEAM * 0.45);
+            com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.PUFF, com.noirm.vfx.ink.InkLook.STEAM).at(at.add(off).add(0, 0.6 + level.random.nextDouble() * 2, 0)).size(2.2 + level.random.nextDouble() * 1.4).life(60 + level.random.nextInt(30)).send(level);
         }
         for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(32))) {
             if (mob.getTarget() != null && hides(mob, mob.getTarget())) {
@@ -109,7 +126,11 @@ public final class SmokeCloud {
         CLOUDS.removeIf(c -> c.level.getGameTime() > c.until);
         for (Cloud c : CLOUDS) {
             long left = c.until - c.level.getGameTime();
-            for (int i = 0; i < (left > 40 ? 5 : 1); i++) {
+            if (c.steam && left > 30 && left % 9 == 0) {
+                Vec3 off = new Vec3(c.level.random.nextGaussian(), c.level.random.nextDouble(), c.level.random.nextGaussian()).multiply(STEAM * 0.45, 2.2, STEAM * 0.45);
+                com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.PUFF, com.noirm.vfx.ink.InkLook.STEAM).at(c.at.add(off)).size(2.4).life(44).send(c.level);
+            }
+            for (int i = 0; i < (c.steam ? 0 : left > 40 ? 5 : 1); i++) {
                 Vec3 off = new Vec3(c.level.random.nextGaussian(), c.level.random.nextGaussian() * 0.55, c.level.random.nextGaussian()).scale(RADIUS * 0.42);
                 Vfx.one(c.level, Vfx.smoke(shade(c.level), 2.4f, 38), c.at.add(off), off.scale(0.004).add(0, 0.006, 0));
             }

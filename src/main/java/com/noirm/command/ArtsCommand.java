@@ -33,10 +33,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Solo transformations and the jutsu workshop ({@code /noirm help arts}):
+ * Solo transformations ({@code /noirm help arts}):
  * <ul>
  *   <li>{@code /noirm training [open]}, {@code /noirm shape …}, {@code /noirm fusion …}</li>
- *   <li>{@code /noirm workshop [open|create|forget|scroll]}</li>
  * </ul>
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
@@ -54,7 +53,7 @@ public final class ArtsCommand {
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("noirm")
                 .then(Commands.literal("training").executes(ctx -> training(ctx.getSource()))
-                        .then(Commands.literal("open").executes(ctx -> open(ctx.getSource(), 1))))
+                        .then(Commands.literal("open").executes(ctx -> open(ctx.getSource()))))
                 .then(Commands.literal("shape").executes(ctx -> shapes(ctx.getSource()))
                         .then(Commands.literal("train").then(Commands.argument("shape", StringArgumentType.word()).suggests(SHAPES)
                                 .executes(ctx -> pick(ctx.getSource(), StringArgumentType.getString(ctx, "shape")))))
@@ -83,36 +82,15 @@ public final class ArtsCommand {
                                 .then(Commands.argument("percent", FloatArgumentType.floatArg(0, 100))
                                         .executes(ctx -> trialProgress(ctx.getSource(), FloatArgumentType.getFloat(ctx, "percent")))))
                         .then(Commands.literal("fail").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> failTrial(ctx.getSource())))
-                        .then(Commands.literal("abandon").executes(ctx -> abandon(ctx.getSource()))))
-                .then(Commands.literal("workshop").executes(ctx -> creations(ctx.getSource()))
-                        .then(Commands.literal("open").executes(ctx -> open(ctx.getSource(), 0)))
-                        .then(Commands.literal("create").then(Commands.argument("nature", StringArgumentType.word()).suggests(NATURES)
-                                .then(Commands.argument("shape", StringArgumentType.word()).suggests(SHAPES)
-                                        .then(Commands.argument("size", IntegerArgumentType.integer(1, 5))
-                                                .then(Commands.argument("speed", IntegerArgumentType.integer(1, 5))
-                                                        .then(Commands.argument("power", IntegerArgumentType.integer(1, 5))
-                                                                .then(Commands.argument("range", IntegerArgumentType.integer(1, 5))
-                                                                        .then(Commands.argument("name", StringArgumentType.greedyString())
-                                                                                .executes(ctx -> create(ctx.getSource(),
-                                                                                        StringArgumentType.getString(ctx, "nature"),
-                                                                                        StringArgumentType.getString(ctx, "shape"),
-                                                                                        IntegerArgumentType.getInteger(ctx, "size"),
-                                                                                        IntegerArgumentType.getInteger(ctx, "speed"),
-                                                                                        IntegerArgumentType.getInteger(ctx, "power"),
-                                                                                        IntegerArgumentType.getInteger(ctx, "range"),
-                                                                                        StringArgumentType.getString(ctx, "name")))))))))))
-                        .then(Commands.literal("forget").then(Commands.argument("number", IntegerArgumentType.integer(1, Workshop.MAX_TOTAL))
-                                .executes(ctx -> forget(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "number")))))
-                        .then(Commands.literal("scroll").then(Commands.argument("number", IntegerArgumentType.integer(1, Workshop.MAX_TOTAL))
-                                .executes(ctx -> scroll(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "number")))))));
+                        .then(Commands.literal("abandon").executes(ctx -> abandon(ctx.getSource())))));
     }
 
     private static Component name(Nature n) {
         return Component.translatable(n.translationKey()).withStyle(s -> s.withColor(n.color()));
     }
 
-    private static int open(CommandSourceStack source, int screen) throws CommandSyntaxException {
-        NoirmNetwork.sendToPlayer(source.getPlayerOrException(), new WorkshopPackets.Open(screen));
+    private static int open(CommandSourceStack source) throws CommandSyntaxException {
+        NoirmNetwork.sendToPlayer(source.getPlayerOrException(), new WorkshopPackets.Open());
         return 1;
     }
 
@@ -247,56 +225,5 @@ public final class ArtsCommand {
 
     private static int abandon(CommandSourceStack source) throws CommandSyntaxException {
         return FusionTrial.abandon(source.getPlayerOrException(), Cmd.data(source)) ? 1 : Cmd.fail(source, "command.noirm.fusion.none");
-    }
-
-    // ---------------------------------------------------------------- the workshop
-
-    private static int creations(CommandSourceStack source) throws CommandSyntaxException {
-        ShinobiData data = Cmd.data(source);
-        List<JutsuDesign> list = data.creations().list();
-        source.sendSuccess(() -> Component.translatable("command.noirm.workshop.title", list.size()).withStyle(ChatFormatting.GOLD), false);
-        for (int i = 0; i < list.size(); i++) {
-            JutsuDesign d = list.get(i);
-            Workshop.Stats s = Workshop.stats(d);
-            int number = i + 1;
-            int mastery = data.jutsu().masteryLevel(d.jutsuId());
-            source.sendSuccess(() -> Component.literal(" " + number + ". ").append(Component.literal(d.name()).withStyle(st -> st.withColor(d.nature().color())))
-                    .append(Component.translatable("command.noirm.workshop.line", s.rank(), Component.translatable(d.shape().translationKey()),
-                            Math.round(s.cost()), mastery, Math.round(Workshop.misfireChance(mastery) * 100)).withStyle(ChatFormatting.GRAY)), false);
-        }
-        return list.size();
-    }
-
-    private static int create(CommandSourceStack source, String natureName, String shapeName, int size, int speed, int power, int range,
-                              String name) throws CommandSyntaxException {
-        Nature n = NatureTraining.byName(natureName.toLowerCase(Locale.ROOT));
-        if (n == null) {
-            return Cmd.fail(source, "command.noirm.shape.unknown", natureName);
-        }
-        return Workshop.create(source.getPlayerOrException(), Cmd.data(source), name, n, shapeName.toLowerCase(Locale.ROOT), size, speed, power, range)
-                .design() != null ? 1 : 0;
-    }
-
-    private static JutsuDesign numbered(ShinobiData data, int number) {
-        List<JutsuDesign> list = data.creations().list();
-        return number >= 1 && number <= list.size() ? list.get(number - 1) : null;
-    }
-
-    private static int forget(CommandSourceStack source, int number) throws CommandSyntaxException {
-        ShinobiData data = Cmd.data(source);
-        JutsuDesign d = numbered(data, number);
-        if (d == null) {
-            return Cmd.fail(source, "command.noirm.workshop.no_such", number);
-        }
-        return Workshop.delete(source.getPlayerOrException(), data, d.jutsuId()) ? 1 : 0;
-    }
-
-    private static int scroll(CommandSourceStack source, int number) throws CommandSyntaxException {
-        ShinobiData data = Cmd.data(source);
-        JutsuDesign d = numbered(data, number);
-        if (d == null) {
-            return Cmd.fail(source, "command.noirm.workshop.no_such", number);
-        }
-        return Workshop.writeScroll(source.getPlayerOrException(), data, d.jutsuId()).error() == null ? 1 : 0;
     }
 }

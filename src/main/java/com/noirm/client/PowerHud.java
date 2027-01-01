@@ -269,7 +269,7 @@ public final class PowerHud {
     }
 
     /** Progress (0..1) of the Sharingan toward its next tomoe, or -1 if not awakened or already at 3. */
-    static float sharinganProgress(PowerPackets.SyncPowers powers) {
+    public static float sharinganProgress(PowerPackets.SyncPowers powers) {
         int stage = powers.sharinganStage();
         if (stage <= 0 || powers.sharinganNextXp() <= 0) {
             return -1f;

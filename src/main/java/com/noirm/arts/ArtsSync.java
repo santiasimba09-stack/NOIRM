@@ -20,9 +20,9 @@ import java.util.List;
  */
 public record ArtsSync(int[] stages, float[] shares, int activeShape, List<Integer> fused, List<Integer> pairs, List<Float> pairShares,
                        int activePair, int trialNature, int trialStage, float trialShare, int trialFails, float trialProgress,
-                       int movingShape, int movingPair, boolean movingTrial) {
+                       int movingShape, int movingPair, boolean movingTrial, long trialRest, float trialQuality, float trialLast, int trialSessions) {
     public static final ArtsSync EMPTY = new ArtsSync(new int[ChakraShape.values().length], new float[ChakraShape.values().length], -1,
-            List.of(), List.of(), List.of(), -1, -1, 0, 0f, 0, 0f, -1, -1, false);
+            List.of(), List.of(), List.of(), -1, -1, 0, 0f, 0, 0f, -1, -1, false, 0L, 0f, 0f, 0);
 
     public static ArtsSync of(ShinobiData data) {
         ArtsData arts = data.arts();
@@ -41,7 +41,8 @@ public record ArtsSync(int[] stages, float[] shares, int activeShape, List<Integ
         });
         return new ArtsSync(stages, shares, arts.activeShape() == null ? -1 : arts.activeShape().ordinal(), List.copyOf(arts.fusedPairs()),
                 pairs, pairShares, arts.activePair(), arts.trialNature() == null ? -1 : arts.trialNature().ordinal(), arts.trialStage(),
-                FusionTrial.share(arts), arts.trialFails(), arts.trialProgress(), arts.movingShape(), arts.movingPair(), arts.movingTrial());
+                FusionTrial.share(arts), arts.trialFails(), arts.trialProgress(), arts.movingShape(), arts.movingPair(), arts.movingTrial(),
+                arts.trialRest(), arts.trialQuality(), arts.trialLast(), arts.trialSessions());
     }
 
     public int stage(ChakraShape shape) {
@@ -80,6 +81,10 @@ public record ArtsSync(int[] stages, float[] shares, int activeShape, List<Integ
         buf.writeVarInt(movingShape + 1);
         buf.writeVarInt(movingPair + 1);
         buf.writeBoolean(movingTrial);
+        buf.writeVarLong(trialRest);
+        buf.writeFloat(trialQuality);
+        buf.writeFloat(trialLast);
+        buf.writeVarInt(trialSessions);
     }
 
     public static ArtsSync decode(FriendlyByteBuf buf) {
@@ -104,6 +109,6 @@ public record ArtsSync(int[] stages, float[] shares, int activeShape, List<Integ
         int movingPair = buf.readVarInt() - 1;
         boolean movingTrial = buf.readBoolean();
         return new ArtsSync(stages, shares, active, fused, pairs, pairShares, activePair, trialNature, trialStage, trialShare, fails,
-                trialProgress, movingShape, movingPair, movingTrial);
+                trialProgress, movingShape, movingPair, movingTrial, buf.readVarLong(), buf.readFloat(), buf.readFloat(), buf.readVarInt());
     }
 }

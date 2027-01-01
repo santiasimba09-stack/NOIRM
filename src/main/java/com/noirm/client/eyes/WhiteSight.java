@@ -256,7 +256,7 @@ public final class WhiteSight {
         double reach = reach();
         Vec3 eye = eye();
         List<LivingEntity> found = new ArrayList<>(mc.level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(eye, eye).inflate(reach),
-                e -> (e != player || away()) && e.isAlive() && e.distanceToSqr(eye) <= reach * reach));
+                e -> (e != player || away()) && e.isAlive() && !com.noirm.client.ink.InkVeil.hides(e) && e.distanceToSqr(eye) <= reach * reach));
         found.sort(Comparator.comparingDouble(e -> e.distanceToSqr(eye)));
         targets = found;
     }

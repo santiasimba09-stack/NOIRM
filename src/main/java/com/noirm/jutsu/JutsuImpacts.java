@@ -20,6 +20,7 @@ public final class JutsuImpacts {
 
     /** A big one, with its marks on the ground. {@code damage} sets how hard the ground is hit. */
     static void land(ServerLevel level, Nature nature, Vec3 at, Vec3 way, float radius, float damage) {
+        Arts.parts(level, at.subtract(way.lengthSqr() < 1e-6 ? Vec3.ZERO : way.normalize().scale(0.4)), way, InkLook.of(nature), 0.35 + Math.min(1.2, radius * 0.16));
         burst(level, nature, at, radius);
         Destruction.natureImpact(level, at, way, nature, radius, Math.max(0.5f, damage / 8f));
         level.playSound(null, at.x, at.y, at.z, NoirmSounds.forNature(nature, NoirmSounds.Kind.IMPACT), SoundSource.PLAYERS, 0.8f + radius * 0.1f, 1.15f - Math.min(0.3f, radius * 0.04f));

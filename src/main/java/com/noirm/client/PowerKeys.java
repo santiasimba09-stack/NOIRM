@@ -55,7 +55,7 @@ public final class PowerKeys {
             NoirmNetwork.sendToServer(new PowerPackets.TogglePower(PowerPackets.Toggle.CLOAK));
         }
         while (JUTSU_SCREEN.consumeClick()) {
-            minecraft.setScreen(new JutsuScreen());
+            minecraft.setScreen(new com.noirm.client.arts.ArtsScreen(-1));
         }
     }
 

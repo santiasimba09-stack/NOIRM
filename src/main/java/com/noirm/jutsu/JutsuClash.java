@@ -125,7 +125,7 @@ public final class JutsuClash {
     }
 
     /** How far a caster can be from the contact point and still be locked into a jutsu struggle. */
-    public static final double STRUGGLE_RANGE = 16;
+    public static final double STRUGGLE_RANGE = 24;
 
     /**
      * Two strong jutsu of close power (the struggle rules' {@code jutsu_margin} and {@code jutsu_min_power}) whose casters
@@ -147,13 +147,11 @@ public final class JutsuClash {
         if (ownerA.distanceToSqr(at) > STRUGGLE_RANGE * STRUGGLE_RANGE || ownerB.distanceToSqr(at) > STRUGGLE_RANGE * STRUGGLE_RANGE) {
             return false;
         }
-        float mean = (ea + eb) / 2f;
         a.setHeld(true);
         b.setHeld(true);
         a.setPos(at.x, at.y, at.z);
         b.setPos(at.x, at.y, at.z);
-        com.noirm.combat.Struggle started = com.noirm.combat.Struggle.start(ownerA, ownerB, com.noirm.combat.Struggle.Kind.JUTSU,
-                ea / mean, eb / mean, outcome -> {
+        boolean started = JutsuMeeting.begin(a, b, outcome -> {
                     a.setHeld(false);
                     b.setHeld(false);
                     if (a.isRemoved() || b.isRemoved()) {
@@ -171,7 +169,7 @@ public final class JutsuClash {
                         case TIE -> burstTogether(a, b, r);
                     }
                 });
-        if (started == null) {
+        if (!started) {
             a.setHeld(false);
             b.setHeld(false);
             return false;

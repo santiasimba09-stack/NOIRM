@@ -39,10 +39,10 @@ public final class InkSpirit {
             case MARK -> body(InkShapes.DISC, LUMP, SEAL, written(t)).at(at).facing(to.subtract(at)).turn(Mth.HALF_PI, 0, 0).turn(0, a.power > 0 ? 0 : age * 0.02f, 0)
                     .size(s * (1.6f - 0.6f * ease(age / 5f))).life(1, broken).picture(a.power > 0 ? SPIRAL : InkKinds.SEALS).seed(seed).bothSides();
             case SCRIPT -> script(t, at, to, s, w < 0, Math.round(a.power), age, life, seed, mc);
-            case ORBS -> orbs(at, mc.level.getEntity(a.on), s, Math.round(a.power), age, broken, seed);
+            case ORBS -> orbs(at, InkWorld.body(a.on), s, Math.round(a.power), age, broken, seed);
             case RASENGAN -> rasengan(t, at, s * ease(age / 4f), a.power, age, broken, seed);
             case CORKSCREW -> corkscrew(t, stuff, at, to.subtract(at), s, w, age, broken, seed);
-            case WINGS -> wings(t, at, mc.level.getEntity(a.on), s, age, broken, seed);
+            case WINGS -> wings(t, at, InkWorld.body(a.on), s, age, broken, seed);
             case FAN -> fan(t, stuff, at, to.subtract(at), s, age, broken, seed);
             case TIGER -> tiger(t, at, to, s, age, life, seed);
             case GULLET -> gullet(t, stuff, at, s, w, age, broken, seed);
@@ -61,6 +61,9 @@ public final class InkSpirit {
 
     /** The ground under a point close to its height, or the point itself. */
     private static double floor(Minecraft mc, double x, double y, double z) {
+        if (InkWorld.stage != null) {
+            return Math.abs(y - InkWorld.stage.floor()) < 1.3 ? InkWorld.stage.floor() : y;
+        }
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int i = 1; i >= -4; i--) {
             p.set(Mth.floor(x), Mth.floor(y + 0.01) + i, Mth.floor(z));

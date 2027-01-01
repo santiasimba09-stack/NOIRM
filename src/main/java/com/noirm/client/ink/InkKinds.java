@@ -28,7 +28,7 @@ final class InkKinds {
         }
         if (ask.look == InkLook.HAIR) {
             Minecraft mc = Minecraft.getInstance();
-            int hair = mc.level == null ? 0 : com.noirm.client.HairLayer.colour(mc.level.getEntity(ask.on));
+            int hair = mc.level == null ? 0 : com.noirm.client.HairLayer.colour(InkWorld.body(ask.on));
             if (hair == 0) {
                 return t;
             }
@@ -45,6 +45,9 @@ final class InkKinds {
     static InkTones ground(Vec3 at, InkTones otherwise) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
+            return otherwise;
+        }
+        if (InkWorld.stage != null) {
             return otherwise;
         }
         BlockPos.MutableBlockPos p = BlockPos.containing(at.x, at.y + 0.2, at.z).mutable();
@@ -73,7 +76,9 @@ final class InkKinds {
             case ROOT, RIBS -> 22;
             case THUNDERHEAD, ENCASE, COIL, HAND, MASS -> 14;
             case ARM, SURGE, GULLET, MIRE, BARRIER -> 14;
-            case SHADOW, GRIP, WINGS, MARK, COAT -> 10;
+            case SHADOW, GRIP, WINGS, MARK, COAT, NECK -> 10;
+            case CLASH, ECLIPSE -> 5;
+            case VEIL -> 1;
             default -> 7;
         };
     }
@@ -249,7 +254,10 @@ final class InkKinds {
             case ARM -> arm(t, stuff, at, to, s, w, age, fx.kept ? end / 14f : smooth(life - 12, life, age), seed);
             case SHADOW -> InkSpirit.shadow(t, at, to, s, age, fx.kept ? end / 10f : smooth(life - 6, life, age), seed, mc);
             case AURA -> {
-                net.minecraft.world.entity.Entity body = mc.level.getEntity(a.on);
+                if (a.on >= 0 && InkVeil.hides(InkWorld.body(a.on))) {
+                    return;
+                }
+                net.minecraft.world.entity.Entity body = InkWorld.body(a.on);
                 float up = ease(age / 8f) * (1 - (fx.kept ? end / 7f : smooth(life - 8, life, age)));
                 InkAura.draw(t, at, body == null ? w : body.getBbWidth(), body == null ? 1.8f : body.getBbHeight(), s * up, a.power, seed, body == null ? 0 : Math.round(w) - 1);
             }
@@ -329,6 +337,8 @@ final class InkKinds {
             }
             case SPEAR, ENCASE, COIL, SUN, THUNDERHEAD, RAY, MASS, EFFIGY, SPIDER, ROOT, RIBS, STAKES, HAND, WHALE, CHAIN, UNMAKE, FRAME -> InkKekkei.draw(fx, t, stuff, at, to, age, end, mc);
             case GRIP, NEEDLES, BARRIER, MARK, SCRIPT, ORBS, RASENGAN, CORKSCREW, WINGS, FAN, TIGER, GULLET, COFFIN, MIRE, PUSH, STREAK -> InkSpirit.draw(fx, t, stuff, at, to, age, end, mc);
+            case VEIL -> InkVeil.draw(fx, at, age, seed);
+            case CLASH, NECK, SPLIT, ECLIPSE -> InkMeet.draw(fx, t, stuff, at, to, age, end, mc);
             case RINGS -> {
                 float r = Mth.lerp(ease(u), w, s);
                 Body b = body(InkShapes.RING, LUMP, stuff == LIGHTNING || stuff == PLAIN ? WIND : stuff, t).at(at).facing(to.subtract(at));
