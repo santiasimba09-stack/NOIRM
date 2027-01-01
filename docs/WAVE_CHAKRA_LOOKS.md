@@ -36,7 +36,30 @@ https://claude.ai/artifact/EYcbX1Ptt4SA1a1WwhZffz . What differs from the defaul
 | Old helpers, same names, now drawn | `vfx/*Vfx`, `client/VfxParticle`, sprites from `tools/vfxgen/gen_particles.py` |
 | Dragons and sharks | `jutsu/BeastTechniques` (behaviour `beast`), landing in `jutsu/JutsuImpacts` |
 
-A new effect: `Ink.of(InkKind.X, InkLook.Y).at(a).to(b).size(..).wide(..).life(ticks).send(level)`. Continuing ones get a `key`, or `near()`.
+| Combined natures, wood, spirit kinds | `client/ink/{InkKekkei,InkWood,InkSpirit,InkOrbs}` |
+| Shine round drawn jutsu, trembling air (`world` picture too) | `client/ink/InkShine`, `shaders/core/noirm_shine.*` |
+| Blades filled with a nature; a hardened skin; the cover's shiver | `client/ink/{InkBlades,BodyCoat,InkVeil}` |
+| The line where two jutsu meet | `jutsu/JutsuMeeting`, `client/ink/InkMeet` |
+| The J screen's stage and its recorded shows | `client/ink/{InkStage,InkShow,InkRecorder}`, `client/arts/` |
+
+A new effect: `Arts.show(InkKind.X, InkLook.Y, at).to(b).along(dir).size(..).wide(..).life(ticks).send(level)` (or `Ink.of(..)`). Continuing ones get a `key`, or
+`near()`. After changing a jutsu's look: record its show and its picture again (`GENERATED.md`).
+
+### Under a shader pack (Oculus)
+- Draw at `AFTER_LEVEL`, with the view and projection saved at `AFTER_SKY` (`InkPass.VIEW`, `LENS`): at the end the event's own are not the camera's.
+- The game's fog numbers are nothing there: use our own distance.
+- Everybody is drawn a second time for the shadows: nothing that collects drawings may run then (`Speed.inShadowPass()`).
+- `RenderType.eyes` and `lightning` are repainted by packs (MakeUp turns them white): eye light goes through `ChakraFeet.shine`.
+
+## Rules as built
+- **Casting:** `jutsu/CastPoses` (the body), `jutsu/Mastery` (stars, pouring: up to 50 ticks, up to twice as big), `jutsu/GiveWay` (ninjas spring aside).
+- **Chakra:** `chakra/Charging` (70 % of meditation; 20 ticks to flames, 60 to the burst; 1.2 times stronger for 20 s, 1.35 on the pulse), `chakra/Depletion`, `chakra/Aura`.
+- **Where jutsu meet:** `jutsu/JutsuMeeting`. Far stronger goes through; else both push. Fire and water make steam, wind feeds fire, lightning runs up water, earth dams water,
+  lightning splits earth, wind cuts lightning. Two spheres grind into one.
+- **Fusion** (`arts/FusionTrial`, `client/arts/FusionScreen`): both parts with a jutsu at two stars; attune, blend, proof; a session gives 14 to 60 points, then 3 minutes' rest
+  (3 times quicker meditating, 6 in a fitting place). Below a quarter the blend breaks. 85 % on average = as if born with it.
+- **Sixteen slots** on four pages: `client/jutsu/{QuickBar,JutsuWheel}`.
+- **Scars** grow over after `world.scarGrassDays` (3).
 
 ## New jutsu
 | Nature | New | The way through |

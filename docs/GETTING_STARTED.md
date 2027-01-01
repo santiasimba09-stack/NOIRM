@@ -194,7 +194,7 @@ walls. Fight with it open (Gentle Fist), and equip Rotation and 64 Palms with **
 
 **What you start with.** Your clan gives you one or two natures (fire, water, wind, earth,
 lightning…) and their first jutsu, plus Substitution and Body Flicker. Press **J** to see them
-and put up to 4 in your loadout. Keys **1–4** cast them in combat mode (**R**).
+and put up to 16 on four pages. Keys **1–4** cast the page on top in combat mode (**R**); tap **TAB** to turn the page, hold it for the wheel.
 
 **More jutsu of natures you have:**
 1. **Use them.** Every cast gives mastery (★). At ★2 a jutsu teaches the next one of its line

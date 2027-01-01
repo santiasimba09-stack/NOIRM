@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-31 · 0.66.1 (real training + creative inventory crash fixed) · protocol 80 · a short dashboard: history lives in
+_Last updated: 2027-01-01 · 0.67.0 (chakra and jutsu drawn again) · protocol 81 · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,6 +17,9 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **Chakra and jutsu looks** (2027-01-01, v0.67.0, PR 71): the owner's 198 answers in one release. [`WAVE_CHAKRA_LOOKS.md`](WAVE_CHAKRA_LOOKS.md). **Waits for the owner's playtest.**
+  Next (asked 2026-12-31): performance, quality and land, goal 8 times faster, Senrigan compared with Voxy until it is better. Then ranks and missions reworked,
+  the Rinnegan's third round, the tailed beasts, Strong Fist, the Tenseigan.
 - **Real training** (2026-12-31, v0.66.0, PR 69): the owner's 168 answers in one release. [`WAVE_TRAINING.md`](WAVE_TRAINING.md). **Waits for the owner's playtest.** Next: jutsu
   looks and effects, the Rinnegan's third round, the tailed beasts, Strong Fist, the Tenseigan. Later: the tailor, the deadly forest, students of your own.
 - **Clothes and weapons** (2026-12-31, v0.65.0, PR 67): the owner's 145 answers in one release. [`WAVE_WARDROBE.md`](WAVE_WARDROBE.md). **Waits for the owner's

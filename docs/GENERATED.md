@@ -77,6 +77,11 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | Clan quarter blocks and signs | `tools/landgen/gen_clan_art.py` | Rerun. |
 | Gore decals | `tools/goregen/gen_gore.py` | Rerun. |
 | `textures/particle/`, `assets/noirm/particles/*.json` | `tools/vfxgen/gen_particles.py` (hard-edged sprites, the written seal circle), `gen_spacetime.py` | Rerun. |
+| `player_animation/{draw,let_go}_*.json`, gathering and lending chakra | `tools/animgen/gen_casts.py` | Rerun. |
+| Minecraft's own fire, water, smoke and flame (`assets/minecraft/textures/block/*`, `particles/*`, `textures/particle/ink_*.png`) | `tools/vfxgen/gen_vanilla_look.py` | Rerun. |
+| `textures/gui/jutsu/<nature>/<name>.png` (each jutsu's picture) | `tools/ink/icons.py` (from pictures the client takes, `client/ink/InkIcons`), drawn ones in `tools/ink/signs.py` | Steps in the script. |
+| `assets/noirm/shows/**/*.nbt` (what the J screen plays for each jutsu) | `client/ink/InkRecorder`, in a running client | Record a jutsu again after changing how it looks. |
+| `models/bb/hawk.bbmodel`, `textures/entity/hawk/hawk.png` (messenger hawk) | `tools/models/gen_hawk.py` | Rerun. |
 | `textures/vfx/coat_*.png` (the plates of a hardened skin) | `tools/vfxgen/gen_coat.py` | Rerun. |
 | `textures/block/mokuton_*` | `tools/woodgen/gen_wood.py` | Rerun. |
 | DNA item icons, the gene lab's textures, models and blockstate, the Rejection icon | `tools/dnagen/gen_dna.py` | Rerun. |
@@ -86,7 +91,7 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | `textures/entity/cloak/{skeleton,burn_1..3,marks,seal,white}.png` (the beast cloak's V2 skeleton, burn scars, full-mode marks, the belly seal) | `tools/skingen/gen_cloak.py` | Rerun. |
 | Scientific parts, module, Kote and Kote scroll icons; the tool bench's textures, models and blockstate | `tools/bodygen/gen_bodytech.py` | Rerun. |
 | `textures/gui/ui/` (one atlas per look) | `tools/uigen/gen_ui.py` | Rerun. |
-| `textures/gui/news/{bird,scroll}.png` (the message bird and its letter) | `tools/uigen/gen_message_bird.py` | Rerun. |
+| `textures/gui/news/scroll.png`, `textures/item/letter.png` (the letter a hawk brings) | `tools/uigen/gen_message_bird.py` | Rerun. |
 | `textures/gui/creator/`: the room, the crests, the furniture and icons, the brushed signs, the childhood pictures | `tools/uigen/gen_dojo.py`, `gen_crests.py`, `gen_creator_ui.py`, `gen_glyphs.py`, `gen_scenes.py` | Rerun the one that draws it. |
 | `textures/item/{ninja_card,hair_scissors}.png` | `tools/icons/gen_creator_icons.py` | Rerun. |
 | `textures/entity/hair/ornaments.png`, `assets/noirm/hair/{ornaments,knots}.json` | `tools/skingen/gen_ornaments.py` | Rerun; the shapes themselves are code (`creator/HairOrnaments`). |

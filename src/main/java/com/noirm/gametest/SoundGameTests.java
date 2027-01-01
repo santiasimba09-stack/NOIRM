@@ -15,7 +15,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.PlayLevelSoundEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -28,9 +27,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import net.minecraftforge.common.MinecraftForge;
+import java.util.function.Consumer;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Consumer;
 
 /** Our own sounds (docs/SOUND.md): registered, listed with files and subtitles, and really played. */
 @GameTestHolder(Noirm.MOD_ID)
@@ -122,21 +122,15 @@ public final class SoundGameTests {
         data.setChakra(100f);
 
         List<ResourceLocation> heard = new ArrayList<>();
-        Consumer<PlayLevelSoundEvent.AtPosition> listener = event -> {
+        Consumer<PlayLevelSoundEvent.AtPosition> listener = TestKit.listen(helper, PlayLevelSoundEvent.AtPosition.class, 12, event -> {
             if (event.getLevel() == helper.getLevel() && event.getSound() != null
                     && event.getPosition().distanceToSqr(pos) < 4) {
                 heard.add(event.getSound().value().getLocation());
             }
-        };
-        MinecraftForge.EVENT_BUS.addListener(listener);
-        try {
-            helper.assertTrue(JutsuCaster.onKey(player, 0, true) == JutsuCaster.Result.OK, "the seals start");
-            for (int i = 0; i < JutsuCaster.SEAL_PHASE_MAX_TICKS + 2 && JutsuCaster.casting(player) != null; i++) {
-                JutsuCaster.tick(player); // test players aren't ticked by the world
-            }
-        } catch (RuntimeException e) {
-            MinecraftForge.EVENT_BUS.unregister(listener);
-            throw e;
+        });
+        helper.assertTrue(JutsuCaster.onKey(player, 0, true) == JutsuCaster.Result.OK, "the seals start");
+        for (int i = 0; i < JutsuCaster.SEAL_PHASE_MAX_TICKS + 2 && JutsuCaster.casting(player) != null; i++) {
+            JutsuCaster.tick(player); // test players aren't ticked by the world
         }
         helper.runAfterDelay(4, () -> { // (what comes out of the seals is the world's to play)
         MinecraftForge.EVENT_BUS.unregister(listener);
