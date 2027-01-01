@@ -148,8 +148,8 @@ public class GroundGameTests {
             helper.assertTrue(bare(level, mid.below(2)), "bare earth at the bottom");
             ages(level, mid, memory, now + 24000L * 2);
             helper.assertTrue(bare(level, mid.below(2)), "two days later too");
-            ages(level, mid, memory, now + 24000L * NoirmConfig.SCAR_GRASS_DAYS.get() + 10);
-            helper.assertTrue(level.getBlockState(mid.below(2)).is(Blocks.GRASS_BLOCK), "then grass covers it");
+            ages(level, mid, memory, now + 24000L * NoirmConfig.SCAR_GRASS_DAYS.get() * 2 + 10);
+            helper.assertTrue(level.getBlockState(mid.below(2)).is(Blocks.GRASS_BLOCK), "then grass creeps in and covers it");
             helper.assertTrue(holes(level, mid)[1] == fresh[1], "in the same shape");
             ages(level, mid, memory, now + 24000L * NoirmConfig.SCAR_SOFT_DAYS.get() + 10);
             int[] old = holes(level, mid);

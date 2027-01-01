@@ -85,7 +85,7 @@ public final class ChakraLooksGameTests {
     @GameTest(template = "empty", batch = "noirm_looks_cover")
     public static void theCoverHidesItsCasterFromEveryone(GameTestHelper helper) {
         TestKit.floor(helper);
-        SparringNinja hidden = ninja(helper, 1, 1), watcher = ninja(helper, 2, 2);
+        SparringNinja hidden = ninja(helper, 0, 0), watcher = ninja(helper, 2, 2);
         hidden.setNoAi(true);
         watcher.setNoAi(true);
         com.noirm.jutsu.JutsuBehaviors.get(JutsuData.get(Cover.ID).behavior()).cast(new JutsuContext(hidden, Cover.ID, JutsuData.get(Cover.ID), 1f, 1f));

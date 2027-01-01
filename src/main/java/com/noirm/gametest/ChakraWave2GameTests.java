@@ -383,6 +383,7 @@ public final class ChakraWave2GameTests {
         try {
             Workshop.testRoll = 0f; // the worst roll: misfires whenever it can
             helper.assertTrue(JutsuCaster.onKey(player, 0, true) == JutsuCaster.Result.OK, "cast");
+            JutsuCaster.onKey(player, 0, false); // (held, it would take in more and more)
             for (int i = 0; i < 20 && JutsuCaster.casting(player) != null; i++) {
                 JutsuCaster.tick(player);
             }
@@ -394,6 +395,7 @@ public final class ChakraWave2GameTests {
             master(data, id, 5);
             data.jutsu().setCooldown(id, 0);
             helper.assertTrue(JutsuCaster.onKey(player, 0, true) == JutsuCaster.Result.OK, "cast again");
+            JutsuCaster.onKey(player, 0, false); // (held, it would take in more and more)
             for (int i = 0; i < 20 && JutsuCaster.casting(player) != null; i++) {
                 JutsuCaster.tick(player);
             }
@@ -406,6 +408,7 @@ public final class ChakraWave2GameTests {
             data.jutsu().equip(1, heavy.jutsuId());
             float health = player.getHealth();
             helper.assertTrue(JutsuCaster.onKey(player, 1, true) == JutsuCaster.Result.OK, "cast the heavy one");
+            JutsuCaster.onKey(player, 1, false); // (held, it would take in more and more)
             for (int i = 0; i < 20 && JutsuCaster.casting(player) != null; i++) {
                 JutsuCaster.tick(player);
             }

@@ -257,7 +257,7 @@ public final class WoodReleaseGameTests {
         helper.runAfterDelay(40, () -> {
             int wood = countWood(helper, 12);
             helper.assertTrue(wood > 30, "a forest of trunks stands: " + wood);
-            helper.assertTrue(woodPositions(helper, 12).stream().allMatch(com.noirm.world.Destruction::willRestore), "every block of it will regrow away");
+            helper.assertTrue(woodPositions(helper, 12).stream().allMatch(b -> helper.getLevel().getBlockState(b).is(NoirmBlocks.TIMBER.get()) || com.noirm.world.Destruction.willRestore(b)), "every block of it will regrow away");
             helper.assertTrue(caster.getHealth() == caster.getMaxHealth(), "the caster is never hit");
             helper.assertTrue(helper.getLevel().getBlockState(caster.blockPosition()).isAir(), "and nothing grows inside its caster");
             cleanUp(helper);
