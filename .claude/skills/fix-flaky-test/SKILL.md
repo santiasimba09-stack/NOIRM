@@ -86,7 +86,9 @@ Goal: after the fix a red test is always a real failure. Don't "fix" by adding r
 23. **One look at a fixed tick, and the effect was redone since.** The forest now rolls out from its caster, so the trunk under
    the enemy comes at tick 4 to 9; a look at tick 4 passed only by luck. Watch every tick, assert the flag
    (`deepForestEmergesUnderTheEnemy`, 2027-01-01).
-24. **Machine load / timeouts:** only after 1-23 are ruled out, raise `timeoutTicks`, never the assertion.
+24. **The country underfoot.** The land under the arena comes from the test world's random seed, and gifts, clothes and folk follow
+   it (`Folk.styleOf`): accept every country's version (`geninTestUnlocksWithPointsAndPassesNonLethally` wanted the Leaf headband, 0.68.0).
+25. **Machine load / timeouts:** only after 1-24 are ruled out, raise `timeoutTicks`, never the assertion.
 
 ## 3. Fix and prove
 - **To catch a rare one,** loop it: a throwaway class with a `@GameTestGenerator` that returns a few hundred `TestFunction`s
