@@ -4,10 +4,14 @@ import com.noirm.Noirm;
 import com.noirm.creator.LookLayers;
 import com.noirm.creator.SkinPaint;
 import com.noirm.entity.NinjaLook;
-import net.minecraft.Util;
+import com.noirm.client.speed.Early;
+import com.noirm.entity.SparringNinja;
+import com.noirm.entity.VillageMerchant;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -71,11 +75,8 @@ public final class NinjaSkins {
         Entry entry = SKINS.get(key);
         if (entry == null) {
             entry = new Entry();
-            entry.painting = CompletableFuture.supplyAsync(() -> SkinComposer.paint(LookLayers.portrait(NinjaLook.decode(key))), Util.backgroundExecutor());
+            entry.painting = CompletableFuture.supplyAsync(() -> SkinComposer.paint(LookLayers.portrait(NinjaLook.decode(key))), Early.HANDS);
             SKINS.put(key, entry);
-            if (newest == null) { // nobody else's skin to show meanwhile
-                entry.painting.exceptionally(e -> null).join();
-            }
         }
         if (entry.painting != null && entry.painting.isDone()) {
             try {
@@ -87,6 +88,14 @@ public final class NinjaSkins {
             entry.painting = null;
         }
         return entry.skin;
+    }
+
+    /** Starts painting somebody's skin before they are drawn ({@link com.noirm.client.speed.Tailor}). */
+    public static void prepare(LivingEntity who, List<CompletableFuture<?>> work) {
+        String key = who instanceof SparringNinja ninja ? NinjaLook.drawn(ninja) : who instanceof VillageMerchant merchant ? VillageMerchantRenderer.lookKey(merchant) : "";
+        if (!key.isEmpty() && skin(key) == null && SKINS.get(key).painting != null) {
+            work.add(SKINS.get(key).painting.exceptionally(e -> null));
+        }
     }
 
     /** Forgets every painted skin (resource reload). */

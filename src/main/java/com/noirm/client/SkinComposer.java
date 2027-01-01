@@ -116,9 +116,14 @@ public final class SkinComposer {
         }).map(Packed::open).orElse(null);
     }
 
-    /** Only what somebody wears, for a body whose skin we don't paint; put on the card. */
-    public static AbstractTexture clothes(java.util.List<com.noirm.wear.Worn> worn) {
-        return new Painted(SkinPaint.clothes(new Portrait().dress(worn, com.noirm.client.wear.WearTextures::crestOnSkin), SkinComposer::part));
+    /** Puts a whole painted picture on the card. */
+    public static AbstractTexture onCard(int[] argb) {
+        return new Painted(argb);
+    }
+
+    /** Only what somebody wears, for a body whose skin we don't paint (any thread). */
+    public static int[] clothes(java.util.List<com.noirm.wear.Worn> worn) {
+        return SkinPaint.clothes(new Portrait().dress(worn, com.noirm.client.wear.WearTextures::crestOnSkin), SkinComposer::part);
     }
 
     /** Forgets the part images (resource reload). */

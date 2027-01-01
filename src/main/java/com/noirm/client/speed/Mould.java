@@ -62,6 +62,9 @@ public final class Mould {
     /** Draws {@code who} from a mould if there is a good one, or else whole, by {@code draw}, and keeps it if that is allowed. */
     public static void render(LivingEntityRenderer<?, ?> renderer, LivingEntity who, float partial, PoseStack pose, MultiBufferSource buffers, int light,
                               Consumer<MultiBufferSource> draw) {
+        if (!Tailor.ready(who)) {
+            return; // still being dressed
+        }
         int lasts = making != null || !(buffers instanceof MultiBufferSource.BufferSource) ? 0 : lasts(who);
         if (lasts == 0) {
             draw.accept(buffers);

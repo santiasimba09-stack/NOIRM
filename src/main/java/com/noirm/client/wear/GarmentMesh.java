@@ -21,7 +21,7 @@ final class GarmentMesh {
     /** Every garment is painted on a picture this large, and uses about a twentieth of it. */
     static final int WIDE = 512, HIGH = 768;
     static final GarmentMesh EMPTY = new GarmentMesh(List.of());
-    private static final Map<String, GarmentMesh> LOADED = new HashMap<>();
+    private static final Map<String, GarmentMesh> LOADED = new java.util.concurrent.ConcurrentHashMap<>();
 
     enum Bone { BODY, HEAD, ARMS, RARM, LARM, LEGS, RLEG, LLEG }
 

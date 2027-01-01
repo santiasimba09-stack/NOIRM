@@ -501,6 +501,7 @@ public final class InkPass {
 
         @SubscribeEvent
         public static void registerInkShader(RegisterShadersEvent event) throws IOException {
+            com.noirm.client.speed.Early.HANDS.execute(InkShapes::ready); // or the first blow of a fight waits for all of them
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Noirm.id("noirm_ink"), InkMesh.FORMAT), loaded -> {
                 shader = loaded;
                 u = null;
