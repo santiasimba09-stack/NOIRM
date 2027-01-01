@@ -59,6 +59,12 @@ public final class Sights {
 
     /** Which villages lie within reach and which of them have been found. On the memory thread. */
     static void look(AtlasMap map, FarStore store, MistWall wall, int x, int z, int range) {
+        if (map == null) { // a world with no plan of ours has no villages of ours
+            villages = List.of();
+            mist = null;
+            wall.round(null);
+            return;
+        }
         Set<Settlement> all = new LinkedHashSet<>();
         for (int d = 0; d < 5; d++) {
             int ax = x + (d == 1 ? range : d == 2 ? -range : 0), az = z + (d == 3 ? range : d == 4 ? -range : 0);

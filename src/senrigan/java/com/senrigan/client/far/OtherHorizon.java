@@ -13,6 +13,11 @@ final class OtherHorizon {
 
     private OtherHorizon() {}
 
+    /** Whether Distant Horizons is there. */
+    static boolean here() {
+        return ModList.get().isLoaded("distanthorizons");
+    }
+
     static void rest(boolean rest) {
         if (gone || told != null && told == rest || told == null && !rest) {
             return;

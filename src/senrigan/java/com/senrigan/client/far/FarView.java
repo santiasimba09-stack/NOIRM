@@ -7,8 +7,10 @@ import com.noirm.speed.SpeedSettings;
 import com.senrigan.Senrigan;
 import com.senrigan.SenriganClientConfig;
 import com.senrigan.far.FarCell;
+import com.senrigan.far.FarReader;
 import com.senrigan.far.FarSeen;
 import com.senrigan.far.FarStore;
+import com.senrigan.far.FarTile;
 import com.senrigan.world.AtlasMap;
 import com.senrigan.world.FarLand;
 import com.senrigan.world.SenriganGenerator;
@@ -55,6 +57,8 @@ public final class FarView {
     private static FarLook look;
     private static FarStore store;
     private static AtlasMap map;
+    /** Reads what the game has on disk, or null where there is none. */
+    private static FarReader disk;
     private static Sparks sparks;
     private static MistWall wall = new MistWall();
     private static int looked;
@@ -134,6 +138,16 @@ public final class FarView {
                 int range = range();
                 later(() -> Sights.look(m, s, wall, Mth.floor(eye.x), Mth.floor(eye.z), range));
             }
+            if (disk != null) {
+                Vec3 eye = mc.gameRenderer.getMainCamera().getPosition();
+                disk.tick(eye.x, eye.z, range(), (x, z) -> HERE.containsKey(ChunkPos.asLong(x, z)));
+                for (long r; (r = disk.news()) != Long.MIN_VALUE; ) {
+                    tree.changed(3, ChunkPos.getX(r) << 1, ChunkPos.getZ(r) << 1); // 256 blocks a tile
+                    tree.changed(3, (ChunkPos.getX(r) << 1) + 1, ChunkPos.getZ(r) << 1);
+                    tree.changed(3, ChunkPos.getX(r) << 1, (ChunkPos.getZ(r) << 1) + 1);
+                    tree.changed(3, (ChunkPos.getX(r) << 1) + 1, (ChunkPos.getZ(r) << 1) + 1);
+                }
+            }
             if (world.getGameTime() % 20 == 0) {
                 for (var it = changed.iterator(); it.hasNext(); it.remove()) {
                     ChunkPos p = it.next();
@@ -199,11 +213,31 @@ public final class FarView {
 
     private static FarStore find(Minecraft mc) {
         var server = mc.getSingleplayerServer();
-        if (server == null || server.overworld() == null || !(server.overworld().getChunkSource().getGenerator() instanceof SenriganGenerator)) {
+        map = null;
+        disk = null;
+        if (world.getMinBuildHeight() < FarTile.BOTTOM || world.getMaxBuildHeight() > FarTile.BOTTOM + 576) {
             return null;
         }
-        map = SenriganGenerator.map(server.overworld().getChunkSource().randomState());
-        FarStore s = new FarStore(server.getWorldPath(LevelResource.ROOT).resolve("senrigan").resolve("far"), new FarLand(map, com.senrigan.world.SenriganBiomes.names()));
+        FarStore s;
+        if (server == null) { // somebody else's world: what you have seen of it
+            var where = mc.getCurrentServer();
+            if (where == null || OtherHorizon.here()) {
+                return null;
+            }
+            s = new FarStore(mc.gameDirectory.toPath().resolve("senrigan").resolve("far").resolve(where.ip.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9.-]", "_")), null);
+        } else {
+            if (server.overworld() == null) {
+                return null;
+            }
+            boolean ours = server.overworld().getChunkSource().getGenerator() instanceof SenriganGenerator;
+            if (!ours && OtherHorizon.here()) {
+                return null; // other worlds stay with Distant Horizons when it is there
+            }
+            map = ours ? SenriganGenerator.map(server.overworld().getChunkSource().randomState()) : null;
+            var root = server.getWorldPath(LevelResource.ROOT);
+            s = new FarStore(root.resolve("senrigan").resolve("far"), ours ? new FarLand(map, com.senrigan.world.SenriganBiomes.names()) : null);
+            disk = new FarReader(root.resolve("region"), root.resolve("senrigan").resolve("far"), s);
+        }
         later(() -> s.tidy(SenriganClientConfig.FAR_DISK.get() * 1000000L));
         return s;
     }
@@ -219,6 +253,10 @@ public final class FarView {
     }
 
     private static void stop() {
+        if (disk != null) {
+            disk.close();
+            disk = null;
+        }
         if (tree != null) {
             FarStore s = store;
             later(s::save);
