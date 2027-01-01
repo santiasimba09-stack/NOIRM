@@ -11,8 +11,8 @@ field = xp_taijutsu=0.25, xp_speed=0.15
 gift = max_stamina=12, stamina_regen=0.06
 method = {"kind": "race", "train": "speed"}
 day = 0 train, 3000 teach, 6000 sit, 7500 train, 10500 walk, 13000 stand, 15500 sleep, 22500 train
-pupil = Renji | might:2f1a | pupil_loud
-pupil = Mai | generic:77c3 | pupil_shy
+pupil = Renji | might:101 | pupil_loud
+pupil = Mai | generic:118 | pupil_shy
 
 [meet]
 {thumb} Ha! Look at those eyes! There is a fire in there, and nobody has told it how big it may get. I am Might Guy! Anyone can walk the path of taijutsu. Most of them simply stop walking. :: ¡Ja! ¡Mira esos ojos! Ahí dentro hay un fuego y nadie le ha dicho lo grande que puede ser. ¡Soy Might Guy! El camino del taijutsu lo puede andar cualquiera. La mayoría, simplemente, deja de andar.

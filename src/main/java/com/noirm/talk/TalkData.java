@@ -138,6 +138,18 @@ public final class TalkData {
         return gifts;
     }
 
+    /** Nobody remembers them, and nobody taught them anything. */
+    public void forget() {
+        people.clear();
+        heard.clear();
+        gifts.clear();
+        plan.clear();
+        wordsBy = "";
+        wordsUntil = 0;
+        wordsDay = -1;
+        touch();
+    }
+
     public void touch() {
         changes++;
     }

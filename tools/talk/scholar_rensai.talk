@@ -12,7 +12,7 @@ gift = mastery=0.08, jutsu_cost=-0.03
 method = {"kind": "quiz", "train": "reserves"}
 day = 0 read, 5000 teach, 8000 walk, 9500 read, 14500 walk, 16500 sleep
 holds = read=minecraft:book
-pupil = Sora | generic:3e9d | pupil_shy
+pupil = Sora | generic:114 | pupil_shy
 
 [meet]
 {think} One moment. ...'and the wind, thus sealed, returns'. There. Rensai, scholar. You're standing on my third chapter. No, your other foot. :: Un momento. ...«y el viento, así sellado, regresa». Listo. Rensai, erudito. Estás parado sobre mi tercer capítulo. No, el otro pie.

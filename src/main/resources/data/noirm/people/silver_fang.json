@@ -303,12 +303,12 @@
  "pupils": [
   {
    "name": "Charo",
-   "look": "generic:11aa",
+   "look": "generic:120",
    "tone": "pupil_lazy"
   },
   {
    "name": "Ichika",
-   "look": "generic:52b0",
+   "look": "generic:134",
    "tone": "pupil_proud"
   }
  ]

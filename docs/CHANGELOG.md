@@ -2,6 +2,30 @@
 
 Newest first. One entry per working session or PR.
 
+## 2027-01-01 — Masters are people (= v0.70.0) (branch `claude/project-thread-5to2jb`, PR 74; protocol 83)
+
+The owner asked for masters who feel like real people, and left every choice to us. As built: `WAVE_MASTERS_PEOPLE.md`.
+
+**Talking**
+- **A paper box beside the speaker's head,** for every dialogue in the mod: answers under it, letters as they speak, gestures, a voice. About 990 lines
+  for 38 people, in English and Spanish. They remember what you said, notice your wounds, the rain, your eyes, your last fight.
+- **They tell you your weakness** from your real last fights, with numbers, give you a plan, and compare when you come back.
+- **Words before a fight,** once a day, that help for a while.
+
+**Spars**
+- A bow first, five kinds of round, and **peace at the end:** your last punches don't start a real fight any more. A real fight only when you ask.
+
+**Lives**
+- Masters train, teach, read, write, drink tea, walk and sleep by the clock. Six have students with names.
+- **Ten ways of teaching:** race Guy, sit still, listen blind, catch stones, hide and seek, questions... with gifts that stay.
+- **Tsunade,** who plays dice for her lessons. Silver Fang, Suiryu, Garou and Shibi have homes in the world now.
+- **Anyone teaches:** guards, students, ninjas and villagers. A few villagers are more than they seem. Every villager has a name.
+
+**Fixed**
+- A master's test could be passed by somebody else's blow.
+
+Commands: `/noirm talk ...`, `/noirm master camp <who>`, `/noirm master day <what>`. Handbook: "People". Tests: `MasterPeopleGameTests`.
+
 ## 2027-01-01 — More for the creator, and clones that work (= v0.69.0) (branch `claude/project-thread-5to2jb`, PR 73; protocol 82)
 
 A small wave from the owner's own list. As built: `WAVE_CLONES.md`.

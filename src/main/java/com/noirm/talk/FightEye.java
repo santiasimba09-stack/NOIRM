@@ -247,7 +247,7 @@ public final class FightEye {
 
     public static void ended(Player player, boolean won) {
         FightEye eye = of(player);
-        if (eye != null) {
+        if (eye != null && (won || eye.now.worth())) { // (a knocked down player who then dies lost one fight, not two)
             eye.now.add(won ? Count.WON : Count.LOST, 1);
             if (!won) {
                 eye.close();
@@ -259,6 +259,9 @@ public final class FightEye {
     public static void tick(Player player, ShinobiData data) {
         if (player.tickCount % 10 != 0) {
             return;
+        }
+        if (player.tickCount % 20 == 0 && quiet(player)) {
+            note(player, "mind", 1);
         }
         FightEye eye = data.talk().fights;
         long t = player.level().getGameTime();
@@ -289,6 +292,14 @@ public final class FightEye {
             eye.close = false;
         }
         eye.stood = at;
+    }
+
+    /** Sitting, reading, meditating, or with a leaf on the forehead. */
+    private static boolean quiet(Player player) {
+        com.noirm.workout.Workouts.Session s = com.noirm.workout.Workouts.of(player);
+        return com.noirm.senjutsu.Meditation.isMeditating(player) || com.noirm.training.ChakraDrills.leafStill(player)
+                || s != null && List.of("sit", "read", "listen").contains(s.exercise.id())
+                || player.isUsingItem() && com.noirm.workout.Books.ITEMS.values().stream().anyMatch(i -> player.getUseItem().is(i.get()));
     }
 
     private void close() {

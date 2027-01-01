@@ -11,7 +11,7 @@ field = medical_power=0.2, xp_vitality=0.15
 gift = medical_power=0.05, max_health=1
 method = {"kind": "quiz", "train": "vitality"}
 day = 0 stand, 4000 walk, 6000 sit, 7500 stand, 13000 walk, 15000 read, 18000 sleep
-pupil = Hana | generic:5d21 | pupil_shy
+pupil = Hana | generic:1b2 | pupil_shy
 
 [meet]
 {nod} Are you bleeding? No? Then you're the first good news today. Tsubaki. I run this hospital, which means I wash the floor as well. :: ¿Estás sangrando? ¿No? Entonces eres la primera buena noticia del día. Tsubaki. Dirijo este hospital, o sea que también lavo el piso.

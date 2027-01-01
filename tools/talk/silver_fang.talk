@@ -11,8 +11,8 @@ field = xp_taijutsu=0.2, xp_durability=0.15
 gift = guard=0.06, parry_window=0.05
 method = {"kind": "stones", "train": "speed", "with": "pebbles"}
 day = 0 train, 2500 teach, 6000 sit, 9000 train, 11500 walk, 13500 sit, 16000 sleep
-pupil = Charo | generic:11aa | pupil_lazy
-pupil = Ichika | generic:52b0 | pupil_proud
+pupil = Charo | generic:120 | pupil_lazy
+pupil = Ichika | generic:134 | pupil_proud
 
 [meet]
 {bow} Hm. Good knees, bad shoulders, and eyes that want something. Sit, sit. I am called Silver Fang. I used to have a hundred students. Now I have tea. :: Hm. Buenas rodillas, malos hombros y unos ojos que quieren algo. Siéntate, siéntate. Me llaman Silver Fang. Antes tenía cien alumnos. Ahora tengo té.

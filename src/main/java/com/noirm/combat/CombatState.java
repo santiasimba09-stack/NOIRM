@@ -53,6 +53,8 @@ public final class CombatState {
     int postureRegenDelay;
     /** Game time of the last posture break (masters count them in a spar). */
     long lastPostureBreak = Long.MIN_VALUE;
+    /** Who last shook this fighter's balance with a blow (an entity id; -1: nobody in particular). */
+    int shakenBy = -1;
 
     // Clinch (grappling): who this fighter holds, or who holds them
     net.minecraft.world.entity.LivingEntity clinchTarget;

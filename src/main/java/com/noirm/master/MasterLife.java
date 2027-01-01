@@ -123,6 +123,9 @@ public final class MasterLife {
         }
     }
 
+    /** Everything a master's day is made of ("clock": whatever the hour says). */
+    public static final List<String> DOINGS = List.of("train", "teach", "walk", "sit", "read", "write", "sleep", "stand");
+
     public void tell(String what) {
         told = what;
         awakeUntil = 0;
@@ -164,6 +167,9 @@ public final class MasterLife {
             settle(level);
         }
         words(level, person, now);
+        if (!seated() && heeds(level, now)) {
+            return;
+        }
         if (place != null && there == 0) {
             go(level);
             return;
@@ -185,6 +191,30 @@ public final class MasterLife {
             default -> stand(now);
         }
     }
+
+    /** Somebody stands in front of them and looks at them: they stop and look back, for a while. */
+    private boolean heeds(ServerLevel level, long now) {
+        net.minecraft.world.entity.player.Player p = level.getNearestPlayer(master.getX(), master.getY(), master.getZ(), HEED, e -> !e.isSpectator());
+        boolean looked = p != null && p.getLookAngle().dot(master.getEyePosition().subtract(p.getEyePosition()).normalize()) > 0.9;
+        if (!looked) {
+            heeding = 0;
+            return false;
+        }
+        if (++heeding > HEED_TICKS) {
+            return false; // they have things to do
+        }
+        if (heeding == 1 && !doing.equals("stand")) {
+            strike("");
+        }
+        master.getNavigation().stop();
+        Talk.face(master, p);
+        return true;
+    }
+
+    /** How near you have to stand, and for how many ticks they wait for a word. */
+    private static final double HEED = 3.6;
+    private static final int HEED_TICKS = 160;
+    private int heeding;
 
     /** They stop what they do: the pose goes, and what they held goes back. */
     public void leave() {

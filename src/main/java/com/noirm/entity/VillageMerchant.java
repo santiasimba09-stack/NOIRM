@@ -54,6 +54,10 @@ public class VillageMerchant extends AbstractVillager implements com.noirm.wear.
     private static final net.minecraft.network.syncher.EntityDataAccessor<String> CLOTHES = net.minecraft.network.syncher.SynchedEntityData.defineId(VillageMerchant.class,
             net.minecraft.network.syncher.EntityDataSerializers.STRING);
 
+    /** What they do for a living, for whoever sees them. */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<String> TRADE = net.minecraft.network.syncher.SynchedEntityData.defineId(VillageMerchant.class,
+            net.minecraft.network.syncher.EntityDataSerializers.STRING);
+
     public enum Role { MERCHANT, CIVILIAN, CHILD, CHIEF }
 
     public static final int SHOP_GENERAL = 0, SHOP_RAMEN = 1, SHOP_WEAPONS = 2, SHOP_SCROLLS = 3, SHOP_FLOWERS = 4, SHOP_TEAHOUSE = 5;
@@ -111,6 +115,7 @@ public class VillageMerchant extends AbstractVillager implements com.noirm.wear.
     protected void defineSynchedData() {
         super.defineSynchedData();
         entityData.define(CLOTHES, "");
+        entityData.define(TRADE, "");
     }
 
     @Override
@@ -140,6 +145,7 @@ public class VillageMerchant extends AbstractVillager implements com.noirm.wear.
             style = com.noirm.wear.Folk.styleOf(level(), blockPosition());
         }
         entityData.set(CLOTHES, com.noirm.wear.Folk.of(this));
+        entityData.set(TRADE, trade());
     }
 
     // ------------------------------------------------------------ who they are
@@ -179,15 +185,34 @@ public class VillageMerchant extends AbstractVillager implements com.noirm.wear.
         setup(Role.MERCHANT, shop, home, home, radius);
     }
 
-    @Override
-    protected Component getTypeName() {
-        String key = switch (role) {
+    private String trade() {
+        return switch (role) {
             case MERCHANT -> SHOP_KEYS[Math.floorMod(shop, SHOP_KEYS.length)];
             case CIVILIAN -> "villager";
             case CHILD -> "child";
             case CHIEF -> "village_chief";
         };
-        return Component.translatable("entity.noirm.villager." + key);
+    }
+
+    @Override
+    protected Component getTypeName() {
+        String seen = level().isClientSide() ? entityData.get(TRADE) : "";
+        return Component.translatable("entity.noirm.villager." + (seen.isEmpty() ? trade() : seen));
+    }
+
+    /** Everybody is called something: the same name every day, as long as they live. */
+    public String givenName() {
+        String look = com.noirm.entity.NinjaLook.key("villager", getUUID().getLeastSignificantBits() & 0xFFFF_FFFF_FFFFL); // the face they have
+        return com.noirm.creator.NinjaNames.random(net.minecraft.util.RandomSource.create(getUUID().getMostSignificantBits()), com.noirm.creator.Kin.woman(look));
+    }
+
+    /** How they are called when they speak: "Hanae", or "Kenji, Weaponsmith" for somebody with a trade. */
+    public Component calledAs() {
+        if (hasCustomName() || shop == SHOP_BLACK_MARKET && role == Role.MERCHANT) {
+            return getName();
+        }
+        String trade = level().isClientSide() ? entityData.get(TRADE) : trade();
+        return trade.isEmpty() || trade.equals("villager") || trade.equals("child") ? Component.literal(givenName()) : Component.translatable("entity.noirm.villager.called", givenName(), getTypeName());
     }
 
     // ------------------------------------------------------------ the day

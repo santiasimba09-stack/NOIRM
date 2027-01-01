@@ -15,6 +15,10 @@ tone = warm
 (won) {thumb} I heard you won. Tell me everything later. :: Me dijeron que ganaste. Luego me lo cuentas todo.
 (lost) {shoulder} You lost one. I can see it in your shoulders. It happens to all of us. :: Perdiste una. Se te nota en los hombros. Nos pasa a todos.
 (dawn) {wave} Up with the sun. I like that. :: Despierto con el sol. Eso me gusta.
+[chat]
+{open} Of course! I talk better than I cook. What do you want to hear? :: ¡Claro! Hablo mejor de lo que cocino. ¿Qué quieres oír?
+Sit. There is always time for that. :: Siéntate. Para eso siempre hay tiempo.
+{shoulder} Just talk? I like that. Most people only come for the lesson. :: ¿Solo hablar? Me gusta. La mayoría solo viene por la lección.
 [how]
 {nod} Well! My knees complain, but they always have. :: ¡Bien! Las rodillas se quejan, pero siempre lo han hecho.
 Better, now that somebody asks. :: Mejor, ahora que alguien pregunta.

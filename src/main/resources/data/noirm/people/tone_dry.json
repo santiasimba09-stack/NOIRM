@@ -79,6 +79,19 @@
     ]
    }
   ],
+  "chat": [
+   {
+    "id": "chat.1",
+    "do": "shrug"
+   },
+   {
+    "id": "chat.2"
+   },
+   {
+    "id": "chat.3",
+    "do": "scratch"
+   }
+  ],
   "how": [
    {
     "id": "how.1",

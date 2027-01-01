@@ -390,12 +390,12 @@
  "pupils": [
   {
    "name": "Renji",
-   "look": "might:2f1a",
+   "look": "might:101",
    "tone": "pupil_loud"
   },
   {
    "name": "Mai",
-   "look": "generic:77c3",
+   "look": "generic:118",
    "tone": "pupil_shy"
   }
  ]

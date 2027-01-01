@@ -494,7 +494,30 @@ public class MasterNinja extends SparringNinja {
                 }
             }
         }
+        bow();
+    }
+
+    /** They take a step back and bow; the fight begins when they look up. */
+    private void bow() {
+        net.minecraft.world.phys.Vec3 away = position().subtract(partner.position()).multiply(1, 0, 1);
+        if (away.lengthSqr() < 12 && onGround()) { // nobody begins nose to nose
+            away = away.lengthSqr() < 0.01 ? partner.getLookAngle().multiply(1, 0, 1) : away;
+            getNavigation().stop();
+            setDeltaMovement(away.normalize().scale(0.62).add(0, 0.3, 0));
+            hurtMarked = true;
+        }
         com.noirm.talk.Talk.gesture(this, "bow");
+    }
+
+    /** Their test, begun by word: the bow first, like every round. */
+    public void bowFirst() {
+        if (partner == null || round != Round.TEST) {
+            return;
+        }
+        sparHold = level().getGameTime() + BOW;
+        sparEnds += BOW;
+        setTarget(null);
+        bow();
     }
 
     private void tickRound() {
@@ -577,9 +600,18 @@ public class MasterNinja extends SparringNinja {
             tickRound();
             return;
         }
+        if (level().getGameTime() < sparHold) {
+            setTarget(null);
+            com.noirm.talk.Talk.face(this, partner);
+            return;
+        }
         long broke = CombatSystem.lastPostureBreak(this);
         if (broke > lastBreakSeen) {
             lastBreakSeen = broke;
+            int by = CombatSystem.shakenBy(this);
+            if (by >= 0 && by != partner.getId()) {
+                return; // somebody else's blow: that isn't your test
+            }
             postureBreaks++;
             if (def.test().postureBreaks() > 0 && postureBreaks >= def.test().postureBreaks()) {
                 endSpar(true, "message.noirm.master.passed_posture");

@@ -69,7 +69,14 @@ public final class MasterCommand {
                 .then(Commands.literal("hotspring").requires(s -> s.hasPermission(CHEATS))
                         .executes(ctx -> hotSpring(ctx.getSource())))
                 .then(Commands.literal("camp").requires(s -> s.hasPermission(CHEATS))
-                        .executes(ctx -> camp(ctx.getSource())))
+                        .executes(ctx -> camp(ctx.getSource()))
+                        .then(Commands.argument("master", StringArgumentType.word()).suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                        com.noirm.master.MasterCamps.CAMPS.keySet().stream().map(ResourceLocation::getPath), builder))
+                                .executes(ctx -> camp(ctx.getSource(), StringArgumentType.getString(ctx, "master")))))
+                .then(Commands.literal("day").requires(s -> s.hasPermission(CHEATS))
+                        .then(Commands.argument("doing", StringArgumentType.word()).suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                        java.util.stream.Stream.concat(com.noirm.master.MasterLife.DOINGS.stream(), java.util.stream.Stream.of("clock")), builder))
+                                .executes(ctx -> day(ctx.getSource(), StringArgumentType.getString(ctx, "doing")))))
                 // the clickable answers in chat (choice steps, the impress test, the novel...)
                 .then(Commands.literal("choose")
                         .then(Commands.argument("master", net.minecraft.commands.arguments.ResourceLocationArgument.id()).suggests(MASTERS)
@@ -167,6 +174,33 @@ public final class MasterCommand {
         com.noirm.master.MistCamp.pitch(player.serverLevel(), fire, player.getDirection().getClockWise(), com.noirm.master.MistCamp.ZABUZA);
         com.noirm.master.MistCamp.attend(player.serverLevel(), fire);
         return Cmd.ok(source, "command.noirm.master.camp");
+    }
+
+    /** The place of a master who had none, a few steps in front of you, and who lives there. */
+    private static int camp(CommandSourceStack source, String text) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        ResourceLocation id = parse(text);
+        if (id == null || !com.noirm.master.MasterCamps.CAMPS.containsKey(id)) {
+            source.sendFailure(Component.translatable("commands.noirm.master.unknown", text));
+            return 0;
+        }
+        net.minecraft.core.BlockPos fire = player.blockPosition().relative(player.getDirection(), 6);
+        com.noirm.master.MasterCamps.pitch(player.serverLevel(), fire, player.getDirection().getOpposite(), id);
+        com.noirm.master.MistCamp.attend(player.serverLevel(), fire);
+        return Cmd.ok(source, "command.noirm.master.camp_of", Component.translatable(MasterData.get(id).name()));
+    }
+
+    /** What the nearest master does from now on, whatever the hour. */
+    private static int day(CommandSourceStack source, String doing) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        MasterNinja master = player.serverLevel().getNearestEntity(MasterNinja.class, net.minecraft.world.entity.ai.targeting.TargetingConditions.forNonCombat().ignoreLineOfSight().range(48),
+                player, player.getX(), player.getY(), player.getZ(), player.getBoundingBox().inflate(48));
+        if (master == null || !doing.equals("clock") && !com.noirm.master.MasterLife.DOINGS.contains(doing)) {
+            source.sendFailure(Component.translatable("command.noirm.master.nobody"));
+            return 0;
+        }
+        master.life().tell(doing.equals("clock") ? "" : doing);
+        return Cmd.ok(source, "command.noirm.master.day", master.getDisplayName(), doing);
     }
 
     private static int memorial(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {

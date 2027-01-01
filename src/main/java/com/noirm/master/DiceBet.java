@@ -46,7 +46,7 @@ public final class DiceBet {
                 x.say("bet.broke");
                 back.accept(x);
             } else {
-                x.ask(List.of(new Talk.Option(Plans.you("bet.throw"), y -> roll(y, back, 0, 0))));
+                roll(x, back, 0, 0);
             }
         }), new Talk.Option(Plans.you("back"), back::accept)));
     }
@@ -65,7 +65,7 @@ public final class DiceBet {
     }
 
     /** What the score means. */
-    static void settle(Talk.Conversation c, Consumer<Talk.Conversation> back, int mine, int hers) {
+    public static void settle(Talk.Conversation c, Consumer<Talk.Conversation> back, int mine, int hers) {
         if (mine >= NEED) {
             c.say("bet.done");
             MasterSystem.passTest(c.player, ((MasterNinja) c.who).masterId());

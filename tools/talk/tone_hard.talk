@@ -13,6 +13,10 @@ tone = hard
 (won) {nod} You won. Don't get used to it. :: Ganaste. No te acostumbres.
 (lost) {cross} You lost. Good. Now you'll listen. :: Perdiste. Bien. Ahora vas a escuchar.
 (tired) You can hardly stand. Talk fast. :: Apenas te tienes en pie. Habla rápido.
+[chat]
+{cross} Talk. Then we work. :: Habla. Luego trabajamos.
+Ask. I answer once. :: Pregunta. Respondo una vez.
+{nod} A short rest, then. What is it? :: Un descanso corto, entonces. ¿Qué pasa?
 [how]
 Alive. :: Con vida.
 {shrug} Why? :: ¿Por qué?

@@ -11,7 +11,7 @@ field = xp_control=0.2, mastery=0.15
 gift = jutsu_cost=-0.05, parry_window=0.06
 method = {"kind": "quiz", "train": "reserves"}
 day = 0 sleep, 2500 stand, 5000 read, 9000 walk, 11000 read, 14000 stand, 17000 sleep
-holds = read=noirm:orange_book
+holds = read=noirm:joke_novel
 
 [meet]
 {wave} Yo. Sorry I'm late. ...We had no appointment? Then I'm early, for once. What is it? :: Yo. Perdón por el retraso. ...¿No habíamos quedado? Entonces llego temprano, por una vez. ¿Qué pasa?

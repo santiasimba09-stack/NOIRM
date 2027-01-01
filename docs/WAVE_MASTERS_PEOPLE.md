@@ -35,3 +35,35 @@ A person is somebody who was doing something before you came, notices who you ar
 7. **Boosts** (`talk/Boosts`): words before a fight, faster growth in their field while you follow a plan, one lasting gift.
 8. **Pupils** (`master/Pupils`) with names; **anyone teaches** (`talk/Neighbours`); **hidden masters** nobody knows are masters.
 9. **Tsunade**, and places for Silver Fang, Suiryu, Garou and Shibi (`master/MasterCamps`).
+
+## As built (0.70.0)
+
+**The box.** One class draws everything (`TalkBox`). `Overheard` takes every line of the chat that is somebody speaking (`%s: "..."`, `.says` keys, the lists
+in it) and puts it in the same box, clickable answers included: new dialogue written the old way still lands on paper. Escape leaves a talk; a click
+with your back to the speaker does too. Options: `talk.boxSize`, `talk.voices`, `talk.streetTalk`.
+
+**Writing lines.** `tools/talk/<person>.talk`, then `python3 tools/talk/gen_talk.py`. A head (tone, pitch, seal, edge, like, pupil, holds, method, words,
+gift), a `[day]`, and `[topics]` with `{gesture} (condition) English :: Spanish`. 38 people, about 990 lines. Conditions come from `TalkFacts`. Sentences of
+the box itself: `tools/talk/ui.txt`. Gestures: `tools/animgen/gen_talk.py`.
+
+**The fight eye** is `talk/FightEye` (20 weaknesses, a cure for each in `CURES`). It counts only real fights of five things or more.
+
+**Spars.** `MasterNinja.Round`: TEST, LIGHT (first to 7), UNTOUCHED (45 s), PRACTICE (your plan), SERIOUS. A step back and a bow first, 30 s of peace after
+(`PEACE` 600 ticks): late punches are caught. Only your own blows count in your test. **Why they kept attacking before:** two punches after the end of a
+spar started the real boss fight; that road is gone, a real fight is asked for.
+
+**Ways of teaching** (`master/method`): race, sitting still, blind listening, stones, hide and seek, tag, sneaking, questions, a price, chores. Five steps,
+one a day; the 3rd and 5th leave something for good.
+
+**Lives.** `MasterLife.DOINGS` by the clock in each file. They stop for 8 s when you stand before them and look. Pupils: Renji and Mai (Guy), Hana (Tsubaki),
+Sora (Rensai), Charo and Ichika (Silver Fang).
+
+**Anyone teaches** (`talk/Neighbours`): one subject each, three lessons, two days apart; 5, 15 and 30 different teachers leave a gift. A ninja you beat in a
+friendly fight shows you a small jutsu of your nature. One villager in 14 is a hidden master: three dull errands, then why. Villagers have names of their
+own (`VillageMerchant.givenName`, from who they are, nothing saved).
+
+**Tsunade** plays dice for her lessons (`DiceBet`); her strength is `ChakraStrength`. **Camps** (`MasterCamps`) are pitched at runtime, never by world gen.
+
+**Commands:** `/noirm master camp <who>`, `/noirm master day <what>`, `/noirm talk flaws|plan|done|hidden|method|forget`.
+
+**Left for later:** the other names of the questions' list (new masters), rival masters meeting, dying masters' last lesson, your own students.

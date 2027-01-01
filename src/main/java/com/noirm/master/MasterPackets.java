@@ -197,6 +197,10 @@ public final class MasterPackets {
             switch (action) {
                 case SPAR -> {
                     if (MasterSystem.startSpar(player, master)) {
+                        if (master.isSparring()) {
+                            master.bowFirst();
+                            com.noirm.talk.Talk.remark(player, master, MasterTalk.person(master), "test.begin", true);
+                        }
                         NoirmNetwork.sendToPlayer(player, new Close());
                         return;
                     }

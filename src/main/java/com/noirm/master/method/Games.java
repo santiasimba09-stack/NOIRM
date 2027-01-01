@@ -40,6 +40,13 @@ final class Games {
 
     // ------------------------------------------------------------ a race around the land, against them
 
+    /** Which way from where somebody looks, and how far: "↗ 12". */
+    static String arrow(ServerPlayer player, BlockPos to) {
+        double dx = to.getX() + 0.5 - player.getX(), dz = to.getZ() + 0.5 - player.getZ();
+        float yaw = Mth.wrapDegrees((float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90f - player.getYRot());
+        return "\u2191\u2197\u2192\u2198\u2193\u2199\u2190\u2196".charAt(Math.floorMod(Math.round(yaw / 45f), 8)) + " " + Math.round(Math.sqrt(dx * dx + dz * dz));
+    }
+
     static final class Race extends Methods.Game {
         final List<BlockPos> posts = new ArrayList<>();
         int mine, theirs, limit;
@@ -48,20 +55,24 @@ final class Games {
         Race(ServerPlayer player, MasterNinja master) {
             super(player, master);
             ServerLevel level = player.serverLevel();
-            double turn = Math.toRadians(player.getYRot()), wide = 14 + this.level * 4;
+            double turn = Math.toRadians(player.getYRot()), way = 0;
             BlockPos last = player.blockPosition();
-            double way = 0;
-            for (int i = 1; i <= 5; i++) { // a round: out to the front, around, and back to where you stand
-                double a = turn + Math.PI / 2 - Math.PI + i / 6.0 * Math.PI * 2;
-                double cx = player.getX() - Math.sin(turn) * wide, cz = player.getZ() + Math.cos(turn) * wide;
-                int x = Mth.floor(cx + Math.cos(a) * wide), z = Mth.floor(cz + Math.sin(a) * wide);
-                BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
-                if (Math.abs(at.getY() - last.getY()) > 9 || !level.getFluidState(at.below()).isEmpty()) {
-                    continue;
+            for (double wide = 14 + this.level * 4; posts.size() < 3 && wide > 4; wide *= 0.72) { // a smaller round where houses or water are in the way
+                posts.clear();
+                last = player.blockPosition();
+                way = 0;
+                for (int i = 1; i <= 5; i++) { // out to the front, around, and back to where you stand
+                    double a = turn + Math.PI / 2 - Math.PI + i / 6.0 * Math.PI * 2;
+                    double cx = player.getX() - Math.sin(turn) * wide, cz = player.getZ() + Math.cos(turn) * wide;
+                    int x = Mth.floor(cx + Math.cos(a) * wide), z = Mth.floor(cz + Math.sin(a) * wide);
+                    BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
+                    if (Math.abs(at.getY() - last.getY()) > 4 || !level.getFluidState(at.below()).isEmpty()) {
+                        continue; // not onto a roof, not into the water
+                    }
+                    posts.add(at);
+                    way += Math.sqrt(at.distSqr(last));
+                    last = at;
                 }
-                posts.add(at);
-                way += Math.sqrt(at.distSqr(last));
-                last = at;
             }
             posts.add(player.blockPosition());
             way += Math.sqrt(player.blockPosition().distSqr(last));
@@ -83,7 +94,7 @@ final class Games {
             }
             BlockPos at = posts.get(mine);
             if (ticks % 4 == 0) {
-                for (int i = 0; i < 7; i++) {
+                for (int i = 0; i < 14; i++) { // high enough to be seen over a fence
                     mark(player, mine == posts.size() - 1 ? ParticleTypes.END_ROD : ParticleTypes.FLAME, at.getX() + 0.5, at.getY() + 0.3 + i * 0.7, at.getZ() + 0.5, 1, 0.1, 0.1);
                 }
             }
@@ -107,7 +118,7 @@ final class Games {
                     stuck = 0;
                 }
             }
-            show("race", mine + 1, posts.size(), Math.max(0, (limit - ticks + 60) / 20));
+            show("race", mine + 1, posts.size(), Math.max(0, (limit - ticks + 60) / 20), arrow(player, posts.get(mine)));
             return ticks - 60 > limit ? -1 : 0;
         }
     }

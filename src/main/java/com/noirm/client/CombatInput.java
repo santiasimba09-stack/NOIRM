@@ -95,6 +95,10 @@ public final class CombatInput {
         if (!ClientCombat.isCombatMode() || player == null) {
             return;
         }
+        if (event.isUseItem() && Minecraft.getInstance().hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
+                && (hit.getEntity() instanceof com.noirm.entity.MasterNinja m && !m.isFighting() || hit.getEntity() instanceof com.noirm.entity.VillageMerchant)) {
+            return; // somebody who isn't fighting: you lower your hands and talk
+        }
         if (event.isAttack()) {
             event.setCanceled(true);
             event.setSwingHand(false);

@@ -87,6 +87,19 @@
     "do": "wave"
    }
   ],
+  "chat": [
+   {
+    "id": "chat.1",
+    "do": "open"
+   },
+   {
+    "id": "chat.2"
+   },
+   {
+    "id": "chat.3",
+    "do": "shoulder"
+   }
+  ],
   "how": [
    {
     "id": "how.1",

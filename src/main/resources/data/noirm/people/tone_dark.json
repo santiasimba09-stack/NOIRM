@@ -48,6 +48,19 @@
     ]
    }
   ],
+  "chat": [
+   {
+    "id": "chat.1",
+    "do": "laugh"
+   },
+   {
+    "id": "chat.2"
+   },
+   {
+    "id": "chat.3",
+    "do": "think"
+   }
+  ],
   "how": [
    {
     "id": "how.1"

@@ -137,7 +137,10 @@ public final class MasterTalk {
         } else {
             o.add(new Talk.Option(Plans.you("spar"), MasterTalk::spars));
         }
-        o.add(new Talk.Option(Plans.you("talk"), MasterTalk::chat));
+        o.add(new Talk.Option(Plans.you("talk"), x -> {
+            x.say("chat");
+            chat(x);
+        }));
         if (Boosts.wordsLeft(c.player, talk, c.person)) {
             o.add(new Talk.Option(Plans.you("words"), x -> {
                 x.say("words");
@@ -172,6 +175,7 @@ public final class MasterTalk {
         Talk.Conversation now = c;
         c.close();
         if (MasterSystem.startSpar(c.player, master) && master.isSparring()) {
+            master.bowFirst();
             Talk.remark(c.player, master, now.person, "test.begin", true);
         }
     }

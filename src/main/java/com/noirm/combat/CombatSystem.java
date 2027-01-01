@@ -423,8 +423,15 @@ public final class CombatSystem {
         return state == null ? Long.MIN_VALUE : state.lastPostureBreak;
     }
 
+    /** The entity id of whoever's blow last shook this fighter's balance (-1: unknown). */
+    public static int shakenBy(LivingEntity entity) {
+        CombatState state = CombatStates.getIfPresent(entity);
+        return state == null ? -1 : state.shakenBy;
+    }
+
     /** Posture damage from a jutsu (may break the guard). */
     public static void addPostureDamage(LivingEntity entity, float amount) {
+        CombatStates.get(entity).shakenBy = -1;
         addPosture(entity, CombatStates.get(entity), amount);
     }
 
@@ -662,6 +669,7 @@ public final class CombatSystem {
         if (classify(target, state, attacker) == Outcome.GUARDED) {
             boolean shield = blocksWithShield(target, amount);
             StyleIdentity.Guard guard = StyleSystem.identityOf(target).guard();
+            state.shakenBy = attacker == null ? -1 : attacker.getId();
             float sturdy = guardKept(target);
             // Still Water turns part of a mob's own blow aside as it does a NOIRM move's (not a shot: that has no reach)
             float glance = attacker instanceof LivingEntity living && blowInReach(source, attacker, target)
@@ -670,6 +678,7 @@ public final class CombatSystem {
             return amount * glance * (shield ? SHIELD_DAMAGE_MULTIPLIER : guard.keep()) * sturdy;
         }
         if (attacker != null) {
+            state.shakenBy = attacker.getId();
             addPosture(target, state, amount * VANILLA_POSTURE_PER_DAMAGE * UNGUARDED_POSTURE_RATIO);
         }
         return amount;
@@ -1661,6 +1670,7 @@ public final class CombatSystem {
                 CombatEffects.feintLanded(attacker, target);
             }
             float sturdy = guardKept(target); // the guard perk (Hyūga): a sturdier guard
+            targetState.shakenBy = attacker.getId();
             float glance = FlowSystem.guardGlance(target, targetState, attacker); // Still Water turns part of it aside
             posture *= glance;
             damage *= glance;
@@ -1670,6 +1680,7 @@ public final class CombatSystem {
             damage *= FlowSystem.guardKeep(FlowSystem.weight(attacker, attackerState, attackerState.moveId, move), kept);
         } else {
             if (!guardBroken) {
+                targetState.shakenBy = attacker.getId();
                 addPosture(target, targetState, posture * UNGUARDED_POSTURE_RATIO);
             }
             boolean floored = hit.knockdown() || hit.ender() == CombatMove.Hit.Ender.KNOCKDOWN;
@@ -2019,6 +2030,7 @@ public final class CombatSystem {
                 MirrorStrike.read(defender, livingAttacker, attackerState);
                 com.noirm.dojutsu.EyeFight.perfect(defender, livingAttacker, false);
             }
+            attackerState.shakenBy = defender.getId();
             addPosture(livingAttacker, attackerState, PARRY_POSTURE_DAMAGE);
             if (attackerState.phase != CombatPhase.STAGGER) {
                 stagger(livingAttacker, attackerState, PARRY_STUN);
@@ -2147,6 +2159,7 @@ public final class CombatSystem {
 
     /** Breaks {@code target}'s posture outright, as {@code attacker}'s doing: the finisher's window opens (commands, tests). */
     public static void breakPosture(LivingEntity target, LivingEntity attacker) {
+        CombatStates.get(target).shakenBy = attacker == null ? -1 : attacker.getId();
         postureBreak(target, CombatStates.get(target));
         checkBroken(target, attacker);
     }

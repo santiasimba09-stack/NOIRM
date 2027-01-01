@@ -70,6 +70,19 @@
     ]
    }
   ],
+  "chat": [
+   {
+    "id": "chat.1",
+    "do": "cross"
+   },
+   {
+    "id": "chat.2"
+   },
+   {
+    "id": "chat.3",
+    "do": "nod"
+   }
+  ],
   "how": [
    {
     "id": "how.1"

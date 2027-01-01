@@ -54,7 +54,7 @@ public final class Neighbours {
     public static String hidden(LivingEntity who) {
         String told = who.getPersistentData().getString(TAG);
         if (!told.isEmpty()) {
-            return told;
+            return HIDDEN.contains(told) ? told : "";
         }
         if (!(who instanceof VillageMerchant v) || v.role() != VillageMerchant.Role.CIVILIAN) {
             return "";

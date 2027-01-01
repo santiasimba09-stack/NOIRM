@@ -47,7 +47,8 @@ public final class Overheard {
         if (s == null) {
             return;
         }
-        TalkBox.pass(near(mc, s.name().getString()), s.name(), null, s.words(), false);
+        LivingEntity who = near(mc, s.name().getString());
+        TalkBox.pass(who, s.name(), voice(who), s.words(), false);
         event.setCanceled(true);
     }
 
@@ -62,6 +63,15 @@ public final class Overheard {
             if (found != null) {
                 return found;
             }
+        }
+        return null;
+    }
+
+    /** A master's own paper and seal, where this side of the world knows them. */
+    private static com.noirm.talk.TalkPackets.Voice voice(LivingEntity who) {
+        if (who instanceof com.noirm.entity.MasterNinja master) {
+            com.noirm.talk.People.Person p = com.noirm.master.MasterTalk.person(master);
+            return p.id().equals("nobody") ? null : com.noirm.talk.TalkPackets.Voice.of(p);
         }
         return null;
     }

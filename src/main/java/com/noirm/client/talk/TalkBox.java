@@ -262,11 +262,19 @@ public final class TalkBox {
     }
 
     private static Component nameOf(Entity who) {
+        if (who instanceof com.noirm.entity.VillageMerchant v) {
+            return v.calledAs();
+        }
         return who.getDisplayName() == null ? Component.empty() : who.getName();
     }
 
     private static void remember(Component name, Component text) {
         var level = Minecraft.getInstance().level;
+        if (text.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getKey().equals("talk.noirm.sleep.z")) {
+            return; // snoring is nothing to write down
+        }
+        String words = text.getString();
+        SAID.removeIf(s -> s.text().getString().equals(words) && s.name().getString().equals(name.getString()));
         SAID.addLast(new Said(name, text, level == null ? 0 : level.getDayTime() / 24000L));
         while (SAID.size() > KEPT) {
             SAID.removeFirst();
@@ -429,10 +437,25 @@ public final class TalkBox {
         }
     }
 
+    /** Escape leaves a talk before it opens the menu. */
+    @SubscribeEvent
+    public static void talkEscape(net.minecraftforge.client.event.ScreenEvent.Opening event) {
+        if (talking() && event.getNewScreen() instanceof net.minecraft.client.gui.screens.PauseScreen && Minecraft.getInstance().isWindowActive()) {
+            leave();
+            event.setCanceled(true);
+        }
+    }
+
     /** Clicks belong to the talk while there is one. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void talkClicks(InputEvent.InteractionKeyMappingTriggered event) {
         if (!talking()) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        Entity who = mc.level.getEntity(talk.entity);
+        if (!talk.inner && who != null && mc.player != null && mc.player.getLookAngle().dot(who.getEyePosition().subtract(mc.player.getEyePosition()).normalize()) < 0.35) {
+            leave(); // you turned your back on them: the click is for something else
             return;
         }
         event.setCanceled(true);
@@ -532,8 +555,14 @@ public final class TalkBox {
         if (room < WIDTH) {
             width = Mth.clamp(room, NARROW, WIDTH);
         }
-        List<FormattedCharSequence> lines = font.split(text, width - 2 * PAD);
         boolean asks = b.asks();
+        int widest = 0;
+        for (Component a : b.answers) {
+            widest = Math.max(widest, font.width(a) + 34);
+        }
+        width = Math.max(width, Math.min(WIDTH, widest)); // the answers hang on it
+        List<FormattedCharSequence> lines = font.split(text, width - 2 * PAD);
+        int reach = Mth.clamp(widest, width, width + 32);
         int h = TOP + Math.max(1, lines.size()) * LINE + 8, tall = h + (b.answers.isEmpty() ? 0 : 8 + b.answers.size() * 15);
         if (b.inner || who == null) {
             hx = sw / 2f - width / 2f - 12;
@@ -547,7 +576,7 @@ public final class TalkBox {
             b.side = 1;
         }
         float wantX = b.side > 0 ? hx + head + 12 : hx - head - 12 - width, wantY = hy - h * 0.45f;
-        wantX = Mth.clamp(wantX, 8, sw - width - 8);
+        wantX = Mth.clamp(wantX, 8, sw - reach - 8);
         wantY = Mth.clamp(wantY, 8, Math.max(8, sh - tall - 46));
         for (int[] t : taken) { // two people at once: their papers don't lie on each other
             if (wantX < t[0] + t[2] + 6 && wantX + width + 6 > t[0] && wantY < t[1] + t[3] + 6 && wantY + tall + 6 > t[1]) {

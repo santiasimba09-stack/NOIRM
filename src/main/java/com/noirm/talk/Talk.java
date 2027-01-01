@@ -64,6 +64,7 @@ public final class Talk {
         private boolean sent, over;
         /** The last answer came before they had finished speaking. */
         public boolean cut;
+        private boolean minded;
 
         private Conversation(ServerPlayer player, LivingEntity who, People.Person person, ShinobiData data) {
             this.player = player;
@@ -232,7 +233,8 @@ public final class Talk {
         c.cut = cut;
         Option o = c.options.get(which);
         c.options = List.of();
-        if (cut && c.random().nextInt(5) == 0) {
+        if (cut && !c.minded && c.random().nextInt(6) == 0) {
+            c.minded = true; // once is enough
             c.say("cut"); // they weren't done speaking
         }
         o.then().accept(c);
@@ -273,6 +275,13 @@ public final class Talk {
             if (c.who == event.getEntity() || c.player == event.getEntity()) {
                 finish(c, true);
             }
+        }
+    }
+
+    @SubscribeEvent
+    public static void talkDeath(net.minecraftforge.event.entity.living.LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            FightEye.ended(player, false);
         }
     }
 
