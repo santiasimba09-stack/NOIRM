@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-/** Takes off a generator's list what {@link Veins} lays itself. Everything else a biome brings, other mods' ores too, stays. */
+/** Takes off a generator's list what {@link Veins} and {@link Sculk} lay themselves. Everything else a biome brings, other mods' ores too, stays. */
 final class Lean {
     private static final String SETTINGS = "f_223021_", STEPS = "f_223020_";
 
@@ -56,7 +56,7 @@ final class Lean {
 
     private static boolean ours(Holder<PlacedFeature> f) {
         ResourceLocation id = f.unwrapKey().map(k -> k.location()).orElse(null);
-        return id != null && id.getNamespace().equals("minecraft") && Veins.STAND_FOR.contains(id.getPath());
+        return id != null && id.getNamespace().equals("minecraft") && (Veins.STAND_FOR.contains(id.getPath()) || Sculk.STAND_FOR.contains(id.getPath()));
     }
 
     private Lean() {}

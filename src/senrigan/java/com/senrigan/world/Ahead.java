@@ -198,7 +198,7 @@ public final class Ahead {
         {
             Tile t = SenriganGenerator.map(level.getChunkSource().randomState()).tileAt(mid.getX(), mid.getZ());
             for (var s : t.plan.places) {
-                int around = s.role() == com.noirm.world.lands.SettlementRole.CAPITAL ? 9 : 4;
+                int around = around(s);
                 if (s.distanceTo(mid.getX(), mid.getZ()) < km * 1000) {
                     for (int x = -around; x <= around; x++) {
                         for (int z = -around; z <= around; z++) {
@@ -308,6 +308,7 @@ public final class Ahead {
         Vec3 is = p.position(), was = WAS.put(p.getUUID(), is);
         int view = p.server.getPlayerList().getViewDistance(), cx = p.chunkPosition().x, cz = p.chunkPosition().z, more = SenriganConfig.AHEAD_CHUNKS.get();
         Job job = new Job();
+        village(job, is);
         double dx = was == null ? 0 : is.x - was.x, dz = was == null ? 0 : is.z - was.z, go = Math.hypot(dx, dz);
         if (go > 5 && go < 200) { // (two seconds' walk)
             dx /= go;
@@ -332,6 +333,39 @@ public final class Ahead {
             }
         }
         QUIETS.put(p.getUUID(), job);
+    }
+
+    /** A village or town somebody comes near is made whole before they can make out its houses, so it never stands there as an empty field. */
+    private static void village(Job job, Vec3 is) {
+        com.noirm.world.lands.Settlement near = null;
+        double best = VILLAGE_FROM;
+        for (var s : SenriganGenerator.map(level.getChunkSource().randomState()).tileAt((int) is.x, (int) is.z).plan.places) {
+            double d = s.role() == com.noirm.world.lands.SettlementRole.OUTPOST ? 1e9 : s.distanceTo((int) is.x, (int) is.z) - (s.role() == com.noirm.world.lands.SettlementRole.CAPITAL ? 300 : 0);
+            if (d < best && !made.has((s.x() >> 4) + around(s), (s.z() >> 4) + around(s))) {
+                best = d;
+                near = s;
+            }
+        }
+        if (near == null) {
+            return;
+        }
+        int cx = near.x() >> 4, cz = near.z() >> 4;
+        for (int r = 0; r <= around(near) && job.left.size() < 160; r++) {
+            for (int x = -r; x <= r; x++) {
+                for (int z = -r; z <= r; z++) {
+                    if (Math.max(Math.abs(x), Math.abs(z)) == r && !made.has(cx + x, cz + z)) {
+                        job.left.add(ChunkPos.asLong(cx + x, cz + z));
+                    }
+                }
+            }
+        }
+    }
+
+    private static final int VILLAGE_FROM = 800;
+
+    /** Half a place's width in chunks. */
+    private static int around(com.noirm.world.lands.Settlement s) {
+        return s.role() == com.noirm.world.lands.SettlementRole.CAPITAL ? 9 : 4;
     }
 
     private static void feed(Job job, int most, int now) {

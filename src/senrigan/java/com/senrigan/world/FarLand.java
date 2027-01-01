@@ -90,7 +90,7 @@ public final class FarLand implements FarSource {
         int ground = s.top();
         long rnd = level <= 1 ? Rand.hash(map.seed(), x, z, 3) : 0x51D7L - ground;
         Painter painter = builder.painter();
-        painter.start(s, x, z, sl, rnd);
+        Painter.Pen pen = painter.start(s, x, z, sl, rnd);
         // The lowest neighbour decides how deep a side can be seen.
         int seen = Math.min(Math.min(tops[q - 1], tops[q + 1]), Math.min(tops[q - side], tops[q + side]));
         int top = Math.floorDiv(ground + 1 - FarTile.BOTTOM + step / 2, step), low = Math.max(0, Math.min(seen, top) - 2);
@@ -131,8 +131,8 @@ public final class FarLand implements FarSource {
                     continue;
                 }
                 depth++;
-                BlockState skin = depth <= Painter.THICK ? painter.skin(y, depth, false) : null;
-                c.ground(k, y - FarTile.BOTTOM, skin != null ? skin : painter.rock(y));
+                BlockState skin = depth <= Painter.THICK ? painter.skin(pen, y, depth, false) : null;
+                c.ground(k, y - FarTile.BOTTOM, skin != null ? skin : painter.rock(pen, y));
             }
             return;
         }
@@ -148,8 +148,8 @@ public final class FarLand implements FarSource {
         }
         for (int y = top - 1; y >= low; y--) {
             int down = (top - 1 - y) * step;
-            BlockState skin = down < Painter.THICK ? painter.skin(ground - down, down + 1, false) : null;
-            c.ground(k, y, skin != null ? skin : painter.rock(ground - down));
+            BlockState skin = down < Painter.THICK ? painter.skin(pen, ground - down, down + 1, false) : null;
+            c.ground(k, y, skin != null ? skin : painter.rock(pen, ground - down));
         }
     }
 

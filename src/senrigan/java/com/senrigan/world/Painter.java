@@ -34,7 +34,7 @@ final class Painter {
     private final BlockState[] mesa = new BlockState[96], bad = new BlockState[96], fire = new BlockState[96], dark = new BlockState[96], earth = new BlockState[96];
 
     /** What the column being filled is made of. */
-    private static final class Pen {
+    static final class Pen {
         Spot s;
         Terrain t;
         int x, z;
@@ -71,7 +71,8 @@ final class Painter {
         }
     }
 
-    void start(Spot s, int x, int z, double slope, long rnd) {
+    /** Gets ready for a column; what comes back goes into {@link #rock} and {@link #skin}. */
+    Pen start(Spot s, int x, int z, double slope, long rnd) {
         Pen p = pens.get();
         p.s = s;
         p.x = x;
@@ -95,6 +96,7 @@ final class Painter {
         if (second && p.snow) {
             p.cliff = slope > 1.75 + .6 * p.spot;
         }
+        return p;
     }
 
     /** This column's own number in [0, 1). */
@@ -107,8 +109,7 @@ final class Painter {
     }
 
     /** What's inside the hill, below the skin. */
-    BlockState rock(int y) {
-        Pen p = pens.get();
+    BlockState rock(Pen p, int y) {
         if (y < 20) {
             return STONE;
         }
@@ -120,8 +121,7 @@ final class Painter {
     }
 
     /** The block {@code depth} blocks under the sky (1 is the top one), or null for plain rock. */
-    BlockState skin(int y, int depth, boolean inside) {
-        Pen p = pens.get();
+    BlockState skin(Pen p, int y, int depth, boolean inside) {
         Spot s = p.s;
         long r = Rand.mix(p.rnd + y);
         int roll = (int) (r >>> 20 & 15);

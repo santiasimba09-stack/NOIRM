@@ -67,6 +67,7 @@ final class Veins {
     /** The names of Minecraft's own that these stand in for. */
     static final Set<String> STAND_FOR = Arrays.stream(ALL).map(v -> "ore_" + v.name).collect(java.util.stream.Collectors.toUnmodifiableSet());
 
+    private static final BlockState PLAIN = Blocks.STONE.defaultBlockState(), DEEP = Blocks.DEEPSLATE.defaultBlockState();
     private static final Map<BlockState, Integer> ROCK = new IdentityHashMap<>();
 
     static {
@@ -84,9 +85,8 @@ final class Veins {
     private final int[] laid = new int[BOX * BOX * BOX];
     private int turn;
     private final double[] lumps = new double[64 * 4];
-    /** The rock looked at last: most of a vein lies in one kind. */
-    private BlockState last;
-    private int rock;
+    /** The numbers of what is being laid. */
+    private char stone, slate;
     /** How fat a string of n lumps is along its length. */
     private static final double[][] FAT = new double[65][];
 
@@ -109,6 +109,8 @@ final class Veins {
         for (int i = 0; i < ALL.length; i++) {
             Vein v = ALL[i];
             int high = v.high == TOP ? c.high - 1 : v.high;
+            stone = c.ink.of(v.stone);
+            slate = c.ink.of(v.slate);
             // how far this kind gets from its middle, along and up
             double reach = v.size / 8.0 + v.size / 16.0 + 1, rise = 2 + v.size / 16.0 + 1;
             for (int dz = -1; dz <= 1; dz++) {
@@ -195,20 +197,25 @@ final class Veins {
         return false;
     }
 
+    /** What kind of plain rock a block is, 0 for anything else. */
+    static int rock(BlockState s) {
+        return s == PLAIN ? STONE : s == DEEP ? SLATE : s == Canvas.AIR ? 0 : ROCK.getOrDefault(s, 0);
+    }
+
     private void lay(Canvas c, Vein v, int x, int y, int z, Rand r) {
-        BlockState is = c.get(x, y, z);
-        if (is != last) {
-            last = is;
-            rock = ROCK.getOrDefault(is, 0);
-        }
+        int rock = c.ink.rock(c.number(x, y, z));
         if (rock == 0 || v.closed > 0 && (v.closed >= 1 || r.chance(v.closed)) && open(c, x, y, z)) {
             return;
         }
-        c.set(x, y, z, rock == STONE ? v.stone : v.slate);
+        c.put(x & 15, y, z & 15, rock == STONE ? stone : slate);
     }
 
     private static boolean open(Canvas c, int x, int y, int z) {
-        return c.holds(x + 1, y, z) && c.get(x + 1, y, z).isAir() || c.holds(x - 1, y, z) && c.get(x - 1, y, z).isAir() || c.holds(x, y + 1, z) && c.get(x, y + 1, z).isAir()
-                || c.holds(x, y - 1, z) && c.get(x, y - 1, z).isAir() || c.holds(x, y, z + 1) && c.get(x, y, z + 1).isAir() || c.holds(x, y, z - 1) && c.get(x, y, z - 1).isAir();
+        return x < c.x1 && air(c, x + 1, y, z) || x > c.x0 && air(c, x - 1, y, z) || y + 1 < c.high && air(c, x, y + 1, z) || y > c.low && air(c, x, y - 1, z)
+                || z < c.z1 && air(c, x, y, z + 1) || z > c.z0 && air(c, x, y, z - 1);
+    }
+
+    private static boolean air(Canvas c, int x, int y, int z) {
+        return c.number(x, y, z) == Ink.AIR;
     }
 }
