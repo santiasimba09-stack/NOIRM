@@ -129,7 +129,7 @@ public final class Posts {
     }
 
     /** A ninja's blow on a post: the sound, the dust, the wobble. */
-    static void struckBy(TrainingDummy post, net.minecraft.world.entity.LivingEntity who) {
+    public static void struckBy(TrainingDummy post, net.minecraft.world.entity.LivingEntity who) {
         if (!(post.level() instanceof ServerLevel level)) {
             return;
         }

@@ -340,6 +340,11 @@ public final class GymPackets {
         showNear(who, packet);
     }
 
+    /** Somebody doing an exercise, for everyone who sees them (a shadow clone at work). */
+    public static void showTo(LivingEntity who, Show show) {
+        showNear(who, show);
+    }
+
     static void showNear(LivingEntity who, Object packet) {
         NoirmNetwork.sendToTrackingAndSelf(who, packet);
     }

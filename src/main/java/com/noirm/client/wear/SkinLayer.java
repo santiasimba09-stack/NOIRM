@@ -31,7 +31,7 @@ public class SkinLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
     @Override
     public void render(PoseStack stack, MultiBufferSource buffers, int light, T entity, float limbSwing, float limbSwingAmount, float partialTick, float age,
                        float yaw, float pitch) {
-        ResourceLocation texture = entity.isInvisible() ? null : WearTextures.onSkin(WornBy.of(entity));
+        ResourceLocation texture = entity.isInvisible() || com.noirm.client.Likeness.look(entity) != null ? null /* (a copy of a player has them painted in already) */ : WearTextures.onSkin(WornBy.of(entity));
         if (texture == null) {
             return;
         }

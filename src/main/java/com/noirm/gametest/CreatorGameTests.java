@@ -72,6 +72,46 @@ public final class CreatorGameTests {
         helper.succeed();
     }
 
+    /** One of two clans kept: the other changes, for two rolls; side, numbers and gifts stay. A pure child has nothing to keep. */
+    @GameTest(template = "empty", batch = "noirm_creator")
+    public static void aKeptClanStaysAndCostsTwoRolls(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        WorldClans clans = WorldClans.get(server);
+        var uchiha = clans.find("uchiha").orElseThrow();
+        var hoshigaki = clans.find("hoshigaki").orElseThrow();
+        for (boolean keepSecond : new boolean[] {false, true}) {
+            FakePlayer player = newcomer(helper);
+            ShinobiData data = data(player);
+            CharacterCreator.beginFirstJoin(player, data);
+            CreatorData creator = data.creator();
+            creator.addRoll(new GeneticRoll("uchiha", 9, 8, 7, 6, 5, java.util.List.of("prodigy"),
+                    com.noirm.clan.Bloodlines.mix(uchiha, hoshigaki, false, player.getRandom())));
+            creator.setChosen(1);
+            int spins = CharacterCreator.MAX_REROLLS / CharacterCreator.LOCKED_SPIN_COST;
+            for (int i = 1; i <= spins; i++) {
+                GeneticRoll before = creator.chosenRoll();
+                helper.assertTrue(CharacterCreator.rerollPartner(player, data, keepSecond), "locked spin " + i);
+                GeneticRoll now = creator.chosenRoll();
+                helper.assertTrue(creator.rerollsLeft() + creator.sharedLeft() == CharacterCreator.MAX_REROLLS - i * CharacterCreator.LOCKED_SPIN_COST, "two rolls gone");
+                String stays = keepSecond ? now.blood().second() : now.blood().dominant();
+                String other = keepSecond ? now.blood().dominant() : now.blood().second();
+                String was = keepSecond ? before.blood().dominant() : before.blood().second();
+                helper.assertTrue(stays.equals(keepSecond ? "hoshigaki" : "uchiha"), "the kept clan stays, on its side: " + stays);
+                helper.assertTrue(!other.isEmpty() && !other.equals(was) && !other.equals(stays), "the other is new: " + was + " -> " + other);
+                helper.assertTrue(now.clanId().equals(now.blood().dominant()) && !now.blood().fatherDominant(), "the parents keep their sides");
+                helper.assertTrue(java.util.Arrays.equals(before.stats(), now.stats()) && now.talents().equals(before.talents()), "numbers and gifts stay");
+            }
+            helper.assertFalse(CharacterCreator.rerollPartner(player, data, keepSecond), "no rolls left");
+            helper.assertTrue(CharacterCreator.choose(player, data, 1), "the first pair can still be taken back");
+        }
+        FakePlayer pure = newcomer(helper);
+        CharacterCreator.beginFirstJoin(pure, data(pure));
+        data(pure).creator().addRoll(new GeneticRoll("uchiha", 9, 8, 7, 6, 5, java.util.List.of(), com.noirm.clan.Bloodlines.rolledPure(uchiha, pure.getRandom())));
+        data(pure).creator().setChosen(1);
+        helper.assertFalse(CharacterCreator.rerollPartner(pure, data(pure), false), "one clan only: nothing to keep");
+        helper.succeed();
+    }
+
     /** Finishing keeps the chosen roll: its clan and its stats; the screen closes and the hold ends. */
     @GameTest(template = "empty", batch = "noirm_creator")
     public static void chosenRollIsApplied(GameTestHelper helper) {

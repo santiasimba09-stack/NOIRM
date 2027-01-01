@@ -5,6 +5,7 @@ import com.noirm.clan.Clan;
 import com.noirm.clan.ClanTrait;
 import com.noirm.clan.Nature;
 import com.noirm.client.run.WorldTableSkin;
+import com.noirm.creator.CharacterCreator;
 import com.noirm.creator.CreatorPackets;
 import com.noirm.creator.CreatorPackets.RollView;
 import com.noirm.creator.NinjaNames;
@@ -44,6 +45,10 @@ final class YouPage extends FatePage {
 
     final Reel reel = new Reel();
     private Leaf leaf = Leaf.CLAN;
+    /** The clan that stays while the other one is spun; "": both go. Kept until it is let go or gone from the roll. */
+    private String kept = "";
+    /** The spin running now changes only the partner of {@link #kept}. */
+    private boolean partner;
     /** Another roll the mouse rests on, laid beside the kept one. */
     private int beside = -1;
     /** The gifts fall one after the other. */
@@ -66,12 +71,16 @@ final class YouPage extends FatePage {
     void spin() {
         RollView roll = screen.roll();
         if (roll != null) {
-            reel.spin(cells(roll.clanId().hashCode()), Reel.Cell.clan(roll.clanId()), tierOf(state().chosen()));
+            boolean second = partner && roll.mixed() && roll.clanId().equals(kept); // the scroll shows the one that changed
+            int[] seconds = state().run().secondTiers();
+            reel.spin(cells(roll.clanId().hashCode()), Reel.Cell.clan(second ? roll.blood().second() : roll.clanId()),
+                    second ? state().chosen() < seconds.length ? seconds[state().chosen()] : 0 : tierOf(state().chosen()));
         }
     }
 
     /** Another kept roll was chosen: the scroll shows it at once. */
     void rest() {
+        partner = false;
         RollView roll = screen.roll();
         if (roll != null && !reel.blank()) {
             reel.rest(Reel.Cell.clan(roll.clanId()), tierOf(state().chosen()));
@@ -157,9 +166,9 @@ final class YouPage extends FatePage {
         reel.draw(p, x, y, w);
         y += Reel.HEIGHT + 6;
         float a = reel.shown();
+        y = pair(p, roll, x, y, w);
         List<RollView> rolls = state().rolls();
-        int kept = rolls.size() > 1 ? y : -1;
-        if (kept >= 0) {
+        if (rolls.size() > 1) {
             y = kept(p, rolls, x, y, w);
         }
         if (a > 0f) {
@@ -171,8 +180,73 @@ final class YouPage extends FatePage {
                 scrolling(p, x, top, w, bottom - 22, sy -> about(p, roll, x, sy, w, a));
             }
         }
+        if (locked(roll)) {
+            lockedSpin(p, roll, x, bottom - 18, w);
+            return;
+        }
+        partner &= reel.spinning();
         reroll(p, "clan_dice", rerollText("creator.noirm.genetics.reroll", "creator.noirm.genetics.no_rerolls", state().rerollsLeft()), state().rerollsLeft(), reel.spinning(),
                 x, bottom - 18, w, CreatorPackets.Action.Kind.REROLL, Component.translatable("creator.noirm.you.reroll_tip"));
+    }
+
+    private boolean locked(RollView roll) {
+        return roll.mixed() && !kept.isEmpty() && (kept.equals(roll.clanId()) || kept.equals(roll.blood().second()));
+    }
+
+    /** The two clans of a mixed child, each with a seal: pressed, that clan stays and the next spin changes only the other. */
+    private int pair(Pad p, RollView roll, int x, int y, int w) {
+        if (!roll.mixed()) {
+            return y;
+        }
+        GuiGraphics g = p.g;
+        int half = (w - 14) / 2;
+        int h = 20;
+        for (int side = 0; side < 2; side++) {
+            String id = side == 0 ? roll.clanId() : roll.blood().second();
+            String name = side == 0 ? roll.clanName() : roll.secondName();
+            int px = x + side * (half + 14);
+            boolean on = kept.equals(id);
+            boolean hidden = reel.spinning() && !(partner && on);
+            boolean over = p.over(px, y, half, h);
+            float a = p.glow("pair" + side, over && !reel.spinning());
+            Desk.nine(g, on ? "tile_chosen" : "tile", px, y, half, h, 6, 1f);
+            if (a > 0f && !on) {
+                Desk.nine(g, "tile_hover", px, y, half, h, 6, a * 0.3f);
+            }
+            if (hidden) {
+                Signs.draw(g, "unknown", px + 4, y + 3, 14, Desk.INK_FAINT);
+            } else {
+                Crests.draw(g, id, px + 4, y + 3, 14, on ? Desk.RED : Desk.INK);
+                Desk.ink(g, p.font, Component.literal(Desk.fit(p.font, name, half - 40)), px + 22, y + 6, half - 40, on ? Desk.RED : Desk.INK);
+            }
+            padlock(g, px + half - 14, y + 5, on, on ? Desk.RED : a > 0f ? Desk.INK : Desk.INK_FAINT);
+            p.area(px, y, half, h, reel.spinning() ? null : () -> kept = on ? "" : id,
+                    Component.translatable(on ? "creator.noirm.you.let_go" : "creator.noirm.you.keep", name),
+                    Component.translatable("creator.noirm.you.keep_tip", CharacterCreator.LOCKED_SPIN_COST));
+        }
+        Desk.centred(g, p.font, "×", x + w / 2, y + 6, Desk.INK_FAINT, false);
+        return y + h + 5;
+    }
+
+    private static void padlock(GuiGraphics g, int x, int y, boolean shut, int argb) {
+        g.fill(x, y + 4, x + 8, y + 10, argb);
+        g.fill(x + 1, y + 1, x + 2, y + 4, argb);
+        g.fill(x + 2, y, x + 6, y + 1, argb);
+        g.fill(x + 6, y + 1, x + 7, shut ? y + 4 : y + 2, argb);
+        g.fill(x + 3, y + 6, x + 5, y + 8, Desk.BONE);
+    }
+
+    /** The dice while a clan is kept: dearer, and it says what stays. */
+    private void lockedSpin(Pad p, RollView roll, int x, int y, int w) {
+        boolean second = kept.equals(roll.blood().second());
+        int left = state().rerollsLeft() + state().run().sharedLeft();
+        int cost = CharacterCreator.LOCKED_SPIN_COST;
+        Component text = left >= cost ? Component.translatable("creator.noirm.you.locked_spin", second ? roll.secondName() : roll.clanName(), cost, left)
+                : Component.translatable("creator.noirm.you.locked_short", cost, left);
+        p.button("clan_dice", "dice", Component.literal(Desk.fit(p.font, text.getString(), w - 24)), x, y, w, 17, true, left >= cost && !reel.spinning(), () -> {
+            partner = true;
+            screen.send(CreatorPackets.Action.Kind.REROLL_PARTNER, second ? 1 : 0);
+        }, text, Component.translatable("creator.noirm.you.locked_tip"));
     }
 
     /** Every roll as its crest; the kept one ringed. */

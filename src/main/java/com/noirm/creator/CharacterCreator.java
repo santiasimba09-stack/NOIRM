@@ -58,6 +58,8 @@ public final class CharacterCreator {
     public static final int STAT_MAX = 12;
     /** What clan traits add on top of the rolled stats (SWIFT and FIERCE keep their old +3). */
     public static final int TRAIT_STAT_BONUS = 2;
+    /** Clan rolls one spin costs while one of the two clans is kept (the owner's number). */
+    public static final int LOCKED_SPIN_COST = 2;
     public static final int SWIFT_BONUS = 3;
     public static final int FIERCE_BONUS = 3;
     /** Held players drifting further than this from their spot are put back. */
@@ -180,6 +182,44 @@ public final class CharacterCreator {
                 creator.misses(com.noirm.run.RunSettings.Part.CLAN), () -> roll(player));
         creator.pityAfter(com.noirm.run.RunSettings.Part.CLAN, com.noirm.run.RunCatalog.tierNow(com.noirm.run.RunSettings.Category.CLANS, next.clanId()).rare());
         creator.addRoll(next);
+        creator.setChosen(creator.rolls().size() - 1);
+        sendState(player, data);
+        return true;
+    }
+
+    /**
+     * Keeps one of the two clans of the chosen roll and spins the other ({@code keepSecond}: the quieter one stays). The
+     * starting numbers, the gifts and the side each clan is on stay; natures, sleeping blood and perks follow the new pair.
+     * Costs {@link #LOCKED_SPIN_COST} rolls. Returns whether it happened.
+     */
+    public static boolean rerollPartner(ServerPlayer player, ShinobiData data, boolean keepSecond) {
+        CreatorData creator = data.creator();
+        GeneticRoll now = creator.chosenRoll();
+        com.noirm.run.RunSettings.Part part = com.noirm.run.RunSettings.Part.CLAN;
+        if (!creator.mode().genetics() || now == null || !now.hasBlood() || now.blood().isPure() || !creator.canReroll(part, LOCKED_SPIN_COST)) {
+            return false;
+        }
+        WorldClans clans = WorldClans.get(player.server);
+        String keptId = keepSecond ? now.blood().second() : now.blood().dominant();
+        String oldId = keepSecond ? now.blood().dominant() : now.blood().second();
+        Clan kept = clans.find(keptId).orElse(null);
+        if (kept == null) {
+            return false;
+        }
+        RandomSource random = player.getRandom();
+        Clan partner = com.noirm.run.RunOdds.withPity(com.noirm.run.RunSettings.Category.CLANS, creator.misses(part),
+                () -> com.noirm.clan.Bloodlines.partner(() -> clans.rollForNewcomer(random), kept, oldId, random));
+        if (partner == null) {
+            return false;
+        }
+        for (int i = 0; i < LOCKED_SPIN_COST; i++) {
+            creator.spend(part);
+        }
+        creator.pityAfter(part, com.noirm.run.RunCatalog.tierNow(com.noirm.run.RunSettings.Category.CLANS, partner.id()).rare());
+        com.noirm.clan.Bloodline blood = com.noirm.clan.Bloodlines.mix(keepSecond ? partner : kept, keepSecond ? kept : partner,
+                now.blood().fatherDominant(), random);
+        creator.addRoll(new GeneticRoll(blood.dominant(), now.reserves(), now.taijutsu(), now.speed(), now.control(), now.willpower(),
+                now.talents(), blood));
         creator.setChosen(creator.rolls().size() - 1);
         sendState(player, data);
         return true;

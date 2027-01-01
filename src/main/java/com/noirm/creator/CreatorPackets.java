@@ -304,7 +304,7 @@ public final class CreatorPackets {
      * real odds of what's on screen (each clan roll's dominant clan, the origin, the birth), with their tiers.
      */
     public record RunView(int[] totals, int sharedLeft, int sharedTotal, boolean pity, int[] misses, float[] clanChances,
-                          int[] clanTiers, float originChance, int originTier, float birthChance, int birthTier) {
+                          int[] clanTiers, int[] secondTiers, float originChance, int originTier, float birthChance, int birthTier) {
         static RunView of(ServerPlayer player, CreatorData creator) {
             com.noirm.run.RunSettings s = com.noirm.run.RunSettings.current();
             com.noirm.run.RunSettings.Part[] parts = com.noirm.run.RunSettings.Part.values();
@@ -317,6 +317,7 @@ public final class CreatorPackets {
             List<GeneticRoll> seen = creator.mode().genetics() ? creator.rolls() : List.of();
             float[] chances = new float[seen.size()];
             int[] tiers = new int[seen.size()];
+            int[] seconds = new int[seen.size()];
             WorldClans clans = WorldClans.get(player.server);
             float generated = 1f - com.noirm.run.RunOdds.canonShare(s, com.noirm.clan.ClanOdds.get().canonShare());
             for (int i = 0; i < chances.length; i++) {
@@ -324,10 +325,13 @@ public final class CreatorPackets {
                 boolean canon = clans.find(id).map(Clan::canon).orElse(false);
                 chances[i] = canon ? com.noirm.run.RunCatalog.chanceNow(com.noirm.run.RunSettings.Category.CLANS, id) : generated;
                 tiers[i] = canon ? com.noirm.run.RunCatalog.tierNow(com.noirm.run.RunSettings.Category.CLANS, id).ordinal() : 0;
+                String second = seen.get(i).hasBlood() ? seen.get(i).blood().second() : "";
+                seconds[i] = !second.isEmpty() && clans.find(second).map(Clan::canon).orElse(false)
+                        ? com.noirm.run.RunCatalog.tierNow(com.noirm.run.RunSettings.Category.CLANS, second).ordinal() : 0;
             }
             String origin = creator.origin();
             String birth = creator.birthSecret() ? com.noirm.dna.Births.VILLAGE : creator.birth();
-            return new RunView(totals, creator.sharedLeft(), s.shared(), s.pity(), misses, chances, tiers,
+            return new RunView(totals, creator.sharedLeft(), s.shared(), s.pity(), misses, chances, tiers, seconds,
                     origin.isEmpty() ? 0f : com.noirm.run.RunCatalog.chanceNow(com.noirm.run.RunSettings.Category.ORIGINS, origin),
                     origin.isEmpty() ? 0 : com.noirm.run.RunCatalog.tierNow(com.noirm.run.RunSettings.Category.ORIGINS, origin).ordinal(),
                     birth.isEmpty() ? 0f : com.noirm.run.RunCatalog.chanceNow(com.noirm.run.RunSettings.Category.BIRTHS, birth),
@@ -353,6 +357,7 @@ public final class CreatorPackets {
             for (int i = 0; i < clanChances.length; i++) {
                 buf.writeFloat(clanChances[i]);
                 buf.writeByte(clanTiers[i]);
+                buf.writeByte(secondTiers[i]);
             }
             buf.writeFloat(originChance);
             buf.writeByte(originTier);
@@ -369,11 +374,13 @@ public final class CreatorPackets {
             int n = Math.min(buf.readVarInt(), 64);
             float[] chances = new float[n];
             int[] tiers = new int[n];
+            int[] seconds = new int[n];
             for (int i = 0; i < n; i++) {
                 chances[i] = buf.readFloat();
                 tiers[i] = buf.readByte();
+                seconds[i] = buf.readByte();
             }
-            return new RunView(totals, sharedLeft, sharedTotal, pity, misses, chances, tiers, buf.readFloat(), buf.readByte(),
+            return new RunView(totals, sharedLeft, sharedTotal, pity, misses, chances, tiers, seconds, buf.readFloat(), buf.readByte(),
                     buf.readFloat(), buf.readByte());
         }
     }
@@ -407,7 +414,7 @@ public final class CreatorPackets {
 
     /** Client → server: a button on the creation screen. */
     public record Action(Kind kind, int arg) {
-        public enum Kind { REROLL, CHOOSE, CANCEL, TALENT_REROLL, CHOOSE_TALENTS, REROLL_ORIGIN, REROLL_BIRTH, TRADE_FOR_BIRTH }
+        public enum Kind { REROLL, CHOOSE, CANCEL, TALENT_REROLL, CHOOSE_TALENTS, REROLL_ORIGIN, REROLL_BIRTH, TRADE_FOR_BIRTH, REROLL_PARTNER }
 
         void encode(FriendlyByteBuf buf) {
             buf.writeEnum(kind);
@@ -431,6 +438,7 @@ public final class CreatorPackets {
                         case REROLL_ORIGIN -> CharacterCreator.rerollOrigin(player, data);
                         case REROLL_BIRTH -> CharacterCreator.rerollBirth(player, data);
                         case TRADE_FOR_BIRTH -> CharacterCreator.tradeOriginForBirth(player, data);
+                        case REROLL_PARTNER -> CharacterCreator.rerollPartner(player, data, arg == 1);
                     }
                 });
             }

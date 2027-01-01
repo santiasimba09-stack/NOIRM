@@ -82,6 +82,15 @@ public class ShadowClone extends SparringNinja {
     /** What a clone is made of. Only the ones of smoke (real shadow clones) are perfect: water drips, lightning sparks. */
     public enum Made { SMOKE, WATER, LIGHTNING }
 
+    /** What it is doing, for its owner's eyes: the order, and when it will be gone (game time). */
+    private static final EntityDataAccessor<String> JOB = SynchedEntityData.defineId(ShadowClone.class, EntityDataSerializers.STRING);
+    /** How tall its owner is: a copy is no taller. */
+    private static final EntityDataAccessor<Float> TALL = SynchedEntityData.defineId(ShadowClone.class, EntityDataSerializers.FLOAT);
+    /** Beside you with nobody to fight, a clone wears out this many times slower. */
+    private static final int AT_REST = 5;
+
+    private final com.noirm.clone.CloneWork work = new com.noirm.clone.CloneWork(this);
+    private boolean lasts;
     private Made madeOf = Made.SMOKE;
     private LivingEntity owner;
     private int life = 600;
@@ -106,6 +115,8 @@ public class ShadowClone extends SparringNinja {
     protected void defineSynchedData() {
         super.defineSynchedData();
         entityData.define(OWNER, Optional.empty());
+        entityData.define(JOB, "");
+        entityData.define(TALL, 1f);
     }
 
     public void setOwner(LivingEntity owner) {
@@ -127,10 +138,13 @@ public class ShadowClone extends SparringNinja {
         }
         if (owner instanceof SparringNinja ninja) {
             setOutfit(ninja.outfit()); // looks exactly like them
+        } else if (owner instanceof Player player) {
+            entityData.set(TALL, com.noirm.creator.CharacterCreator.height(player));
+            refreshDimensions();
         }
         // ...and wears and wields what they do (a chakra copy: nothing drops when it pops).
         for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.values()) {
-            setItemSlot(slot, owner.getItemBySlot(slot).copy());
+            setItemSlot(slot, com.noirm.wear.Wearables.hidden(owner, slot) ? net.minecraft.world.item.ItemStack.EMPTY : owner.getItemBySlot(slot).copy());
             setDropChance(slot, 0f);
         }
         setCombatStyle(com.noirm.combat.CombatSystem.styleFor(owner)); // fights the way you do
@@ -187,6 +201,75 @@ public class ShadowClone extends SparringNinja {
 
     public void setLife(int ticks) {
         life = ticks > 0 ? ticks : 600;
+    }
+
+    /** Ticks it will still hold together. */
+    public int life() {
+        return life;
+    }
+
+    public com.noirm.clone.CloneWork work() {
+        return work;
+    }
+
+    /** Made of smoke and yours: it can be told what to do. Clones of water, insects or a fight's trick can't. */
+    public boolean takesOrders() {
+        return getClass() == ShadowClone.class && madeOf == Made.SMOKE;
+    }
+
+    /** From now on it does this, and holds together as long as the work takes (once: a clone can't be wound up for ever). */
+    public void takeOrder(com.noirm.clone.CloneJob.Order order, Vec3 middle, float yaw, int index, int count) {
+        work.begin(order, middle, yaw, index, count);
+        if (order.job().works() && !lasts) {
+            lasts = true;
+            life = Math.max(life, com.noirm.clone.CloneWork.LIFE);
+        }
+        entityData.set(JOB, order.job().works() ? order.code() + ";" + (level().getGameTime() + life) : "");
+    }
+
+    /** What it is doing, as its owner sees it written over it: {order, game time it ends}, or null. */
+    public String[] shownJob() {
+        String job = entityData.get(JOB);
+        return job.isEmpty() ? null : job.split(";");
+    }
+
+    /** Work takes chakra; false when there is none left. */
+    public boolean spend(float share) {
+        if (chakraShare <= 0f) {
+            return true;
+        }
+        setChakra(chakra() - chakraShare * share);
+        return chakra() > chakraShare * 0.03f;
+    }
+
+    @Override
+    public net.minecraft.world.entity.EntityDimensions getDimensions(net.minecraft.world.entity.Pose pose) {
+        float tall = entityData.get(TALL);
+        return tall == 1f ? super.getDimensions(pose) : super.getDimensions(pose).scale(tall);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (TALL.equals(key)) {
+            refreshDimensions();
+        }
+    }
+
+    /** Pressed by its owner: the page with what it should do; crouching, it goes, and what it knows comes back. */
+    @Override
+    protected net.minecraft.world.InteractionResult mobInteract(Player player, net.minecraft.world.InteractionHand hand) {
+        if (hand != net.minecraft.world.InteractionHand.MAIN_HAND || !isOwnedBy(player) || getClass() != ShadowClone.class) {
+            return super.mobInteract(player, hand);
+        }
+        if (player instanceof net.minecraft.server.level.ServerPlayer server) {
+            if (player.isShiftKeyDown()) {
+                dispel();
+            } else if (takesOrders()) {
+                com.noirm.clone.ClonePackets.show(server, true, getId());
+            }
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide());
     }
 
     public Optional<UUID> ownerId() {
@@ -246,7 +329,7 @@ public class ShadowClone extends SparringNinja {
     /** Not fighting anything real: free to train alongside its owner. */
     public boolean isTrainingIdle() {
         LivingEntity target = getTarget();
-        return target == null || target instanceof TrainingDummy;
+        return !work.job().works() && (target == null || target instanceof TrainingDummy);
     }
 
     @Override
@@ -262,11 +345,16 @@ public class ShadowClone extends SparringNinja {
         if (level().isClientSide()) {
             return;
         }
-        if (owner == null || !owner.isAlive() || owner.level() != level() || --life <= 0) {
+        boolean idle = getTarget() == null || getTarget() instanceof TrainingDummy;
+        if (owner == null || !owner.isAlive() || owner.level() != level() || (work.job().works() || !idle || tickCount % AT_REST == 0) && --life <= 0) {
             dispel();
             return;
         }
         mark();
+        if (work.job().works()) {
+            workOrFight();
+            return;
+        }
         // Fight what the owner fights; otherwise stay close.
         LivingEntity target = getTarget();
         if (target == null || !target.isAlive() || isFriend(target) || target instanceof TrainingDummy) {
@@ -292,6 +380,47 @@ public class ShadowClone extends SparringNinja {
         if (getTarget() == null && distanceTo(owner) > 5) {
             getNavigation().moveTo(owner, 1.1);
         }
+    }
+
+    /** At its work, unless somebody comes at it, at its owner close by, or at what it guards. */
+    private void workOrFight() {
+        LivingEntity target = getTarget();
+        if (target == null || !target.isAlive() || isFriend(target) || target.distanceTo(this) > 28) {
+            LivingEntity pick = fresh(this);
+            if (pick == null && owner.distanceTo(this) < 20) {
+                pick = fresh(owner);
+            }
+            if (pick == null && work.job() == com.noirm.clone.CloneJob.GUARD && tickCount % 10 == 0) {
+                pick = work.intruder(owner);
+            }
+            if (target != null || pick != null) {
+                setTarget(pick);
+            }
+            if (pick != null) {
+                work.away();
+            }
+        }
+        if (getTarget() == null) {
+            work.tick((Player) owner);
+        } else if (tickCount % 20 == 0) {
+            memories.saw(getTarget().getDisplayName(), getTarget().blockPosition());
+        }
+    }
+
+    /** Who struck {@code who} in the last five seconds, if it was an enemy and still stands. */
+    private LivingEntity fresh(LivingEntity who) {
+        LivingEntity by = who.getLastHurtByMob();
+        return by != null && by.isAlive() && who.tickCount - who.getLastHurtByMobTimestamp() < 100 && !isFriend(by) && by.distanceTo(this) < 24 ? by : null;
+    }
+
+    /** Its chunk goes to sleep with it: what it knows comes back first. */
+    @Override
+    public void remove(RemovalReason reason) {
+        if (reason == RemovalReason.UNLOADED_TO_CHUNK && !dispelling && !level().isClientSide() && owner instanceof Player player && player.isAlive()) {
+            dispelling = true;
+            com.noirm.training.CloneTraining.returnMemories(player, this, memories);
+        }
+        super.remove(reason);
     }
 
     /** The Rasengan's power with a clone of {@code caster}'s close by to help shape it. */

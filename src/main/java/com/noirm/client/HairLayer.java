@@ -73,7 +73,7 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
             return;
         }
         long spec = spec(entity);
-        PlayerLook look = entity instanceof Player player ? PlayerSkins.lookFor(player) : null;
+        PlayerLook look = Likeness.look(entity);
         Worn wears = look != null ? new Worn(look.id(PlayerLook.Slot.ORNAMENT), look.color(PlayerLook.Tone.ORNAMENT), look.mirrored(PlayerLook.Slot.ORNAMENT)) : worn(entity);
         String ornament = wears.id();
         if (spec == NONE && !ornament.equals("bandage")) {
@@ -343,8 +343,8 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
 
     /** The hair this entity is drawn with, or {@link #NONE} (bald, an account skin, no look). */
     static long spec(LivingEntity entity) {
-        if (entity instanceof Player player) {
-            PlayerLook look = PlayerSkins.lookFor(player);
+        if (Likeness.player(entity)) {
+            PlayerLook look = Likeness.look(entity);
             return look == null ? NONE : spec(look);
         }
         if (entity instanceof VillageMerchant merchant) {

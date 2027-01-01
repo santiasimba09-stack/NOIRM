@@ -57,6 +57,7 @@ public class CrewOrdersScreen extends Screen implements NoirmStyled {
     private int h;
     private int quickY;
     private int behaviourY;
+    private int clonesY;
 
     public CrewOrdersScreen() {
         super(Component.translatable("screen.noirm.crew_orders"));
@@ -67,7 +68,7 @@ public class CrewOrdersScreen extends Screen implements NoirmStyled {
         buttons.clear();
         w = Math.min(MAX_W, width - 16);
         // Header, two rows of orders, a section of quick commands, a section of behaviours.
-        h = PAD + Theme.ROW + Theme.S5 + ROW_STEP * 2 + Theme.S4 + 12 + ROW_STEP + Theme.S4 + 12 + BUTTON_H + PAD;
+        h = PAD + Theme.ROW + Theme.S5 + ROW_STEP * 2 + Theme.S4 + 12 + ROW_STEP + Theme.S4 + 12 + BUTTON_H + Theme.S4 + BUTTON_H + PAD;
         left = (width - w) / 2;
         top = (height - h) / 2;
         int x0 = left + PAD;
@@ -101,6 +102,7 @@ public class CrewOrdersScreen extends Screen implements NoirmStyled {
             buttons.add(new Button(x0 + i * (cw + 4), y, cw, BUTTON_H, Component.translatable(behaviours[i].key()),
                     Component.translatable(behaviours[i].key() + ".desc"), CrewPackets.Action.BEHAVIOUR, behaviours[i].name(), false));
         }
+        clonesY = y + BUTTON_H + Theme.S4;
         if (!motion.started()) {
             motion.open();
         }
@@ -135,6 +137,8 @@ public class CrewOrdersScreen extends Screen implements NoirmStyled {
             }
             Ui.button(g, font, b.x(), b.y(), b.w(), b.h(), b.label(), hover.get(i, over), true, Theme.SEAL, false);
         }
+        boolean clones = !motion.closing() && Ui.in(mouseX, mouseY, left + PAD, clonesY, inner, BUTTON_H);
+        Ui.button(g, font, left + PAD, clonesY, inner, BUTTON_H, Component.translatable("screen.noirm.crew_orders.clones"), hover.get(99, clones), true, Theme.CHAKRA, false);
         motion.end(g);
         super.render(g, mouseX, mouseY, partialTick);
         if (hovered != null) {
@@ -169,6 +173,12 @@ public class CrewOrdersScreen extends Screen implements NoirmStyled {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (motion.closing()) {
+            return true;
+        }
+        if (button == 0 && minecraft != null && Ui.in((int) mouseX, (int) mouseY, left + PAD, clonesY, w - PAD * 2, BUTTON_H)) {
+            com.noirm.client.ui.UiSounds.click();
+            minecraft.setScreen(null);
+            com.noirm.client.clone.CloneScreen.ask();
             return true;
         }
         if (button == 0) {

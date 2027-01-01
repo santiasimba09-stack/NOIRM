@@ -294,6 +294,7 @@ public final class CanonTechniques {
         for (int i = 0; i < existing.size() + count - cap; i++) {
             existing.get(i).dispel();
         }
+        List<ShadowClone> made = new java.util.ArrayList<>();
         for (int i = 0; i < count; i++) {
             ShadowClone clone = NoirmEntities.SHADOW_CLONE.get().create(level);
             if (clone == null) {
@@ -313,9 +314,13 @@ public final class CanonTechniques {
                 clone.setChakraShare(share);
             }
             level.addFreshEntity(clone);
+            made.add(clone);
             Arts.show(InkKind.PUFF, InkLook.STEAM, at.add(0, 0.9, 0)).size(1.25).life(28).send(level);
         }
         level.playSound(null, caster.blockPosition(), SoundEvents.CHICKEN_EGG, SoundSource.PLAYERS, 1f, 0.5f);
+        if (caster instanceof Player player) {
+            com.noirm.clone.CloneOrders.made(player, made); // they know what to do already
+        }
     }
 
     /** The caster's chakra (players and NPCs), or −1 if it has none to split. */

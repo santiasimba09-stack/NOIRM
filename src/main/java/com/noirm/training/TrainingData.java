@@ -31,6 +31,8 @@ public final class TrainingData {
     private final FightLog fight = new FightLog();
     /** Mental fatigue from shadow clones' memories (CloneTraining), 0..100. */
     private float cloneFatigue;
+    /** What newly made clones start on, one after the other (com.noirm.clone.CloneJob.Order codes, split by ;). */
+    private String clonePlan = "";
     /** Weighted training (WeightedTraining): seconds worn in total, for its message. */
     private int weightTicks;
     /** The chakra drain band is on (science.TrainingGear; not saved): regen halves, every spend is "under pressure". */
@@ -143,6 +145,14 @@ public final class TrainingData {
         appliedChakraBonus = bonus;
     }
 
+    public String clonePlan() {
+        return clonePlan;
+    }
+
+    public void setClonePlan(String plan) {
+        clonePlan = plan == null || plan.length() > 2048 ? "" : plan;
+    }
+
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         for (TrainingSystem.Stat stat : TrainingSystem.Stat.values()) {
@@ -152,6 +162,9 @@ public final class TrainingData {
         tag.putFloat("ControlXp", controlXp);
         tag.putFloat("WillpowerXp", willpowerXp);
         tag.putFloat("CloneFatigue", cloneFatigue);
+        if (!clonePlan.isEmpty()) {
+            tag.putString("ClonePlan", clonePlan);
+        }
         return tag;
     }
 
@@ -164,6 +177,7 @@ public final class TrainingData {
         controlXp = sane(tag.getFloat("ControlXp"));
         willpowerXp = sane(tag.getFloat("WillpowerXp"));
         cloneFatigue = Math.max(0f, tag.getFloat("CloneFatigue"));
+        setClonePlan(tag.getString("ClonePlan"));
         sprintTicks = 0;
         pressureSpent = 0f;
         waterTicks = 0;

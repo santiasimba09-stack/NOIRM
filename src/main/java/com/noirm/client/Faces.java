@@ -81,8 +81,8 @@ public final class Faces {
 
     /** The painted skin somebody is drawn with, or null (an account skin, or still being painted). */
     static LiveSkin of(LivingEntity entity) {
-        if (entity instanceof Player player) {
-            PlayerLook look = PlayerSkins.lookFor(player);
+        if (Likeness.player(entity)) {
+            PlayerLook look = Likeness.look(entity);
             return look == null ? null : PlayerSkins.skin(look);
         }
         if (entity instanceof SparringNinja ninja) {
@@ -93,7 +93,7 @@ public final class Faces {
 
     static Mood mood(LivingEntity entity, EyesNow eyes, float partialTick) {
         Minecraft mc = Minecraft.getInstance();
-        boolean sage = ClientSage.sage(entity.getId());
+        boolean sage = ClientSage.sage(Likeness.marks(entity));
         Kind right = eyes.kind(true, sage);
         Kind left = eyes.kind(false, sage);
         boolean me = entity == mc.player;

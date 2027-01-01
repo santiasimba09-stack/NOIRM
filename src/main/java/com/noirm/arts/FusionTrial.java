@@ -237,6 +237,25 @@ public final class FusionTrial {
         return gain;
     }
 
+    /**
+     * What your shadow clones found out about bringing the two together ({@code clone.CloneWork}): points for the stages of listening and
+     * blending. The proof is yours alone, and has to be made by hand.
+     */
+    public static float helped(Player player, ShinobiData data, float points) {
+        ArtsData arts = data.arts();
+        float used = 0f;
+        while (points > 0f && arts.trialNature() != null && current(arts).step() != Step.PROOF) {
+            float now = Math.min(points, current(arts).needed() - arts.trialProgress());
+            add(player, data, now);
+            points -= now;
+            used += now;
+            if (now <= 0f) {
+                break;
+            }
+        }
+        return used;
+    }
+
     /** Adds points; what a stage doesn't need goes on to the next. */
     static void add(Player player, ShinobiData data, float points) {
         ArtsData arts = data.arts();

@@ -37,7 +37,7 @@ public class ProstheticLayer<T extends LivingEntity, M extends HumanoidModel<T>>
     @Override
     public void render(PoseStack poseStack, MultiBufferSource buffers, int light, T entity, float limbSwing, float limbSwingAmount,
                        float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-        int arms = ClientCells.arms(entity.getId());
+        int arms = ClientCells.arms(Likeness.marks(entity));
         if (arms == 0 || entity.isInvisible()) {
             return;
         }

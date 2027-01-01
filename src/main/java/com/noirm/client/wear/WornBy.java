@@ -23,6 +23,9 @@ import java.util.Set;
 public final class WornBy {
     private static final Map<LivingEntity, Seen> SEEN = com.noirm.data.BodyMaps.weak();
 
+    /** What hung out of its owner's hotbar when a shadow clone was made. */
+    private static final Map<LivingEntity, Map<WearSlot, ItemStack>> HUNG = com.noirm.data.BodyMaps.weak();
+
     private record Seen(ItemStack[] armour, int[] tags, int revision, List<Worn> clothes, Map<WearSlot, ItemStack> carried, Set<String> hides) {}
 
     private WornBy() {}
@@ -49,9 +52,19 @@ public final class WornBy {
             WardrobeData data = Wearables.of(player);
             return data == null ? Map.of() : data.hung();
         }
+        seen(entity);
+        Map<WearSlot, ItemStack> others = HUNG.getOrDefault(entity, Map.of());
         ItemStack held = entity.getMainHandItem();
         WearSlot at = com.noirm.wear.Carry.place(held);
-        return at == null ? Map.of() : Map.of(at, held);
+        if (at == null || others.containsKey(at)) {
+            return others;
+        }
+        if (others.isEmpty()) {
+            return Map.of(at, held);
+        }
+        Map<WearSlot, ItemStack> all = new EnumMap<>(others);
+        all.put(at, held);
+        return all;
     }
 
     /** Where this weapon hangs, or null if nowhere. */
@@ -72,6 +85,15 @@ public final class WornBy {
     }
 
     private static Seen seen(LivingEntity entity) {
+        com.noirm.client.Likeness.Copy copy = com.noirm.client.Likeness.of(entity);
+        if (copy != null) { // a shadow clone wears what its owner wore when it was made
+            Seen same = SEEN.get(entity);
+            if (same == null) {
+                SEEN.put(entity, same = seen(copy.owner()));
+                HUNG.put(entity, Map.copyOf(hung(copy.owner())));
+            }
+            return same;
+        }
         WardrobeData data = entity instanceof Player player ? Wearables.of(player) : null;
         int revision = data != null ? data.revision() : entity instanceof com.noirm.wear.Folk.Dressed folk ? folk.clothes().hashCode() : 0;
         Seen seen = SEEN.get(entity);
@@ -199,9 +221,11 @@ public final class WornBy {
 
     public static void forget(LivingEntity entity) {
         SEEN.remove(entity);
+        HUNG.remove(entity);
     }
 
     public static void clear() {
         SEEN.clear();
+        HUNG.clear();
     }
 }

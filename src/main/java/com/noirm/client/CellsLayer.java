@@ -35,7 +35,7 @@ public class CellsLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
     @Override
     public void render(PoseStack poseStack, MultiBufferSource buffers, int light, T entity, float limbSwing, float limbSwingAmount,
                        float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-        float takeover = ClientCells.takeover(entity.getId());
+        float takeover = ClientCells.takeover(Likeness.marks(entity));
         if (takeover < FIRST || entity.isInvisible()) {
             return;
         }

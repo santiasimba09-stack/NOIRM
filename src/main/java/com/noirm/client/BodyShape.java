@@ -39,8 +39,8 @@ public final class BodyShape {
     public static void apply(HumanoidModel<?> model, LivingEntity entity) {
         int width = 0;
         int muscle = 0, arms = 0, legs = 0, core = 0;
-        if (entity instanceof Player player) {
-            PlayerLook look = PlayerSkins.lookFor(player);
+        if (Likeness.player(entity)) {
+            PlayerLook look = Likeness.look(entity);
             if (look != null) {
                 width = look.dial(PlayerLook.Dial.WIDTH);
                 muscle = look.dial(PlayerLook.Dial.MUSCLE);

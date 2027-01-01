@@ -74,6 +74,10 @@ public final class Tailor {
         if (mc.level == null || mc.level.getEntity(who.getId()) != who) {
             return true;
         }
+        if (com.noirm.client.Likeness.of(who) != null) {
+            FITTINGS.put(who, DRESSED); // all of it is on its owner already
+            return true;
+        }
         if (who.tickCount < 2 || who.tickCount < 20 && who instanceof SparringNinja ninja && NinjaLook.drawn(ninja).isEmpty()) {
             return false; // a ninja picks clan, face and clothes on their first tick in the world
         }
