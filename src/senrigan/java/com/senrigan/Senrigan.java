@@ -25,7 +25,8 @@ public final class Senrigan {
 
     public Senrigan() {
         var bus = FMLJavaModLoadingContext.get().getModEventBus();
-        LandMap.MAKERS.put(AtlasMap.KIND, AtlasMap::of);
+        LandMap.MAKERS.put(AtlasMap.KIND, seed -> AtlasMap.of(seed, 1));
+        LandMap.MAKERS.put(AtlasMap.KIND_2, seed -> AtlasMap.of(seed, 2));
         var generators = DeferredRegister.create(Registries.CHUNK_GENERATOR, ID);
         generators.register("land", () -> SenriganGenerator.CODEC);
         generators.register(bus);

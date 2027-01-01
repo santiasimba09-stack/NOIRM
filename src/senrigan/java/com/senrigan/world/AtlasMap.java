@@ -24,12 +24,15 @@ import java.util.concurrent.ConcurrentHashMap;
  * The world is square tiles of 32 km, each worked out once (a few seconds, in the background when somebody comes near).
  */
 public final class AtlasMap extends LandMap {
-    public static final String KIND = "senrigan";
+    /** How a world's settings name the map they use: the first make of land, and the one worlds get since 0.68.0 ({@link Atlas#make}). */
+    public static final String KIND = "senrigan", KIND_2 = "senrigan2";
     /** A tile takes about 70 MB, so only the last maps asked for stay (rolling worlds on Create World makes one each). */
     private static final int MAPS_KEPT = 2;
-    private static final Map<Long, AtlasMap> MAPS = new java.util.LinkedHashMap<>(8, .75f, true) {
+    private record Name(long seed, int make) {}
+
+    private static final Map<Name, AtlasMap> MAPS = new java.util.LinkedHashMap<>(8, .75f, true) {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<Long, AtlasMap> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<Name, AtlasMap> eldest) {
             return size() > MAPS_KEPT;
         }
     };
@@ -38,15 +41,18 @@ public final class AtlasMap extends LandMap {
     private final Plans plans = new Plans(this);
 
     /** The map of a land seed; the last few are kept. */
-    public static AtlasMap of(long seed) {
+    public static AtlasMap of(long seed, int make) {
         synchronized (MAPS) {
-            return MAPS.computeIfAbsent(seed, AtlasMap::new);
+            return MAPS.computeIfAbsent(new Name(seed, make), n -> new AtlasMap(seed, make));
         }
     }
 
-    private AtlasMap(long seed) {
+    public final int make;
+
+    private AtlasMap(long seed, int make) {
         super(seed);
-        com.senrigan.Senrigan.LOG.info("Senrigan land seed {}", seed);
+        this.make = make;
+        com.senrigan.Senrigan.LOG.info("Senrigan land seed {}, make {}", seed, make);
     }
 
     // ================================================================ tiles
@@ -60,7 +66,7 @@ public final class AtlasMap extends LandMap {
             CompletableFuture<Tile> made = new CompletableFuture<>();
             Thread t = new Thread(() -> {
                 try {
-                    made.complete(new Tile(seed(), tx, tz));
+                    made.complete(new Tile(seed(), tx, tz, make));
                 } catch (Throwable e) {
                     com.senrigan.Senrigan.LOG.error("The map of tile {}, {} could not be made", tx, tz, e);
                     made.completeExceptionally(e);

@@ -33,7 +33,7 @@ public final class HorizonGameTests {
     /** A far battle is fought on dry open ground away from every village. */
     @GameTest(templateNamespace = "noirm", template = "empty", batch = "senrigan_horizon", timeoutTicks = 1200)
     public static void battlesAreFoughtInTheOpen(GameTestHelper helper) {
-        AtlasMap map = AtlasMap.of(SEED);
+        AtlasMap map = AtlasMap.of(SEED, 2);
         RandomSource r = RandomSource.create(5);
         int found = 0;
         for (int i = 0; i < 12; i++) {

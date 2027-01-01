@@ -158,6 +158,19 @@ final class Flow {
         }
     }
 
+    /** The same, with a strength for each cell. */
+    void cut(float[] h, float[] strength, double sea) {
+        for (int c = 0; c < count; c++) {
+            int k = order[c], t = to[k];
+            if (t == k || h[k] <= sea) {
+                continue;
+            }
+            float f = strength[k] * (float) Math.sqrt(sum[k]) / far[k];
+            float down = Math.max(h[t], (float) sea);
+            h[k] = Math.max((h[k] + f * down) / (1 + f), down + .01f);
+        }
+    }
+
     /** Slopes steeper than {@code most} (blocks a cell) slide. */
     void slump(float[] h, float most, double sea) {
         for (int c = 0; c < count; c++) {

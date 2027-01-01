@@ -32,22 +32,24 @@ dim = {"ultrawarm": False, "natural": True, "coordinate_scale": 1.0, "has_skylig
 write("senrigan/dimension_type/land.json", dim)
 
 
-def land(channel):
-    return {"type": "noirm:land", "noise": "noirm:land_seed", "channel": channel, "map": "senrigan"}
+def land(channel, kind):
+    return {"type": "noirm:land", "noise": "noirm:land_seed", "channel": channel, "map": kind}
 
 
 zero = 0.0
-write("senrigan/worldgen/noise_settings/land.json", {
-    "sea_level": 63, "disable_mob_generation": False, "aquifers_enabled": False, "ore_veins_enabled": False, "legacy_random_source": False,
-    "default_block": {"Name": "minecraft:stone"}, "default_fluid": {"Name": "minecraft:water", "Properties": {"level": "0"}},
-    "noise": {"min_y": -64, "height": 576, "size_horizontal": 1, "size_vertical": 2}, "spawn_target": [],
-    "surface_rule": {"type": "minecraft:block", "result_state": {"Name": "minecraft:stone"}},
-    "noise_router": {"barrier": zero, "fluid_level_floodedness": zero, "fluid_level_spread": zero, "lava": zero, "temperature": land("probe"),
-                     "vegetation": zero, "continents": land("continents"), "erosion": zero, "depth": zero, "ridges": zero,
-                     "initial_density_without_jaggedness": zero, "final_density": zero, "vein_toggle": zero, "vein_ridged": zero, "vein_gap": zero}})
+# A world remembers the name of its recipe: "land" is the first make of land (worlds from before 0.68.0), "land2" the one new worlds get.
+for name, kind in (("land", "senrigan"), ("land2", "senrigan2")):
+    write("senrigan/worldgen/noise_settings/" + name + ".json", {
+        "sea_level": 63, "disable_mob_generation": False, "aquifers_enabled": False, "ore_veins_enabled": False, "legacy_random_source": False,
+        "default_block": {"Name": "minecraft:stone"}, "default_fluid": {"Name": "minecraft:water", "Properties": {"level": "0"}},
+        "noise": {"min_y": -64, "height": 576, "size_horizontal": 1, "size_vertical": 2}, "spawn_target": [],
+        "surface_rule": {"type": "minecraft:block", "result_state": {"Name": "minecraft:stone"}},
+        "noise_router": {"barrier": zero, "fluid_level_floodedness": zero, "fluid_level_spread": zero, "lava": zero, "temperature": land("probe", kind),
+                         "vegetation": zero, "continents": land("continents", kind), "erosion": zero, "depth": zero, "ridges": zero,
+                         "initial_density_without_jaggedness": zero, "final_density": zero, "vein_toggle": zero, "vein_ridged": zero, "vein_gap": zero}})
 write("senrigan/worldgen/world_preset/senrigan.json", {"dimensions": {
     "minecraft:overworld": {"type": "senrigan:land", "generator": {
-        "type": "senrigan:land", "biome_source": {"type": "senrigan:land"}, "settings": "senrigan:land"}},
+        "type": "senrigan:land", "biome_source": {"type": "senrigan:land"}, "settings": "senrigan:land2"}},
     "minecraft:the_nether": {"type": "minecraft:the_nether", "generator": {
         "type": "minecraft:noise", "biome_source": {"type": "minecraft:multi_noise", "preset": "minecraft:nether"}, "settings": "minecraft:nether"}},
     "minecraft:the_end": {"type": "minecraft:the_end", "generator": {

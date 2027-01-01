@@ -25,13 +25,17 @@ public final class Ground {
         // scratch for one country's shape
         double dh, ds, dj;
         int df;
+        final double[] slope = new double[3];
     }
 
     private final Atlas atlas;
     private final Noise2 fine, mid, big, line, odd;
+    /** The second make of land ({@link Atlas#make}). */
+    private final boolean second;
 
     public Ground(Atlas atlas) {
         this.atlas = atlas;
+        second = atlas.make >= 2;
         long s = Rand.hash(atlas.seed, 77, 78, 4); // the same in every tile, so the grain never changes at sea
         fine = new Noise2(s + 1);
         mid = new Noise2(s + 2);
@@ -42,8 +46,22 @@ public final class Ground {
 
     /** Works out the column at tile position (x, z). */
     public Spot at(double x, double z, Spot s) {
-        double v = atlas.height(x, z), rough = atlas.rough(x, z), inland = atlas.shore(x, z);
+        double v, rough = atlas.rough(x, z), inland = atlas.shore(x, z);
         atlas.own(x, z, s.own);
+        if (second) {
+            atlas.slope(x, z, s.slope);
+            v = s.slope[0];
+            // the coast in full: small coves, points, here and there a rock
+            if (Math.abs(inland) < .09) {
+                double gx = atlas.shore(x + 32, z) - atlas.shore(x - 32, z), gz = atlas.shore(x, z + 32) - atlas.shore(x, z - 32), g = Math.sqrt(gx * gx + gz * gz) / 64 + 1e-6;
+                double far = Math.abs(inland) / g, much = 26 + 70 * Atlas.smooth(.5 + big.at(x / 1700 - 9, z / 1700));
+                inland += g * much * mid.fbm(x / 190, z / 190, 4, .6) * (1 - Atlas.smooth((far - 40) / 110));
+            }
+            v = inland <= 0 ? Math.min(v, Atlas.SEA - 1.5) : Math.max(v, Atlas.SEA + .6);
+            s.own.edge += 46 * mid.fbm(x / 130, z / 130, 2);
+        } else {
+            v = atlas.height(x, z);
+        }
         Terrain t = atlas.regions[s.own.region].terrain;
         s.terrain = t;
         s.rough = rough;
@@ -53,11 +71,11 @@ public final class Ground {
         shape(t, x, z, v, rough, inland, s);
         double dh = s.dh, ds = s.ds, dj = s.dj;
         int df = s.df;
-        double blend = 170;
+        double blend = second ? 250 : 170;
         if (s.own.edge < blend && s.own.next >= 0) {
             Terrain o = atlas.regions[s.own.next].terrain;
             if (o != t) {
-                double w = .5 + .5 * Atlas.smooth(s.own.edge / blend);
+                double w = .5 + .5 * Atlas.smooth(Math.max(0, s.own.edge) / blend);
                 shape(o, x, z, v, rough, inland, s);
                 dh = s.dh + (dh - s.dh) * w;
                 ds = s.ds + (ds - s.ds) * w;
@@ -65,7 +83,23 @@ public final class Ground {
             }
         }
         // Mountains, whatever the country: broken faces and sharp crests.
-        if (rough > .02) {
+        if (second) {
+            double g = gullies(x, z, s), m = Math.min(1, rough * 1.4);
+            if (t != Terrain.GREAT_DUNES && t != Terrain.SALT_FLATS && t != Terrain.TERRACES || rough > .1) {
+                dh += g;
+            }
+            if (m > .02) {
+                dh += m * (11 * (line.ridged(x / 150, z / 150, 2) - .42) + 3.5 * fine.fbm(x / 34, z / 34, 2));
+                double st = 11 + 4 * big.at(x / 240, z / 240), over = (v + dh) / st + .6 * mid.at(x / 110, z / 110), q = over - Math.floor(over);
+                double ledge = .55 * Atlas.smooth((odd.fbm(x / 260, z / 260, 2) + .25) / .5); // some faces break in ledges, others are smooth
+                dh += st * (step(q, .38, .72) - q) * m * ledge;
+                ds = ds + (2.8 - ds) * m;
+                dj = Math.max(dj, .35 * m);
+                if (rough > .3) {
+                    df |= PEAK;
+                }
+            }
+        } else if (rough > .02) {
             double m = Math.min(1, rough * 1.4);
             dh += m * (30 * (line.ridged(x / 210, z / 210, 3) - .42) + 5 * fine.fbm(x / 40, z / 40, 2));
             // rock breaks in ledges: walls, then somewhere to stand
@@ -109,13 +143,61 @@ public final class Ground {
         return s;
     }
 
+    /**
+     * The small valleys rain cuts into a slope, finer than the atlas can hold: furrows that run down the way the ground falls, and into each of
+     * them smaller ones from both sides. Nothing on flat ground.
+     */
+    private double gullies(double x, double z, Spot s) {
+        double ex = s.slope[1], ez = s.slope[2], sum = 0, size = 118, steep = Math.sqrt(ex * ex + ez * ez);
+        if (steep < .035) {
+            return 0;
+        }
+        double much = Atlas.smooth((steep - .035) / .16);
+        for (int o = 0; o < 3; o++) {
+            double len = Math.sqrt(ex * ex + ez * ez) + 1e-9, sx = -ez / len, sz = ex / len; // across the slope
+            double gx = x / size, gz = z / size;
+            int ci = Noise2.floor(gx), cj = Noise2.floor(gz);
+            double c = 0, n = 0, w = 0;
+            for (int j = -1; j <= 1; j++) {
+                for (int i = -1; i <= 1; i++) {
+                    long k = Rand.hash(atlas.seed, ci + i, cj + j, 140 + o);
+                    double px = gx - (ci + i + .2 + .6 * ((k & 0xFFFF) / 65536.0)), pz = gz - (cj + j + .2 + .6 * ((k >>> 16 & 0xFFFF) / 65536.0));
+                    double d = 1 - (px * px + pz * pz) / 1.9;
+                    if (d <= 0) {
+                        continue;
+                    }
+                    d *= d * d;
+                    double a = (px * sx + pz * sz) * 6.2832 * .8 + (k >>> 32 & 0xFF) / 255.0 * 1.6;
+                    c += d * Math.cos(a);
+                    n += d * Math.sin(a);
+                    w += d;
+                }
+            }
+            double strong = Math.sqrt(c * c + n * n) / w, keep = strong < .25 ? strong / .25 : 1, cos = c / (strong * w + 1e-9) * keep, sin = n / (strong * w + 1e-9) * keep;
+            double high = size * .115 * Math.min(.9, len) * much;
+            sum += high * (cos - .25);
+            double turn = -high * sin * 6.2832 * .8 / size;
+            ex += turn * sx;
+            ez += turn * sz;
+            size *= .46;
+        }
+        return sum;
+    }
+
     // ================================================================ rivers and lakes
 
     private void water(double x, double z, Spot s) {
         Rivers r = atlas.rivers;
         for (int i : r.lakesNear(x, z)) {
-            double d = Math.hypot(x - r.lx[i], z - r.lz[i]), size = r.lr[i];
-            double rag = size * (1 + .30 * mid.at(x / (size * 1.1) + i * 7.3, z / (size * 1.1)) + .08 * fine.at(x / 40, z / 40));
+            double d, size = r.lr[i], rag;
+            if (second) {
+                double dx = x - r.lx[i], dz = z - r.lz[i], lx = dx * r.lc[i] + dz * r.ls[i], lz = dz * r.lc[i] - dx * r.ls[i];
+                d = Math.hypot(lx / r.lo[i], lz * r.lo[i]);
+                rag = size * (1 + .42 * mid.fbm(x / (size * 1.5) + i * 7.3, z / (size * 1.5), 3) + .03 * fine.at(x / 40, z / 40));
+            } else {
+                d = Math.hypot(x - r.lx[i], z - r.lz[i]);
+                rag = size * (1 + .30 * mid.at(x / (size * 1.1) + i * 7.3, z / (size * 1.1)) + .08 * fine.at(x / 40, z / 40));
+            }
             double off = d - rag;
             if (off > 60) {
                 continue;
@@ -125,7 +207,16 @@ public final class Ground {
                 double in = Math.min(1, -off / Math.min(size * .6, 45));
                 double bed = l - 1.2 - (size > 45 ? 9 : 3.5) * in * (1 + .3 * mid.at(x / 50, z / 50));
                 // an island now and then
-                if (size > 110 && mid.at(x / 85 + i, z / 85) > .62 && off < -25) {
+                if (second) {
+                    // (one in a third of the big lakes, off the middle, with a ragged shore)
+                    if (size > 120 && i % 3 == 0 && off < -25) {
+                        double ix = x - r.lx[i] - size * .34 * Math.cos(i * 2.4), iz = z - r.lz[i] - size * .34 * Math.sin(i * 2.4);
+                        double isle = size * (.17 + .08 * mid.fbm(x / 70 + i, z / 70, 3)) - Math.sqrt(ix * ix + iz * iz);
+                        if (isle > -14) {
+                            bed = Math.max(bed, Math.min(l + 2 + isle * .22, l - 1 + isle * .3));
+                        }
+                    }
+                } else if (size > 110 && mid.at(x / 85 + i, z / 85) > .62 && off < -25) {
                     bed = l + 1 + 9 * (mid.at(x / 85 + i, z / 85) - .62) * 4;
                 }
                 s.h = bed;
@@ -194,27 +285,27 @@ public final class Ground {
     }
 
     private void shape(Terrain t, double x, double z, double v, double rough, double inland, Spot s) {
-        double dh = 0, ds = 5, dj = 0;
+        double dh = 0, ds = 5, dj = 0, grain = second ? .45 : 1; // the second make has hills of its own; lumps on them would hide them
         int f = 0;
         double calm = 1 - Math.min(1, rough * 3); // the country's own shape gives way to mountains
         switch (t) {
             case LEAF_FOREST, FAR_JUNGLE -> {
                 double c = mid.fbm(x / 820, z / 820, 2);
-                dh = 9 * step(c, .235, .247) + 8 * step(c, .43, .442) + 3 * mid.fbm(x / 130, z / 130, 2);
+                dh = 9 * step(c, .235, .247) + 8 * step(c, .43, .442) + 3 * grain * mid.fbm(x / 130, z / 130, 2);
                 ds = 4.5;
             }
-            case ELDER_FOREST -> dh = 6 * mid.fbm(x / 170, z / 170, 2) - 9 * step(line.at(x / 420, z / 420), .55, .62);
+            case ELDER_FOREST -> dh = 6 * grain * mid.fbm(x / 170, z / 170, 2) - 9 * step(line.at(x / 420, z / 420), .55, .62);
             case MAPLE_HILLS, TEA_HILLS -> {
                 double d = mid.at(x / 150, z / 150);
-                dh = 13 * d * Math.abs(d) + 9 * mid.at(x / 320 + 4, z / 320);
+                dh = grain * (13 * d * Math.abs(d) + 9 * mid.at(x / 320 + 4, z / 320));
                 ds = 7;
             }
             case GREEN_PLAINS, GRASS_SEA, FAR_PLAINS -> {
-                dh = 3.5 * mid.fbm(x / 240, z / 240, 2);
+                dh = 3.5 * grain * mid.fbm(x / 240, z / 240, 2);
                 ds = 8;
             }
             case RIVER_WOODS, RIVER_MEADOWS -> {
-                dh = 3 * mid.fbm(x / 160, z / 160, 2) - 2;
+                dh = 3 * grain * mid.fbm(x / 160, z / 160, 2) - 2;
                 ds = 6;
             }
             case GREAT_DUNES -> {
@@ -252,7 +343,12 @@ public final class Ground {
             case WIND_ROCKS -> {
                 double a = x * .8 - z * .6, b = x * .6 + z * .8; // long along the wind, thin across it
                 double r = 1 - Math.abs(line.at(a / 120, b / 520));
-                dh = 26 * step(r, .77, .84) * step(big.at(x / 500, z / 500), -.3, .1) + 3 * mid.at(x / 100, z / 100);
+                if (second) { // ridges of all sizes, steep at the top and worn round at the foot, sinking into the plain at their ends
+                    double many = step(big.at(x / 500, z / 500), -.3, .25), tall = .35 + .65 * step(mid.at(a / 210 + 7, b / 420), -.45, .5);
+                    dh = many * tall * (9 * step(r, .58, .84) + 25 * step(r, .76, .9)) + 2 * mid.at(x / 100, z / 100);
+                } else {
+                    dh = 26 * step(r, .77, .84) * step(big.at(x / 500, z / 500), -.3, .1) + 3 * mid.at(x / 100, z / 100);
+                }
                 ds = 4;
             }
             case THORN_STEPPE, FAR_SAVANNA -> {
@@ -261,11 +357,11 @@ public final class Ground {
                 ds = 6;
             }
             case MIST_ISLES, WAVE_ISLES, WHIRL_RUINS -> {
-                dh = 7 * mid.fbm(x / 210, z / 210, 3);
+                dh = 7 * grain * mid.fbm(x / 210, z / 210, 3);
                 ds = 4;
             }
             case PINE_STACKS -> {
-                double w = tower(x, z, 118, .62, 16, 34, 34, 74);
+                double w = tower(x, z, 118, .62, 16, 34, 34, 74) * shoal(inland);
                 dh = w + 4 * mid.at(x / 160, z / 160);
                 if (w > 5) {
                     f |= TOWER;
@@ -279,7 +375,7 @@ public final class Ground {
             }
             case STORM_PEAKS -> {
                 double r = line.ridged(x / 460, z / 460, 3);
-                dh = 74 * Math.pow(r, 1.7) - 12 + 7 * fine.fbm(x / 60 + 3, z / 60, 2);
+                dh = (second ? 46 : 74) * Math.pow(r, 1.7) - 12 + 7 * fine.fbm(x / 60 + 3, z / 60, 2);
                 ds = 2.6;
                 dj = .15 + .5 * r;
                 calm = 1 - Math.min(.6, rough);
@@ -293,7 +389,7 @@ public final class Ground {
                 ds = 5;
             }
             case GREY_STEPPE, HIGH_GRASS, FAR_TAIGA -> {
-                dh = 7 * mid.fbm(x / 260, z / 260, 2);
+                dh = 7 * grain * mid.fbm(x / 260, z / 260, 2);
                 ds = 5.5;
             }
             case ROCK_WASTES -> {
@@ -306,7 +402,7 @@ public final class Ground {
                 }
             }
             case STONE_FOREST -> {
-                double w = tower(x, z, 62, .5 + .4 * step(big.at(x / 700, z / 700), -.2, .3), 7, 15, 22, 58);
+                double w = tower(x, z, 62, .5 + .4 * step(big.at(x / 700, z / 700), -.2, .3), 7, 15, 22, 58) * shoal(inland);
                 dh = w + 3 * mid.at(x / 120, z / 120);
                 if (w > 5) {
                     f |= TOWER;
@@ -328,7 +424,7 @@ public final class Ground {
                 ds = 8;
             }
             case IRON_SNOW, FROST_PINES, FAR_SNOW -> {
-                dh = 6 * mid.fbm(x / 300, z / 300, 2) + 9 * step(mid.at(x / 540, z / 540), .5, .54);
+                dh = 6 * grain * mid.fbm(x / 300, z / 300, 2) + 9 * step(mid.at(x / 540, z / 540), .5, .54);
                 ds = 6;
             }
             case CASCADES -> {
@@ -357,6 +453,11 @@ public final class Ground {
         s.ds = ds;
         s.dj = dj;
         s.df = calm < .5 && t != Terrain.STORM_PEAKS ? 0 : f;
+    }
+
+    /** Towers stand in the shallows, not out at sea. */
+    private double shoal(double inland) {
+        return second ? Atlas.smooth((inland + .11) / .05) : 1;
     }
 
     /** Stone towers: one now and then in each square of {@code cell}, sheer sides, uneven tops. */

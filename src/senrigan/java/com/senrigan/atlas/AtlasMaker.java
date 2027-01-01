@@ -66,6 +66,18 @@ final class AtlasMaker {
         blur(base, 5);
         blur(roll, 5);
         blur(wet, 4);
+        if (a.make >= 2) {
+            float[] up = new float[M * M];
+            java.util.stream.IntStream.range(0, M).parallel().forEach(j -> {
+                for (int i = 0; i < M; i++) {
+                    int k = j * M + i;
+                    up[k] = c[k] <= 0 ? 0 : (float) (uplift(unit((i + .5) * MC), unit((j + .5) * MC)) * Atlas.smooth(c[k] / .12));
+                }
+            });
+            new Carver(a).carve(c, base, roll, up, wet, this::squash);
+            finish(a.height, wet);
+            return;
+        }
         float[] h = new float[M * M], up = new float[M * M];
         java.util.stream.IntStream.range(0, M).parallel().forEach(j -> {
             for (int i = 0; i < M; i++) {
@@ -121,6 +133,11 @@ final class AtlasMaker {
                 a.shore[j * n + i] = (float) cc;
             }
         });
+        finish(f, wet);
+    }
+
+    private void finish(float[] f, float[] wet) {
+        int n = Atlas.N;
         steps(f);
         float[] fine = new float[n * n];
         java.util.stream.IntStream.range(0, n).parallel().forEach(j -> {

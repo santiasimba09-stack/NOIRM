@@ -68,7 +68,7 @@ public final class SenriganBiomes extends BiomeSource {
 
     @Override
     public Holder<Biome> getNoiseBiome(int qx, int qy, int qz, Climate.Sampler sampler) {
-        AtlasMap map = LandDensity.mapOf(sampler) instanceof AtlasMap m ? m : AtlasMap.of(0);
+        AtlasMap map = LandDensity.mapOf(sampler) instanceof AtlasMap m ? m : AtlasMap.of(0, 1);
         return biomes[at(map.column((qx << 2) + 2, (qz << 2) + 2), qy << 2)];
     }
 

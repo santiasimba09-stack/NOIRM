@@ -56,7 +56,7 @@ public final class SenriganGenerator extends LandsChunkGenerator {
     }
 
     public static AtlasMap map(RandomState random) {
-        return LandDensity.mapOf(random) instanceof AtlasMap m ? m : AtlasMap.of(0);
+        return LandDensity.mapOf(random) instanceof AtlasMap m ? m : AtlasMap.of(0, 1);
     }
 
     @Override

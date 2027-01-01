@@ -56,7 +56,7 @@ public final class SenriganGameTests {
     /** Every world has the five great villages on dry ground, well apart, and most of the wonders. */
     @GameTest(templateNamespace = "noirm", template = "empty", batch = "senrigan_map", timeoutTicks = 1200)
     public static void aWorldHasFiveGreatLandsAndItsWonders(GameTestHelper helper) {
-        AtlasMap map = AtlasMap.of(SEED);
+        AtlasMap map = AtlasMap.of(SEED, 2);
         Tile t = map.tileAt(0, 0);
         Set<LandKind> kinds = new HashSet<>();
         for (Settlement a : capitals(t)) {
@@ -83,7 +83,7 @@ public final class SenriganGameTests {
     /** Going with the water never leads up. */
     @GameTest(templateNamespace = "noirm", template = "empty", batch = "senrigan_map", timeoutTicks = 1200)
     public static void riversRunDown(GameTestHelper helper) {
-        AtlasMap map = AtlasMap.of(SEED);
+        AtlasMap map = AtlasMap.of(SEED, 2);
         map.tileAt(0, 0);
         Random r = new Random(5);
         int seen = 0, up = 0, steps = 0;
@@ -118,7 +118,7 @@ public final class SenriganGameTests {
     /** A chunk of land has ground under the grass, air over it and bedrock below. */
     @GameTest(templateNamespace = "noirm", template = "empty", batch = "senrigan_map", timeoutTicks = 1200)
     public static void theBuilderMakesSolidLand(GameTestHelper helper) {
-        AtlasMap map = AtlasMap.of(SEED);
+        AtlasMap map = AtlasMap.of(SEED, 2);
         Builder builder = new Builder(map);
         var biomes = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
         LevelHeightAccessor high = LevelHeightAccessor.create(-64, 576);

@@ -35,8 +35,8 @@ public final class Tile {
     /** Pieces of road by square: x, z, y of both ends and the width, seven numbers each. */
     private final float[][] roads = new float[SQUARES * SQUARES][];
 
-    Tile(long seed, int tx, int tz) {
-        atlas = new Atlas(seed, tx, tz);
+    Tile(long seed, int tx, int tz, int make) {
+        atlas = new Atlas(seed, tx, tz, make);
         ground = new Ground(atlas);
         plan = new Planner(atlas, ground);
         ox = (int) plan.originX();

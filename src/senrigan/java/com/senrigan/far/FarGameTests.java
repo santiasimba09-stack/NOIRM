@@ -84,7 +84,7 @@ public final class FarGameTests {
     /** Land drawn from the map lies where the real land will be made, and costs little. */
     @GameTest(templateNamespace = "noirm", template = "empty", batch = "senrigan_far", timeoutTicks = 1200)
     public static void farLandFollowsTheMap(GameTestHelper helper) {
-        AtlasMap map = AtlasMap.of(SEED);
+        AtlasMap map = AtlasMap.of(SEED, 2);
         FarLand land = new FarLand(map, SenriganBiomes.names());
         Mesher mesher = new Mesher();
         for (int level = 0; level < FarTile.LEVELS; level++) {
