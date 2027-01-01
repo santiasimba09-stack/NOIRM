@@ -281,6 +281,9 @@ public class NinjaFightGoal extends Goal {
         ninja.getLookControl().setLookAt(target, 60f, 60f);
         double distance = ninja.distanceTo(target);
         payForMode();
+        if (ninja.tickCount % 160 == 40 && distance > 2.5 && ninja.getMaxHealth() >= 40 && ninja.getRandom().nextInt(3) == 0 && !(ninja instanceof ShadowClone)) {
+            com.noirm.weapon.WeaponCare.imbue(ninja, 0.6f + 0.4f * ninja.getRandom().nextFloat()); // a strong one fills the blade with their nature
+        }
 
         if (self.phase() == CombatPhase.STAGGER) {
             combo.clear();

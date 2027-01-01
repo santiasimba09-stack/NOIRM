@@ -96,7 +96,7 @@ public final class BladeEvents {
             }
             if (flow.backstabStun() > 0 && isBehind(attacker, target)) {
                 CombatSystem.stun(target, flow.backstabStun()); // lightning in the back: paralysed
-                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, chest.x, chest.y, chest.z, 24, 0.2, 0.5, 0.2, 0.3);
+                com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.ARCS, com.noirm.vfx.ink.InkLook.LIGHTNING).at(chest).on(target).size(1.1f).life(24).send(level);
             }
             if (flow.burn() > 0) {
                 burn(level, attacker, target, flow.burn());
@@ -108,7 +108,7 @@ public final class BladeEvents {
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, flow.slow(), 1));
             }
             bleedBonus = Math.round(flow.bonus());
-            flowParticles(level, flow.nature(), chest);
+            flowParticles(level, flow.nature(), attacker, chest);
         }
 
         switch (stats.trait()) {
@@ -146,7 +146,7 @@ public final class BladeEvents {
         for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(BURN_SPLASH),
                 e -> e != attacker && e != target && e.isAlive() && foe(attacker, e))) {
             near.setSecondsOnFire(Math.max(1, seconds / 2));
-            level.sendParticles(ParticleTypes.FLAME, near.getX(), near.getY() + near.getBbHeight() * 0.5, near.getZ(), 6, 0.2, 0.3, 0.2, 0.02);
+            com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.FLAMES, com.noirm.vfx.ink.InkLook.FIRE).at(near.position()).size(near.getBbWidth() * 0.6f).life(14).send(level);
         }
     }
 
@@ -190,9 +190,7 @@ public final class BladeEvents {
             }
         }
         Vec3 chest = from.add(0, target.getBbHeight() * 0.6, 0);
-        for (double t = 0.4; t <= length; t += 0.5) {
-            level.sendParticles(ParticleTypes.CLOUD, chest.x + d.x * t, chest.y, chest.z + d.z * t, 1, 0.05, 0.05, 0.05, 0.01);
-        }
+        com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.BLADE, com.noirm.vfx.ink.InkLook.WIND).at(chest).to(chest.add(d.scale(length))).size(0.5f).wide(1.2f).life(7).send(level);
         return cut;
     }
 
@@ -304,24 +302,12 @@ public final class BladeEvents {
         return true;
     }
 
-    private static void flowParticles(ServerLevel level, Nature nature, Vec3 at) {
-        switch (nature) {
-            case LIGHTNING -> {
-                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 16, 0.3, 0.4, 0.3, 0.18);
-                level.playSound(null, at.x, at.y, at.z, SoundEvents.TRIDENT_THUNDER, SoundSource.PLAYERS, 0.2f, 2.0f);
-            }
-            case WIND -> {
-                level.sendParticles(ParticleTypes.SWEEP_ATTACK, at.x, at.y, at.z, 1, 0, 0, 0, 0);
-                level.sendParticles(ParticleTypes.CLOUD, at.x, at.y, at.z, 6, 0.25, 0.25, 0.25, 0.06);
-            }
-            case FIRE -> {
-                level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 14, 0.3, 0.35, 0.3, 0.04);
-                level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y, at.z, 3, 0.2, 0.2, 0.2, 0.01);
-                level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.35f, 1.3f);
-            }
-            case EARTH -> level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.STONE.defaultBlockState()),
-                    at.x, at.y, at.z, 14, 0.25, 0.3, 0.25, 0.1);
-            default -> level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 8, 0.25, 0.3, 0.25, 0.1);
+    private static void flowParticles(ServerLevel level, Nature nature, LivingEntity attacker, Vec3 at) {
+        WeaponCare.struck(level, nature, at, at.subtract(attacker.position()), 0.6f);
+        if (nature == Nature.LIGHTNING) {
+            level.playSound(null, at.x, at.y, at.z, SoundEvents.TRIDENT_THUNDER, SoundSource.PLAYERS, 0.2f, 2.0f);
+        } else if (nature == Nature.FIRE) {
+            level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.35f, 1.3f);
         }
     }
 

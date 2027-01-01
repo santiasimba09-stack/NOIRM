@@ -5,7 +5,9 @@ import com.noirm.clan.Nature;
 import com.noirm.combat.CombatSystem;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.sound.NoirmSounds;
-import com.noirm.vfx.Vfx;
+import com.noirm.vfx.ink.Ink;
+import com.noirm.vfx.ink.InkKind;
+import com.noirm.vfx.ink.InkLook;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -84,6 +86,7 @@ public final class WeaponCare {
             if (stack.getTag() != null) {
                 stack.getTag().remove(POUR);
                 stack.getTag().remove("NoirmPourColour");
+                stack.getTag().remove("NoirmPourNature");
                 if (stack.getTag().isEmpty()) {
                     stack.setTag(null);
                 }
@@ -139,7 +142,7 @@ public final class WeaponCare {
     private static void nature(LivingEntity attacker, LivingEntity target, float poured) {
         ServerLevel level = (ServerLevel) attacker.level();
         Vec3 chest = target.position().add(0, target.getBbHeight() * 0.6, 0);
-        Nature nature = natureOf(attacker);
+        Nature nature = pouredNature(attacker.getMainHandItem());
         if (nature == Nature.FIRE) {
             target.setSecondsOnFire(1 + Math.round(3 * poured));
         } else if (nature == Nature.LIGHTNING && poured > 0.5f) {
@@ -149,12 +152,58 @@ public final class WeaponCare {
         } else if (nature == Nature.WATER) {
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 0, false, false), attacker);
         }
-        for (int i = 0; i < Math.round(8 * poured); i++) {
-            Vfx.one(level, Vfx.spark(colour(attacker), 0.16f, 9), chest, new Vec3(level.random.nextGaussian(), level.random.nextGaussian(), level.random.nextGaussian()).scale(0.14));
+        struck(level, nature, chest, target.position().subtract(attacker.position()), 0.5f + 0.5f * poured);
+    }
+
+    /** The nature in a blade where it cuts: a stroke of it through the air and what flies off. */
+    static void struck(ServerLevel level, Nature nature, Vec3 at, Vec3 way, float much) {
+        if (nature == null) {
+            return;
+        }
+        InkLook look = InkLook.of(nature);
+        Vec3 flat = new Vec3(way.x, 0, way.z).normalize(), side = new Vec3(-flat.z, 0, flat.x).scale(level.random.nextBoolean() ? 1 : -1);
+        double lift = level.random.nextDouble() * 1.2 - 0.6;
+        Vec3 from = at.add(side.scale(1.1)).add(0, lift, 0), to = at.subtract(side.scale(1.1)).add(0, -lift, 0);
+        switch (nature) {
+            case LIGHTNING -> {
+                Ink.of(InkKind.BOLT, look).at(from).to(to).size(0.05f * much).wide(0.5f).life(7).seed(level.random.nextInt(90)).send(level);
+                Ink.of(InkKind.ARCS, look).at(at).size(0.7f * much).life(10).send(level);
+            }
+            case EARTH -> Ink.of(InkKind.STONES, look).at(at).size(0.9f * much).life(14).send(level);
+            case WATER -> Ink.of(InkKind.SPLASH, look).at(at).size(0.8f * much).life(12).send(level);
+            case FIRE -> {
+                Ink.of(InkKind.CUT, look).at(from).to(to).size(0.22f * much).life(6).send(level);
+                Ink.of(InkKind.BLAST, look).at(at).size(0.55f * much).life(12).send(level);
+            }
+            default -> Ink.of(InkKind.CUT, look).at(from.add(side.scale(0.4))).to(to.subtract(side.scale(0.4))).size(0.14f * much).life(6).send(level);
         }
     }
 
+    private static final java.util.Map<LivingEntity, Nature> LAST = com.noirm.data.BodyMaps.weak();
+
+    /** What somebody cast last is what runs into their blade next (if it is one of their own five). */
+    public static void cast(LivingEntity one, Nature nature) {
+        if (nature == Nature.WIND || nature == Nature.FIRE || nature == Nature.LIGHTNING || nature == Nature.WATER || nature == Nature.EARTH) {
+            LAST.put(one, nature);
+        }
+    }
+
+    /** What is in this blade now, or null. */
+    public static Nature pouredNature(ItemStack stack) {
+        String name = stack.getTag() == null ? "" : stack.getTag().getString("NoirmPourNature");
+        for (Nature n : Nature.values()) {
+            if (n.name().equals(name)) {
+                return n;
+            }
+        }
+        return null;
+    }
+
     public static Nature natureOf(LivingEntity one) {
+        Nature last = LAST.get(one);
+        if (last != null && BladeEvents.hasNature(one, last)) {
+            return last;
+        }
         for (Nature n : new Nature[] {Nature.LIGHTNING, Nature.FIRE, Nature.WIND, Nature.WATER, Nature.EARTH}) {
             if (BladeEvents.hasNature(one, n)) {
                 return n;
@@ -178,6 +227,25 @@ public final class WeaponCare {
         };
     }
 
+    private static void fill(ItemStack weapon, Nature nature) {
+        weapon.getOrCreateTag().putInt("NoirmPourColour", colour(nature));
+        if (nature == null) {
+            weapon.getTag().remove("NoirmPourNature");
+        } else {
+            weapon.getTag().putString("NoirmPourNature", nature.name());
+        }
+    }
+
+    /** A strong ninja lets their own nature into the weapon they fight with. */
+    public static void imbue(LivingEntity one, float much) {
+        ItemStack weapon = one.getMainHandItem();
+        Nature nature = natureOf(one);
+        if (nature != null && isWeapon(weapon)) {
+            fill(weapon, nature);
+            pour(weapon, Math.max(poured(weapon), much));
+        }
+    }
+
     /** The key held, a weapon in hand: it goes into the steel instead of into you. True: this tick was the blade's. */
     public static boolean pouring(ServerPlayer player, boolean charging) {
         ItemStack weapon = player.getMainHandItem();
@@ -192,13 +260,10 @@ public final class WeaponCare {
         if (!player.getAbilities().instabuild && !ShinobiCapability.get(player).map(d -> d.tryConsumeChakra(cost)).orElse(false)) {
             return true;
         }
-        weapon.getOrCreateTag().putInt("NoirmPourColour", colour(player));
+        Nature nature = now > 0 && pouredNature(weapon) != null && weapon.getTag().getInt("NoirmPourColour") != 0 && now > 0.3f ? pouredNature(weapon) : natureOf(player);
+        fill(weapon, nature);
         pour(weapon, now + POUR_TICK * (weapon.is(WardrobeArms.CHAKRA_METAL_MADE) ? 2f : 1f));
         ServerLevel level = player.serverLevel();
-        if (player.tickCount % 3 == 0) {
-            Vec3 hand = player.position().add(0, 1.0, 0).add(Vec3.directionFromRotation(0, player.getYRot() + 40).scale(0.6));
-            Vfx.one(level, Vfx.spark(colour(player), 0.1f + 0.14f * now, 12), hand.offsetRandom(level.random, 0.9f), new Vec3(0, 0.03, 0));
-        }
         if (now < 1f && poured(weapon) >= 1f) {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), NoirmSounds.WEAPON_DRAW.get(), player.getSoundSource(), 0.7f, 1.7f);
         }

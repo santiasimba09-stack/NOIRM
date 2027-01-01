@@ -243,6 +243,7 @@ public final class InkPass {
     public static void drawInk(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
             eye = event.getCamera().getPosition();
+            InkBlades.view(event.getPoseStack().last().pose());
             used = 0;
             return;
         }
@@ -281,6 +282,21 @@ public final class InkPass {
         eye = was;
     }
 
+    private static boolean hands;
+
+    /** What belongs to your own hands, over them. */
+    static void hands(Minecraft mc, Matrix4f view, Matrix4f proj, Runnable more) {
+        if (shader == null || mc.level == null) {
+            return;
+        }
+        used = 0;
+        more.run();
+        hands = true;
+        draw(mc, view, proj, null, mc.getFrameTime());
+        hands = false;
+        used = 0;
+    }
+
     private static void draw(Minecraft mc, Matrix4f view, Matrix4f proj, Camera camera, float partial) {
         DRAWN.clear();
         for (int i = 0; i < used; i++) {
@@ -299,8 +315,9 @@ public final class InkPass {
         s.PROJECTION_MATRIX.set(proj);
         Vector3f up = view.transformDirection(new Vector3f(0, 1, 0));
         s.safeGetUniform("Up").set(up.x, up.y, up.z);
-        s.safeGetUniform("FogStart").set(RenderSystem.getShaderFogStart());
-        s.safeGetUniform("FogEnd").set(RenderSystem.getShaderFogEnd());
+        s.safeGetUniform("Hand").set(hands ? 1f : 0f);
+        s.safeGetUniform("FogStart").set(hands ? 1e6f : RenderSystem.getShaderFogStart());
+        s.safeGetUniform("FogEnd").set(hands ? 2e6f : RenderSystem.getShaderFogEnd());
         float[] fog = RenderSystem.getShaderFogColor();
         s.safeGetUniform("FogColor").set(fog[0], fog[1], fog[2], fog[3]);
         s.setSampler("Sampler0", mc.getTextureManager().getTexture(InkTones.WHITE).getId());
@@ -319,7 +336,7 @@ public final class InkPass {
             shines = (SHINES[DRAWN.get(i).stuff] >= 0.3f || DRAWN.get(i).air > 0) && DRAWN.get(i).far < 9216;
         }
         float much = InkShine.shader == null ? 0 : com.noirm.vfx.VfxSettings.jutsuGlow();
-        float grey = InkWorld.stage == null ? InkWorld.hush() : 0;
+        float grey = InkWorld.stage == null && !hands ? InkWorld.hush() : 0;
         if (shines && much > 0 || grey > 0 && InkShine.shader != null) {
             RenderSystem.disableBlend();
             InkShine.draw(mc, much, grey, time, depth -> {

@@ -4,7 +4,7 @@
   1. In a running client: InkIcons.start(ids, folder) writes <folder>/<nature>/<name>.a.png (only the drawing) and .b.png (with the caster).
   2. python3 tools/ink/icons.py <folder> [sheet.png]   writes textures/gui/jutsu/<nature>/<name>.png, 64 x 64 (and a sheet of all to look at)
 
-PICK below says which of the two a jutsu takes where the rule (the drawing, if there is enough of it) picks badly."""
+Jutsu with nothing of their own to show are drawn by hand in signs.py. PICK below says which of the two a jutsu takes where the rule (the drawing, if there is enough of it) picks badly."""
 import json, math, os, random, sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
@@ -16,6 +16,9 @@ COLORS = {'fire': 0xFF6A1F, 'water': 0x2F8BFF, 'wind': 0x8FE8B8, 'earth': 0xB079
           'storm': 0x6FB8FF, 'boil': 0xF0A8A0, 'explosion': 0xFFC04A, 'magnet': 0x8A8FA8, 'scorch': 0xFF8A3A, 'dust': 0xE8F0FF, 'yin': 0x8A5AE0, 'yang': 0xFFD86A,
           'yin_yang': 0xC8C0E8}
 PICK = {}
+ONLY = [w for w in os.environ.get('ONLY', '').split(',') if w]  # ONLY=chidori,wood_ : just these
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import signs
 
 
 def rgb(c):
@@ -75,22 +78,34 @@ def icon(src, color, seed):
 def main():
     src = sys.argv[1]
     done = []
+    for root, _, files in sorted(os.walk(DATA)):  # what has no picture yet but a drawing in signs.py
+        for f in files:
+            id = os.path.relpath(os.path.join(root, f), DATA)[:-5].replace(os.sep, '/')
+            sign = None if os.path.exists(os.path.join(src, id + '.b.png')) or ONLY and not any(w in id for w in ONLY) else signs.draw(id)
+            if sign:
+                nature = json.load(open(os.path.join(root, f))).get('nature')
+                im = icon(sign, rgb(COLORS.get(nature, 0xCFC4B0)), id)
+                im.quantize(64, method=Image.MEDIANCUT, dither=Image.NONE).save(os.path.join(OUT, id + '.png'), optimize=True)
+                done.append((id, 's', im))
     for root, _, files in sorted(os.walk(src)):
         for f in sorted(files):
             if not f.endswith('.b.png'):
                 continue
             id = os.path.relpath(os.path.join(root, f), src)[:-6].replace(os.sep, '/')
+            if ONLY and not any(w in id for w in ONLY):
+                continue
             b = Image.open(os.path.join(root, f)).convert('RGBA')
             pa = os.path.join(root, f[:-6] + '.a.png')
             a = Image.open(pa).convert('RGBA') if os.path.exists(pa) else None
+            sign = signs.draw(id)
             pick = PICK.get(id) or ('a' if a is not None and content(a)[1] > 0.10 else 'b')
             nature = json.load(open(os.path.join(DATA, id + '.json'))).get('nature')
             color = rgb(COLORS.get(nature, 0xCFC4B0))
-            im = icon(a if pick == 'a' and a is not None else b, color, id)
+            im = icon(sign, color, id) if sign else icon(a if pick == 'a' and a is not None else b, color, id)
             to = os.path.join(OUT, id + '.png')
             os.makedirs(os.path.dirname(to), exist_ok=True)
             im.quantize(64, method=Image.MEDIANCUT, dither=Image.NONE).save(to, optimize=True)
-            done.append((id, pick, im))
+            done.append((id, 's' if sign else pick, im))
     print(len(done), 'pictures')
     if len(sys.argv) > 2:
         cols, k = 14, 1

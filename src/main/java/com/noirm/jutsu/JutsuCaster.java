@@ -871,6 +871,7 @@ public final class JutsuCaster {
                 Mastery.cast(caster, id);
                 com.noirm.chakra.Aura.stir(caster, Mastery.great(def) ? 0.25f * context.grown() : 0.08f);
             }
+            com.noirm.weapon.WeaponCare.cast(caster, def.nature().orElse(null));
             Cover.cast(caster, id);
             if (!JutsuMeeting.met(context)) { // something comes the other way: then they push against each other first
                 JutsuMeeting.let(caster, () -> behavior.cast(context));

@@ -9,7 +9,7 @@ Their computer: 6 cores, a 4 GB graphics card, 129 mods, 4 GB given to the game.
 - `Craters`: a hole is at most 2 blocks deep, 4 for a very strong blow, counted from the land **before the fight** (`GroundMemory`), so holes never add up to a shaft.
   What can't go down goes sideways; too hard a block passes its share to its neighbours. Cracks, raised slabs, furrows and rubble by kind of jutsu.
   The block they turn into is `torn_earth`. Only the great arts (`Destruction#great`) dig a pit.
-- **Scars stay.** Grass covers them after `world.scarGrassDays` (6), edges soften after `world.scarSoftDays` (24), only while nobody is near. This includes villages and the
+- **Scars stay.** Grass covers them after `world.scarGrassDays` (3 since 0.67.0, then flowers), edges soften after `world.scarSoftDays` (24), only while nobody is near. This includes villages and the
   player's own builds (their answer 17: "break like the rest"). `world.scarsStay = false` brings the old regrowth back; then the ground lifts whoever stands in it.
 - Tests: `GroundGameTests`.
 

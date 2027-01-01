@@ -9,6 +9,7 @@ uniform sampler2D Sampler0;
 uniform sampler2D Sampler2;
 // Shine: below 0 the usual drawing; else only its light, this strong, and how hot it is (InkShine). Page: how large that picture is
 uniform vec2 Shine;
+uniform float Hand; // 1: it belongs to your own hands, so it may be close
 uniform vec2 Page;
 uniform int Shape;
 uniform int Stuff;
@@ -114,7 +115,7 @@ vec3 bands(float k) {
 
 void main() {
     // what comes too close to the eye opens up in little squares, so that nobody fights blind inside their own jutsu
-    float close = smoothstep(0.9, 3.4, length(viewPos));
+    float close = max(Hand, smoothstep(0.9, 3.4, length(viewPos)));
     if (close < 1.0 && Shape != 9) {
         ivec2 c = ivec2(gl_FragCoord.xy / 3.0) & 3;
         int order = ((c.x ^ c.y) & 1) * 8 + (c.y & 1) * 4 + (((c.x >> 1) ^ (c.y >> 1)) & 1) * 2 + ((c.y >> 1) & 1);

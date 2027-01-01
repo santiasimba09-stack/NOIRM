@@ -106,7 +106,7 @@ the file to change one (it reloads while the game runs).
 | | `graceMinutes` | 120 | legends leave a new player alone this long |
 | world | `terrainDestruction` | true | jutsu break terrain at all |
 | | `scarsStay` | true | broken ground and walls stay (false: they grow back) |
-| | `scarGrassDays` / `scarSoftDays` | 6 / 24 | days until grass covers a scar / until its edges soften |
+| | `scarGrassDays` / `scarSoftDays` | 3 / 24 | days until grass creeps into a scar (twice that: grown over, three times: flowers) / until its edges soften |
 | | `ninjaRun` / `ninjaRunSpeed` | true / 1.0 | running like a ninja, and how fast |
 | | `terrainRegenScale` | 1.0 | with `scarsStay` off: regrowth time = `noirmTerrainRegen` seconds × this |
 | | `greatScarsHeal` | false | do the holes of the greatest arts (Rinnegan) grow back too? |
