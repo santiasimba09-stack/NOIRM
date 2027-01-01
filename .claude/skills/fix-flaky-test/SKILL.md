@@ -83,7 +83,10 @@ Goal: after the fix a red test is always a real failure. Don't "fix" by adding r
 22. **A wave still under way.** `RinneArts.push` lets off a `GroundWave` that travels for a few seconds; a test that
    succeeds at once leaves it to stagger the next test's fighters (`nobodyDiesInTheirOwnCrater` broke
    `aMetGuardIsRaisedAgainForTheNextBlow`, 2026-12-31). Wait it out before `succeed`.
-23. **Machine load / timeouts:** only after 1-22 are ruled out, raise `timeoutTicks`, never the assertion.
+23. **One look at a fixed tick, and the effect was redone since.** The forest now rolls out from its caster, so the trunk under
+   the enemy comes at tick 4 to 9; a look at tick 4 passed only by luck. Watch every tick, assert the flag
+   (`deepForestEmergesUnderTheEnemy`, 2027-01-01).
+24. **Machine load / timeouts:** only after 1-23 are ruled out, raise `timeoutTicks`, never the assertion.
 
 ## 3. Fix and prove
 - **To catch a rare one,** loop it: a throwaway class with a `@GameTestGenerator` that returns a few hundred `TestFunction`s
