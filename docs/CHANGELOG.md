@@ -15,7 +15,7 @@ A small wave from the owner's own list. As built: `WAVE_CLONES.md`.
 **Shadow clones**
 - **They look exactly like you,** clothes and all.
 - **They take jobs:** guard, scout, strength, run, spar, chakra control, practise a jutsu, drill a nature, gather senjutsu. Right-click a clone,
-  press K or type `/noirm clones`. "Same next time" keeps the plan. What they learnt comes back when they go, and tires your mind.
+  or press K and choose "Your shadow clones", or type `/noirm clones`. "Same next time" keeps the plan. What they learnt comes back when they go, and tires your mind.
 
 **Fixed**
 - Caps, beanies and other cloth hats went into your hand. They go on your head now, also with a right click.

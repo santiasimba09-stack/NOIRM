@@ -21,7 +21,7 @@ Click a clan's plate on the creator's You page: a padlock. The button then spins
 **Looks.** An exact copy, with no mark (the owner asked for that earlier): body, face, hair, clothes, height, what hangs on the back.
 `client/Likeness` holds it, `ShadowCloneRenderer` draws it. Your own clones show their job over their heads, to you only, from up to 12 blocks.
 
-**Jobs** (`clone/CloneJob`, `CloneWork`, `CloneOrders`). Right-click a clone, press K with clones out, or `/noirm clones`:
+**Jobs** (`clone/CloneJob`, `CloneWork`, `CloneOrders`). Right-click a clone, the crew orders page (K) and its clones button, or `/noirm clones`:
 
 | Job | What it does | What comes back when it goes |
 |---|---|---|
@@ -33,7 +33,7 @@ Click a clan's plate on the creator's You page: a padlock. The button then spins
 | Chakra control | leaf, water, seals | control, seals |
 | Practise a jutsu | one you know and have not mastered, again and again | casts of it by rank: 3 a minute for E and D, 2.4, 1.8, 1.2, 0.7 for S |
 | Chakra nature | the nature you are ready to learn, or two you are bringing together | drill seconds (50 a minute), points of a fusion (5 a minute) |
-| Gather senjutsu | sits still; only if you can gather yourself | nature energy, as if you had sat there |
+| Gather senjutsu | sits still | nature energy, as if you had sat there |
 
 A working clone lasts ten minutes and eats 7% of its chakra a minute. "Same next time" keeps the plan: the next clones go to work by themselves.
 Everything comes back at once when they pop; many at once tire the mind (40 tired, 75 exhausted, 95 no more clones until you rest).
