@@ -275,23 +275,25 @@ public final class MasterPeopleGameTests {
         List<String> ids = MasterData.all().keySet().stream().map(ResourceLocation::getPath).filter(id -> Methods.has(People.get(id))).sorted().toList();
         helper.assertTrue(ids.size() >= 12, "masters with a way of their own: " + ids.size());
         int[] begun = {0};
+        MasterNinja[] now = {null};
+        boolean[] game = {false};
         for (int i = 0; i < ids.size(); i++) {
             String id = ids.get(i);
             helper.runAfterDelay(1 + i * 20L, () -> {
-                MasterNinja m = master(helper, id);
-                boolean game = Methods.begin(player, m);
-                begun[0] += game ? 1 : 0;
-                helper.runAfterDelay(15, () -> {
-                    if (game) {
-                        Methods.finish(player, false);
-                        helper.assertTrue(!Methods.busy(m) && !Methods.playing(player), id + " is free again");
-                    }
-                    Talk.Conversation c = Talk.of(player);
-                    if (c != null) {
-                        c.close();
-                    }
-                    m.discard();
-                });
+                now[0] = master(helper, id);
+                game[0] = Methods.begin(player, now[0]);
+                begun[0] += game[0] ? 1 : 0;
+            });
+            helper.runAfterDelay(16 + i * 20L, () -> {
+                if (game[0]) {
+                    Methods.finish(player, false);
+                    helper.assertTrue(!Methods.busy(now[0]) && !Methods.playing(player), id + " is free again");
+                }
+                Talk.Conversation c = Talk.of(player);
+                if (c != null) {
+                    c.close();
+                }
+                now[0].discard();
             });
         }
         helper.runAfterDelay(ids.size() * 20L + 5, () -> {

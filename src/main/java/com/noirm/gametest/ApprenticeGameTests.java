@@ -320,7 +320,9 @@ public final class ApprenticeGameTests {
         master.hurt(master.damageSources().playerAttack(player), 1f);
         helper.assertTrue(master.mode() == MasterNinja.Mode.CALM, "the first hit is a warning");
         master.hurt(master.damageSources().playerAttack(player), 1f);
-        helper.assertTrue(master.mode() == MasterNinja.Mode.BOSS && master.modePlayer() == player, "the second starts the real fight");
+        helper.assertTrue(master.mode() == MasterNinja.Mode.CALM, "and so is the second: a fist never starts a real fight");
+        com.noirm.master.MasterBoss.startBoss(master, player);
+        helper.assertTrue(master.mode() == MasterNinja.Mode.BOSS && master.modePlayer() == player, "asking for it does");
         helper.assertTrue(master.getMaxHealth() > calm, "at legend tier: " + calm + " -> " + master.getMaxHealth());
         for (int i = 0; i < 4 && master.isAlive(); i++) {
             master.getPersistentData().putLong("NoirmLastEvasion", helper.getLevel().getGameTime()); // no log this time
