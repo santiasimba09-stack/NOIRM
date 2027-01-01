@@ -70,7 +70,7 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
         if (ninja.isSimCopy()) {
             com.noirm.client.science.DreamInk.trails(ninja);
         }
-        super.render(ninja, yaw, partialTick, poseStack, buffers, light);
+        com.noirm.client.speed.Mould.render(this, ninja, partialTick, poseStack, buffers, light, to -> super.render(ninja, yaw, partialTick, poseStack, to, light));
     }
 
     @Override

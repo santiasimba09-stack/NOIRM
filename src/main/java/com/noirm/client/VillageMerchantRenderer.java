@@ -28,7 +28,7 @@ public class VillageMerchantRenderer extends HumanoidMobRenderer<VillageMerchant
     @Override
     public void render(VillageMerchant merchant, float yaw, float part, com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource out, int light) {
         model.crouching = merchant.isCrouching(); // a bow (wear/Uniforms)
-        super.render(merchant, yaw, part, pose, out, light);
+        com.noirm.client.speed.Mould.render(this, merchant, part, pose, out, light, to -> super.render(merchant, yaw, part, pose, to, light));
     }
 
     /** A child doing the push-ups they see you do, nearly right. */

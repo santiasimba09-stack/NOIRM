@@ -21,14 +21,15 @@ import java.nio.ByteBuffer;
  * <p>Render thread only. {@link #open}, {@link #put} as often as needed, {@link #close}; nobody may open a second time in between.
  */
 public final class Corners {
-    private static final int SIZE = 36, MOST = 4096;
+    static final int SIZE = 36;
+    private static final int MOST = 4096;
     private static final long AT = MemoryUtil.nmemAlloc((long) MOST * SIZE);
     private static final ByteBuffer ALL = MemoryUtil.memByteBuffer(AT, MOST * SIZE);
 
     /** The scratch paper the door asks for; asking LWJGL for the thread's own each time costs more than the delivery. */
     private static final MemoryStack STACK = MemoryStack.create(1 << 20);
 
-    private static final int SLOW = 0, DOOR = 1, PLAIN = 2;
+    private static final int SLOW = 0, DOOR = 1, PLAIN = 2, KEPT = 3;
 
     private static final MethodHandle DOOR_OF, PUSH, FORMAT;
 
@@ -79,19 +80,28 @@ public final class Corners {
         over = overlay;
         glow = light;
         lit = two(overlay, light);
-        how = SLOW;
+        how = how(consumer);
+        colour(r, g, b, a);
+    }
+
+    private static int how(VertexConsumer consumer) {
+        if (!direct) {
+            return SLOW;
+        }
+        if (consumer instanceof Mould.Take) {
+            return KEPT;
+        }
         try {
-            if (!direct) {
-                how = SLOW;
-            } else if (DOOR_OF != null && (door = (Object) DOOR_OF.invokeExact(consumer)) != null) {
-                how = DOOR;
-            } else if (FORMAT != null && consumer instanceof BufferBuilder builder && (Object) FORMAT.invokeExact(builder) == DefaultVertexFormat.NEW_ENTITY) {
-                how = PLAIN;
+            if (DOOR_OF != null && (door = (Object) DOOR_OF.invokeExact(consumer)) != null) {
+                return DOOR;
+            }
+            if (FORMAT != null && consumer instanceof BufferBuilder builder && (Object) FORMAT.invokeExact(builder) == DefaultVertexFormat.NEW_ENTITY) {
+                return PLAIN;
             }
         } catch (Throwable t) {
-            how = SLOW;
+            return SLOW;
         }
-        colour(r, g, b, a);
+        return SLOW;
     }
 
     /** The picture is a part of a shared one ({@link Sheet}): u and v from here on are the small one's own, until {@link #close}. */
@@ -139,11 +149,7 @@ public final class Corners {
             send();
         }
         long p = to;
-        MemoryUtil.memPutLong(p, two(Float.floatToRawIntBits(x), Float.floatToRawIntBits(y)));
-        MemoryUtil.memPutLong(p + 8, two(Float.floatToRawIntBits(z), colour));
-        MemoryUtil.memPutLong(p + 16, two(Float.floatToRawIntBits(u), Float.floatToRawIntBits(v)));
-        MemoryUtil.memPutLong(p + 24, lit);
-        MemoryUtil.memPutInt(p + 32, way);
+        lay(p, x, y, z, colour, u, v, lit, way);
         to = p + SIZE;
         n++;
     }
@@ -160,11 +166,69 @@ public final class Corners {
         return to > 0f && to * to > SWAY * SWAY * (x * x + y * y + z * z);
     }
 
+    static void lay(long p, float x, float y, float z, int colour, float u, float v, int overlay, int light, int way) {
+        lay(p, x, y, z, colour, u, v, two(overlay, light), way);
+    }
+
+    private static void lay(long p, float x, float y, float z, int colour, float u, float v, long lit, int way) {
+        MemoryUtil.memPutLong(p, two(Float.floatToRawIntBits(x), Float.floatToRawIntBits(y)));
+        MemoryUtil.memPutLong(p + 8, two(Float.floatToRawIntBits(z), colour));
+        MemoryUtil.memPutLong(p + 16, two(Float.floatToRawIntBits(u), Float.floatToRawIntBits(v)));
+        MemoryUtil.memPutLong(p + 24, lit);
+        MemoryUtil.memPutInt(p + 32, way);
+    }
+
+    /**
+     * Corners kept from before ({@link Mould}), moved by {@code m} as one piece.
+     *
+     * @param model whether the buffer takes a model's corners whole; if not it gets what it asks for, one by one
+     */
+    static void move(VertexConsumer consumer, long from, int count, org.joml.Matrix4f m, boolean model) {
+        out = consumer;
+        n = 0;
+        to = AT;
+        how = model ? how(consumer) : SLOW;
+        float m00 = m.m00(), m01 = m.m01(), m02 = m.m02(), m10 = m.m10(), m11 = m.m11(), m12 = m.m12();
+        float m20 = m.m20(), m21 = m.m21(), m22 = m.m22(), m30 = m.m30(), m31 = m.m31(), m32 = m.m32();
+        int last = 0, turned = 0;
+        for (int i = 0; i < count; i++, from += SIZE) {
+            float x = MemoryUtil.memGetFloat(from), y = MemoryUtil.memGetFloat(from + 4), z = MemoryUtil.memGetFloat(from + 8);
+            int way = MemoryUtil.memGetInt(from + 32);
+            if (way != last) { // (the four corners of a side mostly look the same way)
+                last = way;
+                float nx = (byte) way / 127f, ny = (byte) (way >> 8) / 127f, nz = (byte) (way >> 16) / 127f;
+                turned = way(m00 * nx + m10 * ny + m20 * nz, m01 * nx + m11 * ny + m21 * nz, m02 * nx + m12 * ny + m22 * nz);
+            }
+            float px = m00 * x + m10 * y + m20 * z + m30, py = m01 * x + m11 * y + m21 * z + m31, pz = m02 * x + m12 * y + m22 * z + m32;
+            if (how == SLOW) {
+                int c = MemoryUtil.memGetInt(from + 12);
+                out.vertex(px, py, pz).color(c & 255, c >> 8 & 255, c >> 16 & 255, c >>> 24).uv(MemoryUtil.memGetFloat(from + 16), MemoryUtil.memGetFloat(from + 20))
+                        .overlayCoords(MemoryUtil.memGetInt(from + 24)).uv2(MemoryUtil.memGetInt(from + 28))
+                        .normal((byte) turned / 127f, (byte) (turned >> 8) / 127f, (byte) (turned >> 16) / 127f).endVertex();
+                continue;
+            }
+            if (n == MOST) {
+                send();
+            }
+            long p = to;
+            MemoryUtil.memPutLong(p, two(Float.floatToRawIntBits(px), Float.floatToRawIntBits(py)));
+            MemoryUtil.memPutLong(p + 8, two(Float.floatToRawIntBits(pz), MemoryUtil.memGetInt(from + 12)));
+            MemoryUtil.memPutLong(p + 16, MemoryUtil.memGetLong(from + 16));
+            MemoryUtil.memPutLong(p + 24, MemoryUtil.memGetLong(from + 24));
+            MemoryUtil.memPutInt(p + 32, turned);
+            to = p + SIZE;
+            n++;
+        }
+        close();
+    }
+
     private static void send() {
         if (n == 0) {
             return;
         }
-        if (how == DOOR) {
+        if (how == KEPT) {
+            ((Mould.Take) out).add(AT, n);
+        } else if (how == DOOR) {
             STACK.push();
             try {
                 PUSH.invokeExact(door, STACK, AT, n);
