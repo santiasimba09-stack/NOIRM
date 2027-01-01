@@ -41,7 +41,7 @@ public class SageLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         if (entity.isInvisible()) {
             return;
         }
-        int id = entity.getId();
+        int id = Likeness.marks(entity);
         M model = getParentModel();
         int overlay = LivingEntityRenderer.getOverlayCoords(entity, 0f);
         if (ClientSage.sage(id) && (GoreClient.severed(id) & 1) == 0 && Faces.of(entity) == null) {

@@ -59,6 +59,9 @@ public final class CloneTraining {
     /** A clone that saw an enemy this far from you tells you where, when it pops (scouting). */
     public static final double SCOUT_DISTANCE = 16;
 
+    /** How many different enemies a clone tells you about. */
+    public static final int SEEN = 6;
+
     /** True while memories are coming back, so returned XP isn't banked by other clones again. */
     private static boolean returning;
 
@@ -69,8 +72,15 @@ public final class CloneTraining {
         private final Map<TrainingSystem.Stat, Float> stats = new EnumMap<>(TrainingSystem.Stat.class);
         private final Map<Supplementary.Stat, Float> supplementary = new EnumMap<>(Supplementary.Stat.class);
         private final Map<ResourceLocation, Integer> jutsu = new HashMap<>();
-        private Component sawName;
-        private net.minecraft.core.BlockPos sawAt;
+        /** What its own work taught it (com.noirm.clone), by the keys training uses; casts of a jutsu it practised. */
+        private final Map<String, Float> work = new java.util.LinkedHashMap<>();
+        private final Map<ResourceLocation, Float> practice = new HashMap<>();
+        private final Map<com.noirm.clan.Nature, Float> natures = new EnumMap<>(com.noirm.clan.Nature.class);
+        private float fusion, natureEnergy;
+        /** Who it saw, and where last: the latest {@link #SEEN} of them. */
+        private final Map<String, Seen> seen = new java.util.LinkedHashMap<>();
+
+        private record Seen(Component name, net.minecraft.core.BlockPos at) {}
 
         public void add(TrainingSystem.Stat stat, float xp) {
             if (xp > 0) {
@@ -89,8 +99,60 @@ public final class CloneTraining {
         }
 
         public void saw(Component name, net.minecraft.core.BlockPos at) {
-            sawName = name;
-            sawAt = at;
+            seen.remove(name.getString());
+            seen.put(name.getString(), new Seen(name.copy(), at));
+            if (seen.size() > SEEN) {
+                seen.remove(seen.keySet().iterator().next());
+            }
+        }
+
+        public void add(String key, float xp) {
+            if (xp > 0) {
+                work.merge(key, xp, Float::sum);
+            }
+        }
+
+        /** {@code casts} of a jutsu, practised without letting it go. */
+        public void practised(ResourceLocation id, float casts) {
+            practice.merge(id, casts, Float::sum);
+        }
+
+        /** {@code seconds} of a nature's drill. */
+        public void drilled(com.noirm.clan.Nature nature, float seconds) {
+            natures.merge(nature, seconds, Float::sum);
+        }
+
+        /** Points toward two natures becoming one. */
+        public void fused(float points) {
+            fusion += points;
+        }
+
+        public void gathered(float energy, float most) {
+            natureEnergy = Math.min(most, natureEnergy + energy);
+        }
+
+        public float natureEnergy() {
+            return natureEnergy;
+        }
+
+        public float work(String key) {
+            return work.getOrDefault(key, 0f);
+        }
+
+        public float practice(ResourceLocation id) {
+            return practice.getOrDefault(id, 0f);
+        }
+
+        public float drilled(com.noirm.clan.Nature nature) {
+            return natures.getOrDefault(nature, 0f);
+        }
+
+        public float fusion() {
+            return fusion;
+        }
+
+        public int sightings() {
+            return seen.size();
         }
 
         public float xp(TrainingSystem.Stat stat) {
@@ -105,11 +167,28 @@ public final class CloneTraining {
             for (float v : supplementary.values()) {
                 total += v;
             }
+            for (float v : work.values()) {
+                total += v;
+            }
             return total;
         }
 
+        /** What its work taught it, by key. */
+        public Map<String, Float> work() {
+            return work;
+        }
+
+        public Map<ResourceLocation, Float> practice() {
+            return practice;
+        }
+
+        public Map<com.noirm.clan.Nature, Float> natures() {
+            return natures;
+        }
+
         public boolean isEmpty() {
-            return stats.isEmpty() && supplementary.isEmpty() && jutsu.isEmpty() && sawName == null;
+            return stats.isEmpty() && supplementary.isEmpty() && jutsu.isEmpty() && seen.isEmpty() && work.isEmpty() && practice.isEmpty() && natures.isEmpty()
+                    && fusion <= 0f && natureEnergy <= 0f;
         }
     }
 
@@ -155,20 +234,22 @@ public final class CloneTraining {
             ShinobiCapability.get(owner).ifPresent(data -> {
                 memories.supplementary.forEach((stat, xp) -> Supplementary.grant(owner, data, stat, xp * factor));
                 memories.jutsu.forEach((id, uses) -> data.jutsu().addXp(id, Math.max(1, Math.round(uses * factor))));
+                com.noirm.clone.CloneOrders.remember(owner, data, memories, factor);
                 data.markDirty();
             });
         } finally {
             returning = false;
         }
         addFatigue(owner, FATIGUE_PER_CLONE + total * FATIGUE_PER_XP);
-        if (total >= 0.5f) {
+        if (total >= 0.5f && memories.work.isEmpty()) {
             owner.displayClientMessage(Component.translatable("message.noirm.clone.memories", Math.round(total))
                     .withStyle(ChatFormatting.AQUA), true);
         }
-        if (memories.sawName != null && memories.sawAt != null
-                && owner.blockPosition().distSqr(memories.sawAt) > SCOUT_DISTANCE * SCOUT_DISTANCE) {
-            owner.sendSystemMessage(Component.translatable("message.noirm.clone.scouted", memories.sawName,
-                    memories.sawAt.getX(), memories.sawAt.getY(), memories.sawAt.getZ()).withStyle(ChatFormatting.GRAY));
+        for (Memories.Seen seen : memories.seen.values()) {
+            if (owner.blockPosition().distSqr(seen.at) > SCOUT_DISTANCE * SCOUT_DISTANCE) {
+                owner.sendSystemMessage(Component.translatable("message.noirm.clone.scouted", seen.name,
+                        seen.at.getX(), seen.at.getY(), seen.at.getZ()).withStyle(ChatFormatting.GRAY));
+            }
         }
     }
 

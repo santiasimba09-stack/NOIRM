@@ -69,7 +69,7 @@ public final class PlayerSkins {
         return texture(look, List.of());
     }
 
-    static ResourceLocation texture(PlayerLook look, List<Worn> clothes) {
+    public static ResourceLocation texture(PlayerLook look, List<Worn> clothes) {
         LiveSkin skin = skin(look, clothes);
         return skin == null ? NinjaSkins.FALLBACK : skin.texture;
     }

@@ -506,18 +506,21 @@ public final class WaterStreamGuardGameTests {
             helper.assertTrue(goal.answerWindup(foe, true) == com.noirm.entity.NinjaFightGoal.CounterPlan.SWAY,
                     "a locked guard can't parry: it sways");
         });
+        float[] after = new float[1]; // and once the claw is over: the sway carries it off the arena's floor, where rock or a hole may hurt it later
         StringBuilder log = new StringBuilder();
         for (int at = 15; at <= 34; at++) {
             int t = at;
             helper.runAfterDelay(at, () -> {
                 goal.tickGuardPlan();
+                after[0] = ws.getHealth();
                 swayed[0] |= state.phase() == com.noirm.combat.CombatPhase.DODGE;
                 log.append(" ").append(t).append(":").append(state.phase()).append("/").append(CombatStates.get(foe).phase()).append("/").append(Math.round(ws.getHealth() * 10) / 10f).append("/").append(Math.round(ws.distanceTo(foe) * 10) / 10f);
             });
         }
         helper.runAfterDelay(40, () -> {
             helper.assertTrue(swayed[0], "it swayed out of the way of the claw");
-            helper.assertTrue(ws.getHealth() > whole[0] - 1f, "and the claw (3 damage) missed it, from " + whole[0] + " of " + ws.getMaxHealth() + ":" + log);
+            helper.assertTrue(CombatStates.get(foe).phase() != com.noirm.combat.CombatPhase.ACTIVE, "the claw is over");
+            helper.assertTrue(after[0] > whole[0] - 1f, "and the claw (3 damage) missed it, from " + whole[0] + " of " + ws.getMaxHealth() + ":" + log);
             helper.assertFalse(state.guardMet(), "and no locked guard took it");
             CombatSystem.setGuard(ws, false);
             foe.discard();

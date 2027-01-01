@@ -88,7 +88,12 @@ Goal: after the fix a red test is always a real failure. Don't "fix" by adding r
    (`deepForestEmergesUnderTheEnemy`, 2027-01-01).
 24. **The country underfoot.** The land under the arena comes from the test world's random seed, and gifts, clothes and folk follow
    it (`Folk.styleOf`): accept every country's version (`geninTestUnlocksWithPointsAndPassesNonLethally` wanted the Leaf headband, 0.68.0).
-25. **Machine load / timeouts:** only after 1-24 are ruled out, raise `timeoutTicks`, never the assertion.
+25. **Something left hanging high above.** Arenas lie in a grid, so one new test moves every later one under what a neighbour
+   left 40 blocks up, and whatever looks for the sky or a roof finds that first. Clear the column as high as the code looks
+   (`aRoofKeepsAFallingStarOff`, 2027-01-01).
+26. **Measured too late.** A dodge carries a fighter off the 3x3 floor, and rock or a hole hurts it ticks after the blow was
+   over. Take the health while the blow is still the only thing that could have done it (`aRaisedLockedGuardSwaysOutOfTheBlow`).
+27. **Machine load / timeouts:** only after 1-26 are ruled out, raise `timeoutTicks`, never the assertion.
 
 ## 3. Fix and prove
 - **To catch a rare one,** loop it: a throwaway class with a `@GameTestGenerator` that returns a few hundred `TestFunction`s

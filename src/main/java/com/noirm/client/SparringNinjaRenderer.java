@@ -101,6 +101,11 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
     protected void setupRotations(SparringNinja ninja, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
         super.setupRotations(ninja, poseStack, ageInTicks, rotationYaw, partialTicks);
         NoirmPlayerRenderer.applyBody(HumanoidAnimator.bodyTransform(ninja, ageInTicks, ninja.walkAnimation.position(partialTicks),
-                ninja.walkAnimation.speed(partialTicks)), poseStack);
+                ninja.walkAnimation.speed(partialTicks)), poseStack, bodySize(ninja, partialTicks));
+    }
+
+    /** How tall they are drawn, where a pose has to touch the ground (an exercise). */
+    protected float bodySize(SparringNinja ninja, float partialTick) {
+        return 1f;
     }
 }

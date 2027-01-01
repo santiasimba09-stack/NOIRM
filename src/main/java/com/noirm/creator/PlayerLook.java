@@ -29,17 +29,22 @@ public final class PlayerLook {
     /** A choice with a fixed list of options. The first option is the default. */
     public enum Slot {
         // New options only ever go at the end of a list (saves keep ids, the look packet keeps indexes).
-        EYES("eyes", "round", "sharp", "wide", "narrow", "pale", "fox", "hawk", "hooded", "drooping", "keen", "slit", "bold", "glare"),
+        EYES("eyes", "round", "sharp", "wide", "narrow", "pale", "fox", "hawk", "hooded", "drooping", "keen", "slit", "bold", "glare",
+                "almond", "sleepy", "cat", "doll", "stern", "gentle", "upturned", "wild", "closed"),
         NOSE("nose", "straight", "button", "broad", "hooked", "flat", "small", "long", "upturned", "pointed", "strong"),
         JAW("jaw", "soft", "square", "sharp", "round", "long", "heart"),
-        MOUTH("mouth", "neutral", "smile", "frown", "wide", "thin", "smirk", "full", "fangs", "small", "grin"),
-        BROWS("brows", "thin", "thick", "fierce", "soft", "arched", "straight", "angled", "short", "bushy", "dots", "split", "none"),
+        MOUTH("mouth", "neutral", "smile", "frown", "wide", "thin", "smirk", "full", "fangs", "small", "grin",
+                "cat", "pout", "stitched", "shark", "slant"),
+        BROWS("brows", "thin", "thick", "fierce", "soft", "arched", "straight", "angled", "short", "bushy", "dots", "split", "none",
+                "forked", "curled", "long", "slashes"),
         MUSCLE("muscle", "lean", "defined", "heavy", "none", "toned", "ripped"),
         SCAR("scar", "none", "eye", "nose", "cheek", "chest", "arm", "back", "lip", "jaw", "cross", "brow", "claws", "burn",
-                "chest_claws", "shoulder", "belly"),
+                "chest_claws", "shoulder", "belly",
+                "stitched", "both_eyes", "lightning", "chest_cross", "throat", "crescent"),
         WEATHERING("weathering", "none", "light", "worn", "battered"),
         MARKING("marking", "none", "whiskers", "fangs", "swirls", "tear_lines", "diamond", "war_paint", "freckles", "stripes",
-                "mole", "heavy_freckles", "birthmark", "blush"),
+                "mole", "heavy_freckles", "birthmark", "blush",
+                "flame_mark", "hunter_lines", "star", "scales", "cracks", "two_moles", "cheek_stitches"),
         UNDERWEAR("underwear", "boxers", "briefs", "fundoshi", "shorts", "bindings"),
         // Characters start in just their underwear: clothes are gear items worn on top. These three
         // slots stay (with one option) so saves and the look packet keep their shape; an old save's
@@ -62,7 +67,10 @@ public final class PlayerLook {
                 "bob",
                 // the calm styles (2026-12-30): close to the head, nothing standing up (HairStyles.CALM)
                 "side_part", "plain_short", "close_crop", "taper", "medium", "round_bob", "tucked",
-                "plain_long", "soft_waves", "low_tail", "low_bun", "low_tails"),
+                "plain_long", "soft_waves", "low_tail", "low_bun", "low_tails",
+                // more for the creator (2027-01-01): eight calm ones, seven others
+                "two_block", "fluffy", "bound_long", "half_knot", "slant_bob", "looped_braids", "cornrows", "cowlick",
+                "swept_up", "samurai_tail", "pompadour", "four_tails", "star_spikes", "feathered", "ringlets"),
         HAIR_LENGTH("hair_length", "as_styled", "nape", "shoulder", "waist"),
         HAIR_VOLUME("hair_volume", "flat", "full", "thick", "wild"),
         /** Build: shading plus a small shoulder and arm width change (client/BodyShape). */
@@ -73,35 +81,44 @@ public final class PlayerLook {
         /** How the second hair colour ({@link Tone#HAIR2}) is used: dyed tips, roots, streaks, a split… */
         HAIR_DYE("hair_dye", "plain", "tips", "roots", "ombre", "highlights", "streaks", "split", "bangs"),
         /** The pupil ({@link FacePaint}). */
-        PUPIL("pupil", "round", "slit", "pinprick", "wide", "hollow", "ringed"),
+        PUPIL("pupil", "round", "slit", "pinprick", "wide", "hollow", "ringed",
+                "cross", "star", "heart", "diamond", "bar", "blank"),
         /** Around the eyes: tired bags, dark circles, lines, a red liner under the eye… */
-        EYE_DETAIL("eye_detail", "none", "bags", "dark_circles", "crows_feet", "red_liner", "tear_mark", "veins"),
+        EYE_DETAIL("eye_detail", "none", "bags", "dark_circles", "crows_feet", "red_liner", "tear_mark", "veins",
+                "winged", "shadow", "under_dots", "cracks", "streak", "glitter"),
         /** Face paint in the paint colour ({@link Tone#PAINT}): clan-style markings of our own design. */
         FACE_PAINT("face_paint", "none", "eye_band", "cheek_fangs", "jaw_lines", "chin_stripe", "forehead_dot", "crescent",
-                "cheek_bars", "tear_trails", "lightning", "spiral", "brow_flames", "half_mask"),
+                "cheek_bars", "tear_trails", "lightning", "spiral", "brow_flames", "half_mask",
+                "sun", "star_eye", "tiger", "fox", "kabuki", "split_face"),
         /** Body tattoos in the paint colour. */
         TATTOO("tattoo", "none", "shoulder_seal", "arm_bands", "chest_seal", "back_crest", "flame_sleeve", "spine_marks",
-                "rib_slashes", "leg_bands"),
+                "rib_slashes", "leg_bands",
+                "dragon_back", "tiger_stripes", "number", "curse_lines", "wings", "sun_chest", "throat_bands"),
         // ---- the character wave (2026-12-24): protocol 75
         /** The fringe: the style's own, or any other (assets/noirm/hair/fringes/<id>.json). */
         HAIR_FRINGE("hair_fringe", "own", "none", "spikes", "frame", "tossed", "level", "sidelocks", "one_eye", "parted", "wisps",
                 "curtain", "swept_left", "swept_right", "messy", "heavy", "short", "strands", "slant",
-                "soft", "side_soft", "open", "brushed"), // the calm styles' own
+                "soft", "side_soft", "open", "brushed", // the calm styles' own
+                "veil", "between", "crossed", "choppy"),
         // ---- the character wave (2026-12-24, protocol 75)
         /** The face at rest (com.noirm.creator.FacePaint); in a fight, hurt or shouting it moves by itself. */
-        EXPRESSION("expression", "calm", "smirk", "angry", "sad", "bored", "cheerful"),
+        EXPRESSION("expression", "calm", "smirk", "angry", "sad", "bored", "cheerful",
+                "sleepy", "cocky", "shy", "cold", "fierce"),
         AGE("age", "adult", "young", "older"),
         LASHES("lashes", "plain", "long", "thick", "lower"),
         LIPS("lips", "natural", "coloured"),
         /** What is drawn inside the iris. */
-        IRIS("iris", "plain", "ring", "starburst", "two_tone", "flecks", "halo", "spiral"),
+        IRIS("iris", "plain", "ring", "starburst", "two_tone", "flecks", "halo", "spiral",
+                "gradient", "crescent", "petals", "shards", "clock", "stars"),
         /** Which eye has the second eye colour ({@link Tone#EYE2}): their own left or right. */
         ODD_EYE("odd_eye", "none", "left", "right"),
         BROW_COLOUR("brow_colour", "hair", "own"),
         BEARD("beard", "none", "stubble", "goatee", "full", "moustache", "chin_strap", "mutton_chops", "long", "thin_moustache",
                 "soul_patch", "circle"),
-        EARRINGS("earrings", "none", "studs", "hoops", "rings", "drops", "cuffs", "magatama", "tassels", "piercings"),
-        EYEWEAR("eyewear", "none", "round_glasses", "square_glasses", "half_rim", "shades", "eyepatch", "bandaged_eye"),
+        EARRINGS("earrings", "none", "studs", "hoops", "rings", "drops", "cuffs", "magatama", "tassels", "piercings",
+                "cards", "crystals", "bars", "feathers", "crosses", "chains"),
+        EYEWEAR("eyewear", "none", "round_glasses", "square_glasses", "half_rim", "shades", "eyepatch", "bandaged_eye",
+                "blindfold", "monocle", "goggles", "lens", "thin_shades"),
         NAILS("nails", "none", "hands", "feet", "both"),
         WRAP_STYLE("wrap_style", "clean", "loose", "crossed", "torn"),
         // up to three scars, tattoos and face paints at once
@@ -112,7 +129,8 @@ public final class PlayerLook {
         TATTOO2("tattoo2", TATTOO),
         TATTOO3("tattoo3", TATTOO),
         /** Something tied or pinned into the hair (client/HairLayer). */
-        ORNAMENT("ornament", "none", "pins", "ribbon", "bandage", "bells", "sticks", "flower", "feather", "beads"),
+        ORNAMENT("ornament", "none", "pins", "ribbon", "bandage", "bells", "sticks", "flower", "feather", "beads",
+                "horns", "one_horn", "cat_ears", "fox_mask", "goggles", "headphones", "flower_crown", "hairband"),
         // ---- where you come from (2026-12-30, protocol 78): looks only, no reach, speed or damage in them
         /** How you stand up to somebody with bare hands until you learn a style (the {@code stance_own_*} animations). */
         STANCE("stance", "book", "loose", "hidden", "wide", "side", "folded"),
@@ -120,8 +138,14 @@ public final class PlayerLook {
         RUN("run", "swept", "one_back", "strides", "low", "sleeves"),
         // ---- the wardrobe (2026-12-31, protocol 79): what a new character starts in (gear/StartingClothes); nothing after that
         /** "home": what your clan and your family dress you in; the others: data/noirm/wear/first_clothes.json. */
-        OUTFIT("outfit", "home", "streets", "scholar", "training", "wide", "traveller", "festival", "jacket", "loud", "night", "winter", "worker", "bomber"),
-        NECKLACE("necklace", "none", "chain", "necklace_beads", "necklace_gem", "necklace_fang", "necklace_rings", "choker", "scarf");
+        OUTFIT("outfit", "home", "streets", "scholar", "training", "wide", "traveller", "festival", "jacket", "loud", "night", "winter", "worker", "bomber",
+                "uniform", "sailor", "office", "knit", "leather", "grunge", "plaid", "checks",
+                "halves", "fighter", "captain", "voyager", "flames", "shadow", "monk", "blossom"),
+        NECKLACE("necklace", "none", "chain", "necklace_beads", "necklace_gem", "necklace_fang", "necklace_rings", "choker", "scarf",
+                "necklace_bell", "necklace_cross", "necklace_medal", "necklace_collar"),
+        // ---- more for the creator (2027-01-01, protocol 82)
+        /** The white of the eye ({@link FacePaint.Face#whiteRight}); the last ones only on one side. */
+        EYE_WHITE("eye_white", "white", "ivory", "grey", "red", "black", "one_grey", "one_red", "one_black");
 
         private final String key;
         private final String[] options;
@@ -142,7 +166,7 @@ public final class PlayerLook {
 
         /** True for what can be put on the other side of the body ({@link PlayerLook#mirrored}). */
         public boolean canMirror() {
-            return like == SCAR || like == TATTOO || like == FACE_PAINT || this == MARKING || this == HAIR || this == HAIR_FRINGE || this == EYEWEAR || this == ORNAMENT;
+            return like == SCAR || like == TATTOO || like == FACE_PAINT || this == MARKING || this == HAIR || this == HAIR_FRINGE || this == EYEWEAR || this == ORNAMENT || this == EYE_WHITE;
         }
 
         public String key() {
@@ -400,7 +424,7 @@ public final class PlayerLook {
                 Slot.BROW_COLOUR, Slot.HAIR_LENGTH}) {
             look.set(never, 0); // only by choice
         }
-        for (Slot rare : new Slot[]{Slot.ODD_EYE, Slot.NAILS, Slot.EYEWEAR, Slot.EARRINGS, Slot.ORNAMENT, Slot.LIPS, Slot.IRIS, Slot.EXPRESSION, Slot.AGE, Slot.LASHES, Slot.BEARD}) {
+        for (Slot rare : new Slot[]{Slot.ODD_EYE, Slot.NAILS, Slot.EYEWEAR, Slot.EARRINGS, Slot.ORNAMENT, Slot.LIPS, Slot.IRIS, Slot.EXPRESSION, Slot.AGE, Slot.LASHES, Slot.BEARD, Slot.EYE_WHITE}) {
             if (random.nextFloat() < 0.78f) {
                 look.set(rare, 0);
             }

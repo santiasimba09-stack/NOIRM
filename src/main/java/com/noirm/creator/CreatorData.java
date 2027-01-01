@@ -160,7 +160,7 @@ public final class CreatorData {
         }
     }
 
-    void addRoll(GeneticRoll roll) {
+    public void addRoll(GeneticRoll roll) {
         rolls.add(roll);
         talentSets.add(new ArrayList<>(List.of(roll.talents())));
         talentChoice.add(0);
@@ -217,7 +217,7 @@ public final class CreatorData {
         return chosen;
     }
 
-    void setChosen(int index) {
+    public void setChosen(int index) {
         chosen = index;
     }
 
@@ -266,6 +266,11 @@ public final class CreatorData {
     /** A reroll of this part is possible: its own pool, then the shared one. */
     public boolean canReroll(com.noirm.run.RunSettings.Part part) {
         return own(part) > 0 || sharedLeft() > 0;
+    }
+
+    /** {@code spins} rerolls of this part are left, both pools together. */
+    public boolean canReroll(com.noirm.run.RunSettings.Part part, int spins) {
+        return own(part) + sharedLeft() >= spins;
     }
 
     /** Spends a reroll of this part: its own pool first, then the shared one. */

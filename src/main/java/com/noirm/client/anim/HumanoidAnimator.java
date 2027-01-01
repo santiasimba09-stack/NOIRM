@@ -169,12 +169,12 @@ public final class HumanoidAnimator {
     }
 
     /** What this player picked for {@code slot}: how they stand, how they run. */
-    private static String own(Player player, com.noirm.creator.PlayerLook.Slot slot) {
+    private static String own(LivingEntity player, com.noirm.creator.PlayerLook.Slot slot) {
         String shown = SHOWN.get(player.getId());
         if (shown != null && shown.startsWith(slot.key() + "/")) {
             return shown.substring(slot.key().length() + 1);
         }
-        com.noirm.creator.PlayerLook look = com.noirm.client.PlayerSkins.lookFor(player);
+        com.noirm.creator.PlayerLook look = com.noirm.client.Likeness.look(player);
         return look == null ? slot.option(0) : look.id(slot);
     }
 
@@ -565,6 +565,9 @@ public final class HumanoidAnimator {
             if (stance == null) {
                 stance = styleStance(ninja.syncedStyle());
             }
+            if (com.noirm.client.Likeness.of(ninja) != null) {
+                stance = ownStance(stance, own(ninja, com.noirm.creator.PlayerLook.Slot.STANCE)); // a clone stands as its owner does
+            }
             PlayerAction own = PLAYER_ACTIONS.get(ninja.getId()); // a weapon drawn or put away: only this client's business, until the server's next move
             if (own != null && own.blendTicks == -1 - ninja.animationSeq()) {
                 return new Inputs(own.seq * 100_000 + ninja.animationSeq(), own.id, own.ticks, stance, ninja.isFighting(), false, false, ninja.ninjaPose(),
@@ -789,6 +792,8 @@ public final class HumanoidAnimator {
             String shown = SHOWN.get(player.getId());
             running |= shown != null && shown.startsWith("run");
             state.run = running ? own(player, com.noirm.creator.PlayerLook.Slot.RUN) : state.run;
+        } else if (running && com.noirm.client.Likeness.of(entity) != null) {
+            state.run = own(entity, com.noirm.creator.PlayerLook.Slot.RUN);
         }
         state.runWeight = approach(state.runWeight, running ? 1f : 0f, dt / RUN_FADE);
         if (onGround) {

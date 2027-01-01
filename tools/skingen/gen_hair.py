@@ -355,10 +355,37 @@ def f_brushed(H):                                    # brushed off the forehead,
         H.lock([S(s * 58, 46, .1), S(s * 64, 24, .45), S(s * 65, 4, .3)], 2.1, .45, 1, 5, bulge=.5, tip=.3, split=False)
 
 
+def f_veil(H):                                       # thin and see-through, long enough to touch the lashes
+    for i, (a, e) in enumerate(((-46, 2), (-33, 7), (-20, 3), (-7, 8), (6, 4), (19, 8), (32, 3), (46, 1))):
+        H.lock([S(a * .5, 76, .1), S(a * .9, 50, .8), S(a, 30, .75), S(a * 1.02, e, .55)], 1.75, .45, 1 if i % 3 == 1 else 0, 8, base=.95, bulge=.45, tip=.1, split=False)
+    for s in SIDES:
+        H.lock([S(s * 52, 60, .1), S(s * 62, 24, .75), S(s * 60, -14, .7), S(s * 54, -40, .6)], 2.1, .6, 1, 8, bulge=.45, tip=.1, split=False)
+
+
+def f_between(H):                                    # one long strand down between the eyes, the rest out of the way
+    H.lock([S(-7, 80, .1), S(-3, 54, 1.4), S(3, 28, 1.3), S(5, 2, 1.0), S(1, -20, 1.0)], 2.0, .8, 0, 10, bulge=.35)
+    for s in SIDES:
+        H.lock([S(s * 8, 80, .1), S(s * 24, 56, 1.1), S(s * 42, 30, 1.0), S(s * 52, 6, .9)], 2.6, .9, 0, 8, bulge=.45)
+        H.lock([S(s * 46, 62, .1), S(s * 62, 30, .8), S(s * 62, -6, .7)], 2.2, .8, 1, 7)
+
+
+def f_crossed(H):                                    # two long strands that cross over the nose
+    for s, e in ((1, -6), (-1, 2)):
+        H.lock([S(s * 20, 74, .1), S(s * 18, 50, 1.3 + s * .15), S(s * 4, 26, 1.3 + s * .2), S(-s * 12, e, 1.0)], 1.9, .8, 0 if s > 0 else 1, 9, bulge=.35)
+        H.lock([S(s * 26, 74, .1), S(s * 42, 46, 1.0), S(s * 50, 16, .9)], 2.5, .9, 0, 7)
+        H.lock([S(s * 60, 42, .1), S(s * 65, 12, .7), S(s * 62, -16, .6)], 2.0, .7, 1, 6)
+
+
+def f_choppy(H):                                     # cut with a kunai: blunt ends at all heights
+    for i, (a, e) in enumerate(((-47, 2), (-32, 14), (-17, 6), (-3, 17), (11, 8), (26, 16), (39, 5), (50, -4))):
+        H.lock([S(a * .5, 74, .1), S(a * .9, 46, .95), S(a, max(e, 24), .9), S(a, e, .7)], 2.2, .7, i % 2, 7, base=.9, bulge=.6, tip=.5, split=False)
+
+
 FRINGES = {"none": f_none, "spikes": f_spikes, "frame": f_frame, "tossed": f_tossed, "level": f_level, "sidelocks": f_sidelocks,
            "one_eye": f_one_eye, "parted": f_parted, "wisps": f_wisps, "curtain": f_curtain, "swept_left": f_swept_left,
            "swept_right": f_swept_right, "messy": f_messy, "heavy": f_heavy, "short": f_short, "strands": f_strands, "slant": f_slant,
-           "soft": f_soft, "side_soft": f_side_soft, "open": f_open, "brushed": f_brushed}
+           "soft": f_soft, "side_soft": f_side_soft, "open": f_open, "brushed": f_brushed,
+           "veil": f_veil, "between": f_between, "crossed": f_crossed, "choppy": f_choppy}
 
 
 # ---------------------------------------------------------------------------
@@ -1110,6 +1137,202 @@ def s_low_tails(H):                                  # two short tails resting o
         for i, x in enumerate((-.7, .7, 0)):
             H.lock([knot + V(x * .3, .2, .1), knot + V(x * .7 + s * .4, 1.8, .5), knot + V(x * .8 + s * .3, 3.6, .3), knot + V(x * .5 + s * .2, 5.0 + i * .3, .2)], 1.9, .7, i % 2, 8, .4, .2,
                    up=(s * .8, 0, .6), base=.6, split=False, pivot=knot, swing=.7)
+
+
+# ---- more for the creator (2027-01-01): eight calm ones, then the lively ones
+
+@style("soft", 233, shards=0)
+def s_two_block(H):                                  # long on top, falling over sides cut short
+    H.hairline(45, 20, 4, 1, .0, shaved=(38, 2, -24))
+    laid(H, ROUND, -4, 0, 2.9, .28, .12, .04, .5, (1,), uneven=.6, under=False)
+    laid(H, ROUND, 18, 0, 3.4, .65, .85, .68, .35, uneven=2.5)
+
+
+@style("veil", 239, shards=0)
+def s_fluffy(H):                                     # soft and airy, a little of it everywhere
+    H.hairline(44, 4, -28)
+    low_nape(H, -1.0)
+    laid(H, ROUND, -6, .4, 2.9, .68, .82, .68, .18, (0, 1, 0), 7, 8, 3)
+    laid(H, (40, 75, 110, 145, 180, 215, 250, 285, 320), 34, .4, 2.8, .68, 1.0, .88, .15, (0,), -9, 7, 3, False)
+
+
+@style("strands", 241, shards=0)
+def s_bound_long(H):                                 # long and straight, tied once near its end
+    H.hairline(46, -12, -40)
+    hang(H, (104, 130, 156, 180, 204, 230, 256), 5.4, 0, 3.3, lift=.52, inward=.72, uneven=.1)
+    for a in ((66, 88), (272, 294)):
+        hang(H, a, 1.6, 0, 2.7, lift=.52, inward=.97)
+    tie(H, V(0, 6.0, 3.1), (0, 1, 0), 1.45, kit.CLOTH)
+    for i, x in enumerate((-1.3, 1.3, 0, -.6, .7)):
+        H.lock([V(x * .6, 5.6, 3.2), V(x * 1.0, 7.4, 3.5), V(x * .9, 9.6 + (i % 3) * .5, 3.3)], 2.3, .7, i % 2, 6, .4, .15, up=(x * .4, 0, 1), base=.7, split=False, pivot=V(0, 5.4, 3), swing=.8)
+
+
+@style("open", 251, shards=0)
+def s_half_knot(H):                                  # long, the top half wound into a knot: a scholar with a sword
+    H.hairline(48, -12, -40)
+    hang(H, (100, 124, 150, 180, 210, 236, 260), 8.4, 0, 3.3, inward=.84, uneven=.5)
+    knot = V(0, -9.0, 2.4)
+    for s in SIDES:
+        for i, (a, e) in enumerate(((16, 50), (38, 46), (62, 34), (86, 24), (112, 20), (140, 18))):
+            H.lock([S(s * a, e, .05), S(s * (a + 8), (e + 78) / 2, .6), knot], 2.7, .5, i % 2, 7, .45, .3, base=.8, split=False)
+    tie(H, knot + V(0, .1, 0), UP, 1.0, kit.ACCENT_DARK)
+    bun(H, knot + V(0, -1.0, 0), 1.45, 8, (0, -1, 0))
+    H.lock([knot + V(-3.0, -1.5, .2), knot + V(0, -1.1, .2), knot + V(3.0, -1.7, .2)], .6, .5, 0, 3, .5, .8, base=.8, split=False, solid=kit.GOLD if hasattr(kit, "GOLD") else 8)
+
+
+@style("veil", 257, shards=0)
+def s_slant_bob(H):                                  # short on their right, to the jaw on their left
+    H.hairline(45, -8, -30)
+    for i, a in enumerate((62, 84, 106, 128, 150, 172, 194, 216, 238, 260, 280, 298)):
+        left = math.sin(math.radians(a))
+        hang(H, (a,), -1.6 + 2.9 * left, -1.2, 3.3, .65, .85, .9, .45, (i % 2,), uneven=0, under=False)
+    laid(H, ROUND, -16, -1.2, 3.0, .4, .35, .3, .4, (1,), under=False)
+
+
+@style("side_soft", 263, shards=0)
+def s_looped_braids(H):                              # two plaits taken up again behind the ears
+    H.hairline(48, 0, -28, 0)
+    for s in SIDES:
+        knot = V(s * 3.9, -1.7, 3.7)
+        for i, (a, e, a1, e1) in enumerate(((40, 58, 78, 48), (56, 36, 88, 26), (66, 14, 96, 6), (72, -8, 102, -10))):
+            H.lock([S(s * a, e, .05), S(s * a1, (e + e1) / 2 + 3, .55), S(s * 122, e1 * .5 - 8, .6), knot + V(0, -.2, -.1)], 2.8, .5, i % 2, 8, .45, .3, base=.8, split=False)
+        for i, (x, y) in enumerate(((.2, -8.9), (.3, -7.0), (.3, -5.0), (.3, -3.0))):
+            H.lock([On(s * x, y, 3.6 + i * .3, .05), On(s * 2.4, y + .8, 4.7, .55), knot + V(-s * .2, -.2, 0)], 2.8, .5, (i + 1) % 2, 7, .45, .3, base=.85, split=False)
+        braid(H, [knot, V(s * 4.6, .6, 4.3), V(s * 5.2, 1.7, 3.4), V(s * 5.6, .2, 2.2), V(s * 5.2, -3.6, 1.6)], 1.7, 9, .3, .5, .9, None)
+        tie(H, V(s * 5.2, -3.3, 1.7), (0, 1, 0), 1.1, kit.ACCENT_DARK)
+
+
+@style("none", 269, shards=0)
+def s_cornrows(H):                                   # plaited flat to the head, the ends short at the neck
+    H.hairline(44, 6, -28, 1)
+    for i, x in enumerate((-3.4, -1.7, 0, 1.7, 3.4)):
+        line = [V(x, -7.2, -4.45), V(x, -8.3, -2.6), V(x, -8.35, 1.6), V(x * .97, -7.2, 4.6), V(x * .9, -3.6, 5.0), V(x * .85, -.6, 5.1), V(x * .85, 1.6 + (i % 2) * .7, 4.5)]
+        braid(H, line, 2.2, 6, .15, .7, .8, None if i % 2 else kit.ACCENT_DARK)
+    for s in SIDES:
+        line = [V(s * 4.45, -6.2, -3.4), V(s * 4.75, -5.6, -.6), V(s * 4.75, -4.2, 2.6), V(s * 4.3, -2.2, 4.6), V(s * 3.9, .8, 4.6)]
+        braid(H, line, 2.3, 3, .15, .7, .8, None)
+
+
+@style("soft", 271, shards=0)
+def s_cowlick(H):                                    # a plain cut, and one strand that never lies down
+    s_plain_short(H)
+    H.hairline(44, 6, -26)
+    H.lock([S(-20, 82, -.2), V(-.6, -10.6, -.2), V(.6, -12.0, -1.0), V(2.2, -11.9, -2.0), V(3.1, -10.9, -2.7)], 1.15, .5, 0, 10, .35, 0, base=.8, up=(0, -1, -.3), split=False)
+    H.lock([S(150, 80, -.2), V(.4, -10.0, 2.4), V(.0, -10.4, 3.6)], .9, .4, 1, 6, .35, 0, base=.8, up=(0, -1, .3), split=False)
+
+
+@style("short", 277, shards=0)
+def s_swept_up(H):                                   # thick and soft, pushed up off the forehead and falling back
+    H.hairline(46, 22, 6, 1, .0, shaved=(38, 2, -24))
+    laid(H, ROUND, 2, 0, 2.9, .3, .14, .05, .45, (1,), uneven=.6, under=False)
+    for r, (z, e, n) in enumerate(((-3.6, 44, 4.6), (-1.0, 66, 5.0), (1.8, 92, 4.4))):
+        for i, x in enumerate((-3.4, -1.7, 0, 1.7, 3.4) if r != 1 else (-4.0, -2.4, -.8, .8, 2.4, 4.0)):
+            p = V(x * .95, -7.6, z)
+            k = 1 - abs(x) * .07 + (i % 2) * .12
+            H.lock([p, p + V(x * .10, -n * .55 * k, -.2), p + V(x * .22 + .3, -n * .95 * k, 1.0), p + V(x * .30 + .6, -n * 1.0 * k, 2.6)], 2.9, 1.2, (i + r) % 2, 8, base=.95, bulge=.3,
+                   up=(x * .1, -.5, -1), split=False)
+    for a, e in ((70, 30), (94, 24), (120, 22), (150, 22), (180, 22), (210, 22), (240, 22), (266, 24), (290, 30)):
+        H.lock([S(a, 66, .3), S(a, 48, 1.3), S(a, e, 1.0)], 3.2, .9, (a // 10) % 2, 6, base=.9, bulge=.45, tip=.1, split=False)
+
+
+@style("between", 281)
+def s_samurai_tail(H):                               # tied high, the tail bursting open in points
+    H.hairline(50, 0, -26, 0)
+    knot = V(0, -8.9, 3.0)
+    pulled(H, knot, front=48)
+    tie(H, knot + V(0, -.4, .3), (0, -1, .7), 1.1, kit.CLOTH_DARK)
+    for i in range(9):
+        a = i / 9 * 2 * math.pi
+        d = V(math.cos(a) * 1.0, -1.05 + .75 * math.sin(a), 1.0)
+        n = 5.8 + (i * 4 % 3) * .9
+        o = unit(d)
+        p = knot + V(0, -.5, .4)
+        H.lock([p, p + o * n * .5, p + o * n + V(0, 1.4 + .6 * (i % 2), .5)], 2.5, 1.0, i % 2, 7, base=.55, bulge=.4, up=(d[0], -.4, -.6), swing=.5, pivot=knot)
+
+
+@style("none", 283, shards=0)
+def s_pompadour(H):                                  # a great roll over the forehead, the sides combed back
+    H.hairline(46, 10, -24, 1)
+    for i, x in enumerate((-3.3, -2.0, -.7, .7, 2.0, 3.3)):
+        k = 1 - abs(x) / 9
+        H.lock([V(x, -7.3, -4.3), V(x * 1.08, -8.4 - .8 * k, -6.3 * k - .6), V(x * 1.12, -11.2 * k - .6, -6.6 * k), V(x * 1.05, -12.3 * k, -3.6), V(x, -10.6, .4), V(x, -8.9, 3.0)], 2.1, .9,
+               i % 2, 12, bulge=.4, base=.85, tip=.3, split=False)
+    for s in SIDES:
+        for i, (y, z, y1, z1) in enumerate(((-7.4, -3.9, -5.8, 4.2), (-6.3, -3.9, -4.4, 4.5), (-5.2, -3.6, -3.0, 4.6), (-4.1, -2.0, -1.9, 4.5))):
+            H.lock([On(s * 4.7, y, z, .05), On(s * 4.7, (y + y1) / 2 - .3, .2, .6), On(s * 4.7, y1, z1 - .7, .6), On(s * 1.6, y1 + .5, 4.9, .6)], 2.1, .7, i % 2, 9, .4, .25, base=.8, split=False)
+    for s in SIDES:  # the ends of the roll, wound shut
+        for k, r in enumerate((1.5, .8)):
+            c = V(s * (3.5 + .25 * k), -9.0, -4.5)
+            H.lock([c + V(0, math.sin(q) * r, math.cos(q) * r * 1.15) for q in (0, 1.5, 3.0, 4.6, 6.2)], 1.9 - .5 * k, .5, k, 9, .4, .5, base=.8, split=False, up=(s, 0, 0))
+        H.lock([V(s * 3.9, -7.6, -3.9), V(s * 4.2, -9.4, -3.4), V(s * 4.0, -9.3, .2), V(s * 3.8, -8.3, 3.0)], 3.2, .8, 1, 8, .45, .3, base=.9, split=False, up=(s, -.3, 0))
+    for x in (-2.8, -.9, .9, 2.8):
+        H.lock([V(x, -9.0, 1.6), On(x, -7.0, 4.7, .7), On(x * .9, -4.0, 4.7, .55), On(x * .5, -1.4, 4.7, .5)], 2.5, .7, 0 if abs(x) > 1 else 1, 8, .45, .25, base=.9, split=False)
+
+
+@style("curtain", 293, shards=0)
+def s_four_tails(H):                                 # four short thick tails, two high and two low
+    H.hairline(48, 0, -26, 0)
+
+    def burst(knot, out, n):
+        o = unit(out)
+        u = unit(np.cross(o, V(0, 0, 1)))
+        v = np.cross(o, u)
+        tie(H, knot + o * .3, out, .95, kit.ACCENT_DARK)
+        for i in range(6):
+            a = i / 6 * 2 * math.pi
+            d = unit(o + (u * math.cos(a) + v * math.sin(a)) * .62)
+            k = n * (1 + .16 * (i % 3))
+            H.lock([knot + o * .2, knot + d * k * .55 + o * .3, knot + d * k + V(0, .8, 0)], 2.6, 1.1, i % 2, 6, base=.5, bulge=.42, up=tuple(d - o * .3), split=False, swing=.4, pivot=knot)
+    for s in SIDES:
+        high, low = V(s * 4.3, -7.0, 2.2), V(s * 3.4, -2.2, 4.6)
+        pulled(H, high, [s * a for a in (10, 32, 54, 76, 98)], 2.6, low=14, nape_row=False)
+        combed(H, high, s, 18, 74, 4)
+        for i, (a, e) in enumerate(((92, -10), (112, -14), (134, -18), (176, 8), (172, -8), (160, -24))):
+            H.lock([S(s * a, e, .05), unit(unit(S(s * a, e) - kit.CENTRE) + unit(low - kit.CENTRE)) * 5.6 + kit.CENTRE, low], 2.7, .6, i % 2, 7, .45, .3, base=.8, split=False)
+        burst(high, (s, -.7, .55), 4.0)
+        burst(low, (s * .9, .55, .9), 3.5)
+
+
+@style("spikes", 307, shards=0)
+def s_star_spikes(H):                                # great thick points, like a star somebody put on
+    H.hairline(45, 2, -28)
+    nape(H, .4, .9, True, False)
+    for a, e, n, w, lean in ((88, 30, 5.2, 4.8, .2), (-88, 30, 5.2, 4.8, .2), (72, 64, 5.4, 4.8, -.9), (-72, 64, 5.4, 4.8, -.9), (180, 84, 5.2, 5.0, -.8),
+                             (118, 4, 4.4, 4.2, 1.2), (-118, 4, 4.4, 4.2, 1.2), (150, 36, 4.8, 4.6, .3), (-150, 36, 4.8, 4.6, .3), (180, 10, 4.2, 4.2, 1.2)):
+        spike(H, a, e, n, w, lean, 0, .4, 2.2, sink=-.9, bulge=.15, tone=0)
+    for a, e in ((110, 52), (-110, 52), (0, 66), (165, 62), (-165, 62)):
+        spike(H, a, e, 2.6, 3.6, -.3, 0, .4, 1.6, sink=-.7, tone=1)
+
+
+@style("curtain", 311)
+def s_feathered(H):                                  # brushed out from the face in big soft layers
+    H.hairline(46, -8, -36)
+    for r, (e, y, flick) in enumerate(((-20, 3.0, 1.5), (4, .4, 1.9), (28, -2.6, 1.8))):
+        for i, a in enumerate((72, 98, 124, 150, 180, 210, 236, 262, 288) if r % 2 == 0 else (84, 110, 137, 165, 195, 223, 250, 276)):
+            p = S(a, e, .9)
+            o = unit(p * V(1, 0, 1))
+            H.lock([S(a, 78, .1), S(a, (e + 78) / 2, 1.0 + .15 * r), p + o * .2, V(p[0], (p[1] + y) / 2, max(p[2], 2.2) if p[2] > 1 else p[2]) + o * .3,
+                    V(p[0], y, max(p[2], 2.6) if p[2] > 1 else p[2]) + o * flick], 3.2, .9, (i + r) % 2, 10, bulge=.5, base=.8, tip=.12, pivot=p, swing=.5)
+    crown(H, (-150, -100, -50, 50, 100, 150), 50, 3.3)
+
+
+@style("level", 313, shards=0)
+def s_ringlets(H):                                   # two long drills beside the face: somebody's mother is very rich
+    H.hairline(47, 0, -28)
+    low_nape(H, -1.6)
+    laid(H, ROUND, 0, 0, lift=.6)
+    for s in SIDES:
+        knot = V(s * 4.7, -4.7, -3.0)
+        tie(H, knot + V(0, -.1, 0), (0, 1, 0), .95, kit.ACCENT_DARK)
+        for g, n in ((0, 1.0), (math.pi, .96)):
+            for k in range(5):  # a spiral in pieces, so it turns tightly
+                pts = []
+                for j in range(4):
+                    f = (k + j / 3) / 5
+                    q = g + f * 4.6 * math.pi
+                    r = 1.35 * (1 - .62 * f)
+                    pts.append(knot + V(s * (.4 - .9 * f) + math.cos(q) * r, .2 + f * 9.6 * n, math.sin(q) * r - .2 - .8 * f))
+                H.lock(pts, 2.0 * (1 - .45 * k / 5), .55, (k + (g > 0)) % 2, 6, .5, .9 if k < 4 else 0, base=.95, split=False, centre=knot + V(0, 5, -.5), swing=.6, pivot=knot)
 
 
 # Retired styles: (the style, the fringe) they are drawn with now. They still load; the creator no longer lists them.

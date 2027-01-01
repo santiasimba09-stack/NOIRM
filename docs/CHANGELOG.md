@@ -2,6 +2,26 @@
 
 Newest first. One entry per working session or PR.
 
+## 2027-01-01 — More for the creator, and clones that work (= v0.69.0) (branch `claude/project-thread-5to2jb`, PR 73; protocol 82)
+
+A small wave from the owner's own list. As built: `WAVE_CLONES.md`.
+
+**The creator**
+- **About 130 new choices:** 15 hairstyles, 4 fringes, 8 things for the hair (horns, cat ears, a fox mask, goggles...), 9 eye shapes, pupils,
+  irises, the white of the eye, brows, mouths, scars, marks, paints, tattoos, earrings, eyewear, 17 garments, 4 necklaces and 16 first outfits.
+  Some nod to other anime, in our own drawing.
+- **Keep one of two clans** and spin only the other: click its plate. It costs 2 spins.
+
+**Shadow clones**
+- **They look exactly like you,** clothes and all.
+- **They take jobs:** guard, scout, strength, run, spar, chakra control, practise a jutsu, drill a nature, gather senjutsu. Right-click a clone,
+  or press K and choose "Your shadow clones", or type `/noirm clones`. "Same next time" keeps the plan. What they learnt comes back when they go, and tires your mind.
+
+**Fixed**
+- Caps, beanies and other cloth hats went into your hand. They go on your head now, also with a right click.
+
+Tests: `CloneJobGameTests`, `aKeptClanStaysAndCostsTwoRolls`, `clothHatsGoOnTheHead`.
+
 ## 2027-01-01 — Faster, lighter, and a more real land (= v0.68.0) (branch `claude/project-thread-5to2jb`, PR 72; protocol 81)
 
 The owner asked for everything 8 times faster and a far view better than Voxy. Every number, also where we fell short: `WAVE_HORIZON.md`.

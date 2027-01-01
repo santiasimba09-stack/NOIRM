@@ -77,6 +77,26 @@ public final class Bloodlines {
         return mix(swap ? second : first, swap ? first : second, random.nextBoolean(), random);
     }
 
+    /**
+     * Another partner for {@code kept} (the creator's kept clan): never the same clan, nor {@code old}, the one it had;
+     * rare pairs stay as rare as in {@link #roll}. Null if the world has nobody else.
+     */
+    public static Clan partner(Supplier<Clan> picker, Clan kept, String old, RandomSource random) {
+        Clan last = null;
+        for (int tries = 0; tries < 40; tries++) {
+            Clan other = picker.get();
+            if (other.id().equals(kept.id()) || other.id().equals(old)) {
+                continue;
+            }
+            last = other;
+            Optional<BloodlineRules.RarePair> rare = BloodlineRules.get().rarePair(kept.id(), other.id());
+            if (rare.isEmpty() || random.nextFloat() < rare.get().keep()) {
+                return other;
+            }
+        }
+        return last;
+    }
+
     /** A child of these two parents (Part B's parents): pure when they share a clan. */
     public static Bloodline child(Clan father, Clan mother, RandomSource random) {
         if (father.id().equals(mother.id())) {

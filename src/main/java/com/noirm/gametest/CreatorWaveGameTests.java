@@ -62,8 +62,8 @@ public final class CreatorWaveGameTests {
         look.setColor(Tone.HAIR2, 0x38D0C0).setColor(Tone.PAINT, 0x5A2A8A).setColor(Tone.SKIN, Tone.SKIN.palette()[20]);
         PlayerLook loaded = PlayerLook.load(look.save());
         helper.assertTrue(loaded.equals(look), "NBT round trip " + loaded);
-        helper.assertTrue(loaded.id(Slot.HAIR).equals("wave") && loaded.id(Slot.EYES).equals("glare")
-                && loaded.id(Slot.PUPIL).equals("ringed") && loaded.id(Slot.TATTOO).equals("leg_bands")
+        helper.assertTrue(loaded.id(Slot.HAIR).equals("wave") && loaded.id(Slot.EYES).equals("closed")
+                && loaded.id(Slot.PUPIL).equals("blank") && loaded.id(Slot.TATTOO).equals("throat_bands")
                 && loaded.id(Slot.HAIR_DYE).equals("bangs") && loaded.id(Slot.BODY).equals("hulking"), "kept by name");
         helper.assertTrue(loaded.color(Tone.HAIR2) == 0x38D0C0 && loaded.color(Tone.PAINT) == 0x5A2A8A, "the new colours are kept");
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());

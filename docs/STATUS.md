@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2027-01-01 · 0.68.0 (faster, lighter, a more real land) · protocol 81 · a short dashboard: history lives in
+_Last updated: 2027-01-01 · 0.69.0 (more for the creator, clones that work) · protocol 82 · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,8 +17,10 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
-- **Speed, the far view and the land** (2027-01-01, v0.68.0, PR 72): goal 8 times faster, compared with Voxy. [`WAVE_HORIZON.md`](WAVE_HORIZON.md) has every number. **Waits for the owner's
-  playtest** (frames a second on a real card are not measured yet; the new land needs a new world). Next: ranks and missions reworked.
+- **More for the creator, clones with jobs** (2027-01-01, v0.69.0, PR 73): a small wave asked for after 0.68.0. [`WAVE_CLONES.md`](WAVE_CLONES.md). **Waits for the owner's playtest.**
+  Next: ranks and missions reworked (research, then a big question round).
+- **Speed, the far view and the land** (2027-01-01, v0.68.0, PR 72): goal 8 times faster, compared with Voxy. [`WAVE_HORIZON.md`](WAVE_HORIZON.md) has every number. The owner played it: "looks and
+  feel awesome". Frames a second on a real card are not measured yet; the new land needs a new world.
 - **Chakra and jutsu looks** (2027-01-01, v0.67.0, PR 71): the owner's 198 answers in one release. [`WAVE_CHAKRA_LOOKS.md`](WAVE_CHAKRA_LOOKS.md). **Waits for the owner's playtest.**
   Next after 0.68.0: ranks and missions reworked, the Rinnegan's third round, the tailed beasts, Strong Fist, the Tenseigan.
 - **Real training** (2026-12-31, v0.66.0, PR 69): the owner's 168 answers in one release. [`WAVE_TRAINING.md`](WAVE_TRAINING.md). **Waits for the owner's playtest.** Next: jutsu
@@ -116,7 +118,8 @@ and a fuller message; watch it.
 chunks to tick (the likely cause, not reproduced) and says whether the jump happened; watch it.
 
 `aRaisedLockedGuardSwaysOutOfTheBlow` failed twice on CI (PR 56): the claw did miss, but the test compared the ninja's health with its most, which
-can grow during a fight. It now compares with the health it had as the claw wound up.
+can grow during a fight. It now compares with the health it had as the claw wound up. Once more on PR 73: unhurt until the claw was over, hurt
+afterwards, off the arena's floor. It now measures at the end of the claw.
 `burningAshIgnitesTheCloud` failed once before 0.55.0: fuller message; watch it.
 
 `shieldsBlockWhileGuarding` (once on PR 64; 5 times in 900 looped runs): gravel from the ceiling the arena was cut into fell on
