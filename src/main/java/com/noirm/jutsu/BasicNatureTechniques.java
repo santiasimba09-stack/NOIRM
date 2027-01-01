@@ -4,8 +4,8 @@ import com.noirm.clan.Nature;
 import com.noirm.combat.CombatSystem;
 import com.noirm.registry.NoirmBlocks;
 import com.noirm.vfx.Vfx;
-import com.noirm.vfx.VfxKind;
-import com.noirm.vfx.VfxOptions;
+import com.noirm.vfx.ink.InkLook;
+import com.noirm.vfx.ink.InkKind;
 import com.noirm.vfx.WindEarthVfx;
 import com.noirm.world.Destruction;
 import net.minecraft.core.BlockPos;
@@ -16,14 +16,11 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -65,7 +62,7 @@ public final class BasicNatureTechniques {
     static final int MOUNTAIN_FALL_SLOW = 5;
     static final int MOUNTAIN_FALL_FAST = 5;
     /** How high over the target the mountain gathers. */
-    static final double MOUNTAIN_HEIGHT = 13;
+    static final double MOUNTAIN_HEIGHT = 17;
 
     private BasicNatureTechniques() {}
 
@@ -526,83 +523,43 @@ public final class BasicNatureTechniques {
         LivingEntity target = JutsuBehaviors.lookTarget(caster, p.range(), 20);
         Vec3 ground = ElementalBehaviors.ground(level, target != null ? target.position() : ElementalBehaviors.aim(caster, p.range()));
         float radius = Mth.clamp(p.radius() * (float) Math.pow(Math.max(0.5f, power), 0.25), 2f, 5f);
-        Vec3 sky = ground.add(0, MOUNTAIN_HEIGHT, 0);
         int gather = Math.max(8, p.duration());
         int fallStart = gather + MOUNTAIN_HANG;
         int impact = fallStart + MOUNTAIN_FALL_SLOW + MOUNTAIN_FALL_FAST;
-        // The mass: a big core and boulders packed around it, each its own stone, turned at random.
-        BlockState[] stones = {Blocks.STONE.defaultBlockState(), Blocks.COBBLESTONE.defaultBlockState(), Blocks.ANDESITE.defaultBlockState(),
-                Blocks.TUFF.defaultBlockState(), Blocks.MOSSY_COBBLESTONE.defaultBlockState(), Blocks.COARSE_DIRT.defaultBlockState()};
-        record Rock(Display.BlockDisplay display, Vector3f size, Quaternionf turn, Vector3f offset) {}
-        List<Rock> rocks = new ArrayList<>();
+        float big = radius * 1.45f;
+        int seed = level.random.nextInt(30000);
         int[] age = {0};
         level.playSound(null, ground.x, ground.y, ground.z, com.noirm.sound.NoirmSounds.EARTH_CRACK.get(), SoundSource.PLAYERS, 2f, 0.55f);
+        level.playSound(null, ground.x, ground.y, ground.z, com.noirm.sound.NoirmSounds.EARTH_RUMBLE.get(), SoundSource.PLAYERS, 3f, 0.6f);
         Vfx.quake(level, ground, 0.5f, radius * 6);
         GreatTechniques.later(now -> {
-            age[0]++;
-            int t = age[0];
-            if (t == 1) {
-                for (int i = 0; i < 7; i++) {
-                    float s = i == 0 ? radius * 1.1f : radius * (0.45f + 0.25f * level.random.nextFloat());
-                    Vector3f size = new Vector3f(s, s * (0.8f + 0.3f * level.random.nextFloat()), s);
-                    Quaternionf turn = new Quaternionf().rotateXYZ(level.random.nextFloat() * 6.3f, level.random.nextFloat() * 6.3f, level.random.nextFloat() * 6.3f);
-                    Vector3f offset = i == 0 ? new Vector3f() : new Vector3f((float) level.random.nextGaussian(), (float) level.random.nextGaussian() * 0.6f,
-                            (float) level.random.nextGaussian()).normalize().mul(radius * 0.55f);
-                    Vector3f tiny = new Vector3f(size).mul(0.05f);
-                    Display.BlockDisplay d = RockAndCubeDisplays.spawn(level, sky, stones[i % stones.length], tiny,
-                            RockAndCubeDisplays.centred(tiny, turn).add(offset), turn, false);
-                    rocks.add(new Rock(d, size, turn, offset));
+            int t = ++age[0];
+            if (t < impact) {
+                // It tears itself out of the ground, growing with all that flies up to it, hangs, and comes down all at once.
+                float up = Math.min(1f, t / (float) gather), grown = 0.25f + 0.75f * (float) Math.sqrt(up);
+                double fell = t < fallStart ? 0 : t < fallStart + MOUNTAIN_FALL_SLOW ? 3.0 * (t - fallStart) / MOUNTAIN_FALL_SLOW
+                        : 3 + (MOUNTAIN_HEIGHT - 3) * Math.pow((t - fallStart - MOUNTAIN_FALL_SLOW) / (double) MOUNTAIN_FALL_FAST, 1.6);
+                Vec3 mass = ground.add(0, MOUNTAIN_HEIGHT * (1 - Math.pow(1 - up, 2.2)) - fell + big * 0.4, 0);
+                Arts.show(InkKind.MASS, InkLook.EARTH, mass).size(big * grown).wide(big * 0.9 * grown).life(5).key(caster, 23).seed(seed).near().send(level);
+                Arts.show(InkKind.POOL, InkLook.SHADOW, ground.add(0, 0.05, 0)).size(radius * (0.4 + 0.6 * up)).life(5).key(caster, 24).seed(seed).send(level);
+                if (t < gather && t % 2 == 1) {
+                    double a = level.random.nextDouble() * Math.PI * 2, d = radius * (0.7 + 0.8 * level.random.nextDouble());
+                    Vec3 from = ElementalBehaviors.ground(level, ground.add(Math.cos(a) * d, 2, Math.sin(a) * d));
+                    Arts.show(InkKind.STONES, InkLook.EARTH, from).size(1.1 + 0.2 * radius).life(22).send(level);
+                    Arts.show(InkKind.PUFF, InkLook.EARTH, from.add(0, 0.4, 0)).size(1.2).life(18).send(level);
                 }
-                return false;
-            }
-            if (t == 2) {
-                for (Rock rock : rocks) {
-                    RockAndCubeDisplays.animate(rock.display(), rock.size(), RockAndCubeDisplays.centred(rock.size(), rock.turn()).add(rock.offset()),
-                            rock.turn(), gather - 2);
+                if (t == 1 || t == 7) {
+                    Arts.show(InkKind.CRACK, InkLook.EARTH, ground.add(0, 0.05, 0)).size(radius * 1.3).life(gather + 20).send(level);
+                    Arts.show(InkKind.LINES_UP, InkLook.EARTH, ground).size(MOUNTAIN_HEIGHT * 0.8).wide(radius).life(gather).send(level);
                 }
-            }
-            if (t < fallStart) {
-                // The ground tears up into the sky to build it: rock and dust streaming upward,
-                // and a dark ring on the ground showing where it will land.
-                for (int i = 0; i < 4; i++) {
-                    double a = level.random.nextDouble() * Math.PI * 2;
-                    double d = radius * (0.8 + level.random.nextDouble());
-                    Vec3 from = ground.add(Math.cos(a) * d, 0.3, Math.sin(a) * d);
-                    Vec3 up = sky.subtract(from).normalize();
-                    Vfx.one(level, new VfxOptions(VfxKind.SHARD, WindEarthVfx.ROCK, WindEarthVfx.ROCK_DARK, 0.3f, 0.25f, 24, -0.02f, 1f), from, up.scale(0.6));
-                    Vfx.one(level, WindEarthVfx.earthDust(0.6f, 30), from, up.scale(0.25));
-                }
-                if (t % 4 == 0) {
-                    WindEarthVfx.groundBurst(level, ground.add((level.random.nextDouble() - 0.5) * radius * 2, 0, (level.random.nextDouble() - 0.5) * radius * 2), 1f);
-                    Vfx.burst(level, Vfx.ring(0x4A3420, radius * 1.1f, 10), ground.add(0, 0.06, 0), 1, 0, 0);
-                }
-                Vfx.burst(level, WindEarthVfx.earthDust(radius * 0.5f, 20), sky, 2, radius * 0.5, 0.02);
-                return false;
-            }
-            if (t == fallStart || t == fallStart + MOUNTAIN_FALL_SLOW) {
-                // It drops: slowly at first, then all at once.
-                boolean slow = t == fallStart;
-                float drop = slow ? 3f : (float) MOUNTAIN_HEIGHT;
-                for (Rock rock : rocks) {
-                    RockAndCubeDisplays.animate(rock.display(), rock.size(),
-                            RockAndCubeDisplays.centred(rock.size(), rock.turn()).add(rock.offset()).add(0, -drop, 0), rock.turn(),
-                            slow ? MOUNTAIN_FALL_SLOW : MOUNTAIN_FALL_FAST);
-                }
-                if (!slow) {
+                if (t == fallStart + MOUNTAIN_FALL_SLOW) {
+                    Arts.show(InkKind.LINES_UP, InkLook.WHITE, ground.add(0, 2, 0)).size(MOUNTAIN_HEIGHT).wide(big).life(8).send(level);
                     level.playSound(null, ground.x, ground.y, ground.z, com.noirm.sound.NoirmSounds.WIND_GUST.get(), SoundSource.PLAYERS, 2f, 0.63f);
                 }
-            }
-            if (t < impact) {
-                double fell = t < fallStart + MOUNTAIN_FALL_SLOW ? 3.0 * (t - fallStart) / MOUNTAIN_FALL_SLOW
-                        : 3 + (MOUNTAIN_HEIGHT - 3) * (t - fallStart - MOUNTAIN_FALL_SLOW) / MOUNTAIN_FALL_FAST;
-                Vec3 mass = sky.add(0, -fell, 0);
-                Vfx.burst(level, WindEarthVfx.earthDust(radius * 0.4f, 24), mass.add(0, radius * 0.5, 0), 3, radius * 0.5, 0.02);
                 return false;
             }
-            // The impact.
-            for (Rock rock : rocks) {
-                RockAndCubeDisplays.remove(rock.display());
-            }
+            Arts.show(InkKind.SPIKE_RING, InkLook.EARTH, ground).size(radius * 0.8).wide(radius * 1.5).life(40).send(level);
+            Arts.show(InkKind.SPIKES, InkLook.EARTH, ground).size(radius * 0.7).wide(radius * 1.1).life(46).send(level);
             crash(caster, level, ground, radius, p, power);
             return true;
         });

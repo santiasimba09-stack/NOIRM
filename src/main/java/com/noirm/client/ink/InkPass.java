@@ -53,6 +53,7 @@ public final class InkPass {
     /** What is drawn into, if not the game's own picture. */
     static com.mojang.blaze3d.pipeline.RenderTarget canvas;
     private static Vec3 eye = Vec3.ZERO;
+    private static final Matrix4f LENS = new Matrix4f(), VIEW = new Matrix4f();
 
     private InkPass() {}
 
@@ -244,6 +245,8 @@ public final class InkPass {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
             eye = event.getCamera().getPosition();
             InkBlades.view(event.getPoseStack().last().pose());
+            LENS.set(event.getProjectionMatrix()); // (by the end of the picture the matrices are no longer the camera's)
+            VIEW.set(event.getPoseStack().last().pose());
             used = 0;
             return;
         }
@@ -260,7 +263,7 @@ public final class InkPass {
         if (used == 0) {
             return;
         }
-        draw(mc, event.getPoseStack().last().pose(), event.getProjectionMatrix(), event.getCamera(), event.getPartialTick());
+        draw(mc, VIEW, LENS, event.getCamera(), event.getPartialTick());
         used = 0;
     }
 
@@ -316,8 +319,10 @@ public final class InkPass {
         Vector3f up = view.transformDirection(new Vector3f(0, 1, 0));
         s.safeGetUniform("Up").set(up.x, up.y, up.z);
         s.safeGetUniform("Hand").set(hands ? 1f : 0f);
-        s.safeGetUniform("FogStart").set(hands ? 1e6f : RenderSystem.getShaderFogStart());
-        s.safeGetUniform("FogEnd").set(hands ? 2e6f : RenderSystem.getShaderFogEnd());
+        float reach = mc.gameRenderer.getRenderDistance();
+        boolean pack = Speed.shaderPack(); // (a shader pack leaves the game's own fog at nothing)
+        s.safeGetUniform("FogStart").set(hands ? 1e6f : pack ? reach * 0.8f : RenderSystem.getShaderFogStart());
+        s.safeGetUniform("FogEnd").set(hands ? 2e6f : pack ? reach * 1.1f : RenderSystem.getShaderFogEnd());
         float[] fog = RenderSystem.getShaderFogColor();
         s.safeGetUniform("FogColor").set(fog[0], fog[1], fog[2], fog[3]);
         s.setSampler("Sampler0", mc.getTextureManager().getTexture(InkTones.WHITE).getId());

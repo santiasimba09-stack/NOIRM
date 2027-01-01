@@ -74,9 +74,9 @@ public final class CastingEngineGameTests {
         helper.assertTrue(JutsuCaster.sealPhaseTicks(SUBSTITUTION, JutsuData.get(SUBSTITUTION)) == 0, "Substitution has no seal phase");
         helper.assertTrue(JutsuCaster.sealPhaseTicks(BODY_FLICKER, JutsuData.get(BODY_FLICKER)) == 0, "Body Flicker has no seal phase");
         helper.assertTrue(JutsuCaster.sealPhaseTicks(AIR_PALM, JutsuData.get(AIR_PALM)) == 0, "no sequence, no seal phase");
-        Player player = firePlayer(helper, SUBSTITUTION);
+        Player player = firePlayer(helper, BODY_FLICKER);
         helper.assertTrue(JutsuCaster.onKey(player, 0, true) == JutsuCaster.Result.OK, "cast");
-        helper.assertTrue(data(player).jutsu().cooldown(SUBSTITUTION) > 0, "it went off at once");
+        helper.assertTrue(data(player).jutsu().cooldown(BODY_FLICKER) > 0, "it went off at once");
         helper.assertTrue(JutsuCaster.casting(player) == null && !JutsuCaster.isWeaving(player), "no seals to weave");
         helper.succeed();
     }

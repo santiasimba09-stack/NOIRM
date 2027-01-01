@@ -15,7 +15,6 @@ import com.noirm.jutsu.JutsuDefinition;
 import com.noirm.jutsu.JutsuProjectile;
 import com.noirm.jutsu.JutsuSeals;
 import com.noirm.jutsu.KekkeiTechniquesB;
-import com.noirm.jutsu.RockAndCubeDisplays;
 import com.noirm.registry.NoirmBlocks;
 import com.noirm.registry.NoirmEntities;
 import net.minecraft.core.BlockPos;
@@ -67,7 +66,7 @@ public final class ChakraWaveBGameTests {
             helper.assertTrue(def.starter() || def.unlock().isPresent(), path + " can be learned (starter or unlock chain)");
             for (JsonObject lang : langs) {
                 helper.assertTrue(lang.has("jutsu.noirm." + path.replace('/', '.')), "no name for " + path);
-                helper.assertTrue(lang.has("screen.noirm.jutsu.behavior." + def.behavior()), "no label for behavior " + def.behavior());
+                helper.assertTrue(lang.has("jutsu.noirm." + path.replace('/', '.') + ".about"), "no text for " + path);
             }
         }
         helper.succeed();
@@ -88,7 +87,6 @@ public final class ChakraWaveBGameTests {
             }
         }
         helper.runAfterDelay(160, () -> {
-            helper.assertTrue(RockAndCubeDisplays.live() == 0, "every solid shape is gone once its jutsu ends");
             discardProjectiles(helper);
             finish(helper);
         });
@@ -142,11 +140,9 @@ public final class ChakraWaveBGameTests {
         helper.setBlock(pillar, Blocks.STONE);
         face(caster, enemy);
         run(caster, "jinton/expanding_cube", 1f);
-        helper.runAfterDelay(12, () -> helper.assertTrue(RockAndCubeDisplays.live() > 0, "a cube of light swells"));
         helper.runAfterDelay(30, () -> {
             helper.assertTrue(helper.getBlockState(pillar).isAir(), "the stone inside the cube is taken apart");
             helper.assertTrue(enemy.getHealth() < enemy.getMaxHealth() || !enemy.isAlive(), "the enemy inside is hurt");
-            helper.assertTrue(RockAndCubeDisplays.live() == 0, "and the cube is gone");
             finish(helper);
         });
     }
@@ -326,8 +322,7 @@ public final class ChakraWaveBGameTests {
 
     @GameTest(template = "empty", batch = "noirm_waveb_mountain", timeoutTicks = 80)
     public static void fallingMountainCrushes(GameTestHelper helper) {
-        duel(helper, "doton/falling_mountain", 6.5f, 40, enemy ->
-                helper.assertTrue(RockAndCubeDisplays.live() == 0, "the rock mass is gone once it lands"));
+        duel(helper, "doton/falling_mountain", 6.5f, 40, enemy -> {});
     }
 
     // ------------------------------------------------------------ helpers

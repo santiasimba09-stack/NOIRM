@@ -134,16 +134,20 @@ public final class SoundGameTests {
             for (int i = 0; i < JutsuCaster.SEAL_PHASE_MAX_TICKS + 2 && JutsuCaster.casting(player) != null; i++) {
                 JutsuCaster.tick(player); // test players aren't ticked by the world
             }
-        } finally {
+        } catch (RuntimeException e) {
             MinecraftForge.EVENT_BUS.unregister(listener);
+            throw e;
         }
+        helper.runAfterDelay(4, () -> { // (what comes out of the seals is the world's to play)
+        MinecraftForge.EVENT_BUS.unregister(listener);
         long claps = heard.stream().filter(NoirmSounds.SEAL_CLAP.getId()::equals).count();
         helper.assertTrue(claps == 6, "one clap per seal (6), heard " + claps + ": " + heard);
         helper.assertTrue(heard.contains(NoirmSounds.SEAL_COMPLETE.getId()), "the seals lock: " + heard);
-        helper.assertTrue(heard.contains(NoirmSounds.FIRE_ROAR.getId()), "and the fire roars: " + heard);
+        helper.assertTrue(heard.contains(NoirmSounds.FIRE_BURST.getId()), "and the fire bursts out: " + heard);
         helper.assertFalse(heard.stream().anyMatch(id -> !id.getNamespace().equals(Noirm.MOD_ID)), "only our own sounds: " + heard);
         helper.getLevel().getEntitiesOfClass(com.noirm.jutsu.JutsuProjectile.class,
                 new net.minecraft.world.phys.AABB(pos, pos).inflate(30)).forEach(com.noirm.jutsu.JutsuProjectile::discard);
         helper.succeed();
+        });
     }
 }

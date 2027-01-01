@@ -12567,5 +12567,6 @@
   "gui.noirm.letter.burn": "Agáchate y usa la carta para quemarla",
   "message.noirm.letter.hawk": "Un halcón tiene una carta para ti. Clic derecho para tomarla.",
   "message.noirm.letter.taken": "Una carta. Clic derecho para leerla.",
-  "message.noirm.letter.not_yours": "Esta carta no es para ti."
+  "message.noirm.letter.not_yours": "Esta carta no es para ti.",
+  "moment.noirm.unrivalled_strength": "FUERZA SIN IGUAL"
 }

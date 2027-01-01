@@ -12567,5 +12567,6 @@
   "gui.noirm.letter.burn": "Sneak and use the letter to burn it",
   "message.noirm.letter.hawk": "A hawk has a letter for you. Right click to take it.",
   "message.noirm.letter.taken": "A letter. Right click to read it.",
-  "message.noirm.letter.not_yours": "This letter is not for you."
+  "message.noirm.letter.not_yours": "This letter is not for you.",
+  "moment.noirm.unrivalled_strength": "UNRIVALLED STRENGTH"
 }

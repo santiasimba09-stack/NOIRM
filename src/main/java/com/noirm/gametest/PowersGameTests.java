@@ -117,7 +117,7 @@ public final class PowersGameTests {
         ClanSystem.assign(player, data, ClanData.canon("uchiha").orElseThrow());
         assertNear(helper, 2f, data.identity().affinity(Nature.FIRE), "Uchiha fire affinity: fire runs in the clan (above a normal primary)");
         helper.assertTrue(data.identity().affinity(Nature.WATER) == 0, "no water for the Uchiha");
-        for (ResourceLocation id : List.of(FIREBALL, CHIDORI, SUBSTITUTION, BODY_FLICKER)) {
+        for (ResourceLocation id : List.of(FIREBALL, Noirm.id("raiton/lightning_ball"), SUBSTITUTION, BODY_FLICKER)) {
             helper.assertTrue(data.jutsu().knows(id), "Uchiha should start with " + id);
         }
         helper.assertTrue(FIREBALL.equals(data.jutsu().slot(0)), "the strongest nature's jutsu goes in slot 1");
@@ -184,6 +184,8 @@ public final class PowersGameTests {
         Player player = mockPlayerAt(helper, 1.5, 0.5);
         ShinobiData data = data(player);
         ClanSystem.assign(player, data, TestClans.FIRE);
+        data.jutsu().learn(CHIDORI, false); // (nobody starts with it)
+        data.jutsu().equipIfRoom(CHIDORI);
         int slot = slotOf(data, CHIDORI);
         float before = data.getChakra();
         JutsuCaster.onKey(player, slot, true);

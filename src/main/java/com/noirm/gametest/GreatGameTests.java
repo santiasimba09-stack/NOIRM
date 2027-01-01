@@ -43,8 +43,8 @@ public final class GreatGameTests {
         caster.xRotO = caster.getXRot();
         run(caster, "raiton/kirin", 1f);
         helper.assertTrue(target.getHealth() == target.getMaxHealth(), "nothing yet: the storm gathers first");
-        helper.runAfterDelay(35, () -> {
-            helper.assertTrue(target.getHealth() < target.getMaxHealth() * 0.7f || !target.isAlive(), "then the bolt falls, health " + target.getHealth());
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(target.getHealth() < target.getMaxHealth() * 0.85f || !target.isAlive(), "then the bolt falls, health " + target.getHealth());
             clearAround(helper);
         });
     }

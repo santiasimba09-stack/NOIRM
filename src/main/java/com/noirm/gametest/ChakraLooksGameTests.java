@@ -71,6 +71,7 @@ public final class ChakraLooksGameTests {
         TestKit.floor(helper);
         SparringNinja ninja = ninja(helper, 1, 1);
         ninja.setNoAi(true);
+        ninja.joinClan(TestClans.EVERY_NATURE);
         ninja.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
         WeaponCare.cast(ninja, Nature.LIGHTNING);
         WeaponCare.imbue(ninja, 1);
@@ -88,7 +89,7 @@ public final class ChakraLooksGameTests {
         hidden.setNoAi(true);
         watcher.setNoAi(true);
         com.noirm.jutsu.JutsuBehaviors.get(JutsuData.get(Cover.ID).behavior()).cast(new JutsuContext(hidden, Cover.ID, JutsuData.get(Cover.ID), 1f, 1f));
-        helper.runAfterDelay(3, () -> {
+        helper.runAfterDelay(12, () -> { // (the first moments it still shivers into place)
             helper.assertTrue(Cover.covers(hidden), "covered");
             watcher.setTarget(hidden);
             helper.assertTrue(watcher.getTarget() == null && Cover.hides(watcher, hidden), "nobody can pick them out");

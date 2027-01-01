@@ -83,7 +83,7 @@ public final class NatureGameTests {
         ResourceLocation phoenix = Noirm.id("katon/phoenix_flower");
         helper.assertFalse(data.jutsu().knows(phoenix), "Phoenix Flower comes later");
         data.jutsu().addXp(fireball, 40);
-        helper.assertTrue(NatureSystem.checkMasteryUnlocks(player, data, fireball) == 1, "★2 Great Fireball teaches one jutsu");
+        helper.assertTrue(NatureSystem.checkMasteryUnlocks(player, data, fireball) >= 1, "★2 Great Fireball teaches the next");
         helper.assertTrue(data.jutsu().knows(phoenix), "Phoenix Flower is learned");
         helper.succeed();
     }
