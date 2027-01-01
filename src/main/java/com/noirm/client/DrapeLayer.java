@@ -3,6 +3,7 @@ package com.noirm.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.noirm.client.speed.Corners;
+import com.noirm.client.speed.Sheet;
 import com.noirm.gear.ClothSim;
 import com.noirm.gear.Drapes;
 import com.noirm.gear.Drapes.Kind;
@@ -69,6 +70,8 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
     private int across = 1;
     /** The picture of the part being drawn. */
     private net.minecraft.resources.ResourceLocation picture;
+    /** Where it is, if it is on a shared one. */
+    private Sheet.Spot on;
     /** It is a garment's: there is cloth over the shoulders already. */
     private boolean made;
 
@@ -135,10 +138,11 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
     }
 
     /** @param texture their picture; null: each part's own */
-    private void draw(List<Part> parts, net.minecraft.resources.ResourceLocation texture, PoseStack ps, MultiBufferSource buffers, int light, int overlay, ClothSim sim,
+    private void draw(List<Part> parts, Sheet.Spot texture, PoseStack ps, MultiBufferSource buffers, int light, int overlay, ClothSim sim,
                       float partial, int cut) {
         for (Part part : parts) {
-            picture = texture == null ? part.texture() : texture;
+            on = texture;
+            picture = texture == null ? part.texture() : texture.texture;
             made = texture != null;
             float r = 1f, g = 1f, bl = 1f;
             ps.pushPose();
@@ -251,6 +255,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         RenderType type = RenderType.entityCutoutNoCull(picture);
         VertexConsumer vc = buffers.getBuffer(type);
         Corners.open(vc, r, g, bl, 1f, overlay, light);
+        Corners.on(on);
         int rows = ClothSim.ROWS + 2;
         int down = far ? 3 : 1; // (from the yoke's edge)
         for (int row = 0; row < rows - 1; row += row == 0 ? 1 : down) {
@@ -361,6 +366,10 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         n.normalize();
     }
 
+    private VertexConsumer mapped(VertexConsumer out) {
+        return on == null ? out : on.over(out);
+    }
+
     /** A corner of what {@link Corners#open} began. */
     private static void vertex(Matrix4f pose, Matrix3f normal, float x, float y, float z, float u, float v, float nx, float ny, float nz) {
         pose.transformPosition(x / 16f, y / 16f, z / 16f, AT);
@@ -415,6 +424,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         smooth(ring, ringNormals, RING, true);
         VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(picture));
         Corners.open(vc, r, g, bl, 1f, overlay, light);
+        Corners.on(on);
         int panels = part.panels();
         for (int k = 0; k < RING; k += across) {
             float mid = (k + across * 0.5f) / RING * Mth.TWO_PI;
@@ -466,6 +476,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         }
         VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(picture));
         Corners.open(vc, r, g, bl, 1f, overlay, light);
+        Corners.on(on);
         for (int k = 0; k < n; k++) {
             float u0 = k / (float) n * 0.5f, u1 = (k + 1) / (float) n * 0.5f;
             cell(ps, high, low, k, true, u0, u1, 0.5f + u0, 0.5f + u1, 0f, 1f);
@@ -477,7 +488,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
     private void hood(Part part, PoseStack ps, MultiBufferSource buffers, int light, int overlay, float r, float g, float bl) {
         getParentModel().head.translateAndRotate(ps);
         ModelPart shell = PROPS.computeIfAbsent("hood", k -> hoodShell());
-        shell.render(ps, buffers.getBuffer(RenderType.entityCutoutNoCull(picture)), light, overlay, r, g, bl, 1f);
+        shell.render(ps, mapped(buffers.getBuffer(RenderType.entityCutoutNoCull(picture))), light, overlay, r, g, bl, 1f);
     }
 
     /** The hood: a shell around the head open at the face, a stiff rim, and cloth falling to the shoulders. */
@@ -513,6 +524,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         }
         VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(picture));
         Corners.open(vc, r, g, bl, 1f, overlay, light);
+        Corners.on(on);
         float lift = sim.lift(partial);
         if ((cut & 2) == 0) {
             sleeve(part, ps, vc, model.rightArm, bendy.rightForearm, light, overlay, lift, r, g, bl);
@@ -570,7 +582,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
 
     private void shoulders(Part part, PoseStack ps, MultiBufferSource buffers, int light, int overlay, float r, float g, float bl, int cut) {
         M model = getParentModel();
-        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(picture));
+        VertexConsumer vc = mapped(buffers.getBuffer(RenderType.entityCutoutNoCull(picture)));
         if ((cut & 2) == 0) {
             ps.pushPose();
             model.rightArm.translateAndRotate(ps);
@@ -607,6 +619,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         getParentModel().head.translateAndRotate(ps);
         VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(picture));
         Corners.open(vc, r, g, bl, 1f, overlay, light);
+        Corners.on(on);
         float radius = part.width();
         float brimY = -6.6f, apexY = brimY - part.height();
         int n = 16;
@@ -667,7 +680,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
             ps.translate(0, 6f / 16f, 0);
         }
         ModelPart shape = PROPS.computeIfAbsent("prop_" + part.shape(), k -> propShape(part.shape()));
-        shape.render(ps, buffers.getBuffer(RenderType.entityCutoutNoCull(picture)), light, overlay, r, g, bl, 1f);
+        shape.render(ps, mapped(buffers.getBuffer(RenderType.entityCutoutNoCull(picture))), light, overlay, r, g, bl, 1f);
     }
 
     /** A gourd (two bulbs, slung across the back) or a jar (a squat pot with a lid, at the small of the back). */

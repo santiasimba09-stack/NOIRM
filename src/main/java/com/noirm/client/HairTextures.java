@@ -1,5 +1,6 @@
 package com.noirm.client;
 
+import com.noirm.client.speed.Sheet;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.noirm.Noirm;
 import net.minecraft.client.Minecraft;
@@ -41,13 +42,13 @@ public final class HairTextures {
     private static int width;
     private static int height;
     /** By look (colour, second colour, dye), oldest first (a primitive map: a lookup every frame allocates nothing). */
-    private static final it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap<ResourceLocation> TEXTURES =
+    private static final it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap<Sheet.Spot> TEXTURES =
             new it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap<>();
 
     private HairTextures() {}
 
     /** The hair paint for a look: the main colour, the second colour and the dye (HAIR_DYE index). Null if the atlas is missing. */
-    public static ResourceLocation get(int rgb, int rgb2, int dye) {
+    public static Sheet.Spot get(int rgb, int rgb2, int dye) {
         rgb &= 0xFFFFFF;
         rgb2 &= 0xFFFFFF;
         boolean tall = HairLayer.altMode(dye) > 0;
@@ -56,12 +57,12 @@ public final class HairTextures {
             rgb2 = rgb;
         }
         long key = ((tall ? 8L : (long) pattern) << 48) | ((long) rgb2 << 24) | rgb;
-        ResourceLocation id = TEXTURES.getAndMoveToLast(key);
+        Sheet.Spot id = TEXTURES.getAndMoveToLast(key);
         if (id != null) {
             return id;
         }
         if (TEXTURES.size() >= MAX_CACHED) {
-            Minecraft.getInstance().getTextureManager().release(TEXTURES.removeFirst());
+            TEXTURES.removeFirst().free();
         }
         if (!loadSource()) {
             return null;
@@ -88,8 +89,7 @@ public final class HairTextures {
                 }
             }
         }
-        id = Noirm.id(String.format("dynamic/hair_%06x_%06x_%d", rgb, rgb2, tall ? 8 : pattern));
-        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image));
+        id = Sheet.keep(image);
         TEXTURES.put(key, id);
         return id;
     }
@@ -192,7 +192,7 @@ public final class HairTextures {
     /** Forget everything (resource reload). */
     static void clear() {
         tone = null;
-        TEXTURES.values().forEach(id -> Minecraft.getInstance().getTextureManager().release(id));
+        TEXTURES.values().forEach(Sheet.Spot::free);
         TEXTURES.clear();
     }
 }

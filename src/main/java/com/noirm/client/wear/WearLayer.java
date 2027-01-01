@@ -21,6 +21,9 @@ import org.joml.Matrix4f;
 /** Draws what stands off the body of somebody's clothes ({@link GarmentMesh}). Cloth curves around the elbows, knees and waist like the skin under it. */
 public class WearLayer<T extends LivingEntity, M extends HumanoidModel<T>> extends RenderLayer<T, M> {
     /** How much of a joint's bend a height takes, from the top of a 12-pixel box: the skin's own curve ({@code BendBox}). */
+    /** Where the picture of the garment being drawn is. */
+    private com.noirm.client.speed.Sheet.Spot on;
+
     private static final float[] ROWS = {4f, 5f, 6f, 7f, 8f};
     private static final float[] FOLLOWS = {0f, 0.156f, 0.5f, 0.844f, 1f};
 
@@ -40,14 +43,14 @@ public class WearLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
             if (worn.garment().mesh().isEmpty()) {
                 continue;
             }
-            VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(WearTextures.of(worn)));
+            VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull((on = WearTextures.of(worn)).texture));
             float sleeve = squash(worn, worn.garment().sleeve());
             float leg = squash(worn, worn.garment().leg());
             for (Piece piece : GarmentMesh.of(worn.garment().id()).pieces) {
                 draw(piece, stack, out, light, overlay, cut, sleeve, leg);
             }
             if (worn.garment().glows()) {
-                VertexConsumer lit = buffers.getBuffer(RenderType.eyes(WearTextures.glow(worn)));
+                VertexConsumer lit = buffers.getBuffer(RenderType.eyes((on = WearTextures.glow(worn)).texture));
                 for (Piece piece : GarmentMesh.of(worn.garment().id()).pieces) {
                     draw(piece, stack, lit, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, overlay, cut, sleeve, leg);
                 }
@@ -65,9 +68,9 @@ public class WearLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
             float sleeve = squash(worn, worn.garment().sleeve());
             for (Piece piece : GarmentMesh.of(worn.garment().id()).pieces) {
                 if (piece.bone() == Bone.ARMS || piece.bone() == Bone.RARM || piece.bone() == Bone.LARM) {
-                    draw(piece, stack, buffers.getBuffer(RenderType.entityCutoutNoCull(WearTextures.of(worn))), light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, cut, sleeve, 1f);
+                    draw(piece, stack, buffers.getBuffer(RenderType.entityCutoutNoCull((on = WearTextures.of(worn)).texture)), light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, cut, sleeve, 1f);
                     if (worn.garment().glows()) {
-                        draw(piece, stack, buffers.getBuffer(RenderType.eyes(WearTextures.glow(worn))), net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
+                        draw(piece, stack, buffers.getBuffer(RenderType.eyes((on = WearTextures.glow(worn)).texture)), net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
                                 net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, cut, sleeve, 1f);
                     }
                 }
@@ -137,6 +140,7 @@ public class WearLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         float n20 = normal.m20(), n21 = normal.m21(), n22 = normal.m22();
         float turn = torso && piece.bone() == Bone.BODY ? getParentModel().head.yRot : 0f;
         com.noirm.client.speed.Corners.open(out, 1f, 1f, 1f, 1f, overlay, light);
+        com.noirm.client.speed.Corners.on(on);
         for (int i = 0; i < count; i++) {
             int a = i * 3;
             float x = (p[a] + x0) * flip;

@@ -69,6 +69,7 @@ public final class Corners {
     private static float red, green, blue, alpha;
     private static int colour, over, glow;
     private static long lit;
+    private static float left, top, wide = 1f, high = 1f;
 
     /** Starts a delivery to {@code consumer}; everything in it has this colour, overlay and light. */
     public static void open(VertexConsumer consumer, float r, float g, float b, float a, int overlay, int light) {
@@ -91,6 +92,16 @@ public final class Corners {
             how = SLOW;
         }
         colour(r, g, b, a);
+    }
+
+    /** The picture is a part of a shared one ({@link Sheet}): u and v from here on are the small one's own, until {@link #close}. */
+    public static void on(Sheet.Spot spot) {
+        if (spot != null) {
+            left = spot.u;
+            top = spot.v;
+            wide = spot.w;
+            high = spot.h;
+        }
     }
 
     /** Another colour from here on. */
@@ -118,6 +129,8 @@ public final class Corners {
     }
 
     public static void put(float x, float y, float z, float u, float v, int way) {
+        u = left + u * wide;
+        v = top + v * high;
         if (how == SLOW) {
             out.vertex(x, y, z, red, green, blue, alpha, u, v, over, glow, (byte) way / 127f, (byte) (way >> 8) / 127f, (byte) (way >> 16) / 127f);
             return;
@@ -176,6 +189,8 @@ public final class Corners {
         send();
         out = null;
         door = null;
+        left = top = 0f;
+        wide = high = 1f;
     }
 
     private Corners() {}

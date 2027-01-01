@@ -1,5 +1,6 @@
 package com.noirm.client;
 
+import com.noirm.client.speed.Sheet;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.noirm.Noirm;
 import com.noirm.creator.Tones;
@@ -17,15 +18,15 @@ import java.io.InputStream;
 final class OrnamentTextures {
     private static final ResourceLocation SOURCE = Noirm.id("textures/entity/hair/ornaments.png");
     private static final int MAX_CACHED = 24;
-    private static final it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap<ResourceLocation> TEXTURES = new it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap<>();
+    private static final it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap<Sheet.Spot> TEXTURES = new it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap<>();
     private static boolean missing;
 
     private OrnamentTextures() {}
 
     /** The paint in a colour, or null if there is none. */
-    static ResourceLocation get(int rgb) {
+    static Sheet.Spot get(int rgb) {
         rgb &= 0xFFFFFF;
-        ResourceLocation id = TEXTURES.getAndMoveToLast(rgb);
+        Sheet.Spot id = TEXTURES.getAndMoveToLast(rgb);
         if (id != null || missing) {
             return id;
         }
@@ -43,10 +44,9 @@ final class OrnamentTextures {
                 }
             }
             if (TEXTURES.size() >= MAX_CACHED) {
-                mc.getTextureManager().release(TEXTURES.removeFirst());
+                TEXTURES.removeFirst().free();
             }
-            id = Noirm.id(String.format("dynamic/ornament_%06x", rgb));
-            mc.getTextureManager().register(id, new DynamicTexture(image));
+            id = Sheet.keep(image);
             TEXTURES.put(rgb, id);
             return id;
         } catch (IOException e) {

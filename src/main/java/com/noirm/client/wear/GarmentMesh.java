@@ -18,6 +18,8 @@ import java.util.Map;
  * pieces are written once, x counted from the body's side outward, and worn on both sides.
  */
 final class GarmentMesh {
+    /** Every garment is painted on a picture this large, and uses about a twentieth of it. */
+    static final int WIDE = 512, HIGH = 768;
     static final GarmentMesh EMPTY = new GarmentMesh(List.of());
     private static final Map<String, GarmentMesh> LOADED = new HashMap<>();
 
@@ -33,8 +35,104 @@ final class GarmentMesh {
 
     final List<Piece> pieces;
 
-    private GarmentMesh(List<Piece> pieces) {
-        this.pieces = pieces;
+    /** The parts of its picture that are on it: from x, y, how wide, how high, and where they go on the small one that is kept. */
+    final List<int[]> islands;
+    /** How large the small one is. */
+    final int wide, high;
+
+    private GarmentMesh(List<Piece> whole) {
+        islands = islands(whole);
+        int[] size = pack(islands);
+        wide = size[0];
+        high = size[1];
+        pieces = new ArrayList<>();
+        for (Piece piece : whole) {
+            float[] t = piece.uv(), to = new float[t.length];
+            for (int q = 0; q < t.length; q += 8) {
+                int[] on = on(islands, t, q);
+                for (int c = q; c < q + 8; c += 2) {
+                    to[c] = (t[c] * WIDE - on[0] + on[4]) / wide;
+                    to[c + 1] = (t[c + 1] * HIGH - on[1] + on[5]) / high;
+                }
+            }
+            pieces.add(new Piece(piece.bone(), piece.points(), piece.normals(), to, piece.rigid()));
+        }
+    }
+
+    /** What the quad at {@code q} covers of the picture, two pixels wider all round: x, y, width, height. */
+    private static int[] covers(float[] t, int q) {
+        float x0 = 9, y0 = 9, x1 = -9, y1 = -9;
+        for (int c = q; c < q + 8; c += 2) {
+            x0 = Math.min(x0, t[c]);
+            x1 = Math.max(x1, t[c]);
+            y0 = Math.min(y0, t[c + 1]);
+            y1 = Math.max(y1, t[c + 1]);
+        }
+        int x = Math.max(0, (int) Math.floor(x0 * WIDE) - 2), y = Math.max(0, (int) Math.floor(y0 * HIGH) - 2);
+        return new int[] {x, y, Math.min(WIDE, (int) Math.ceil(x1 * WIDE) + 2) - x, Math.min(HIGH, (int) Math.ceil(y1 * HIGH) + 2) - y, 0, 0};
+    }
+
+    private static List<int[]> islands(List<Piece> pieces) {
+        List<int[]> out = new ArrayList<>();
+        for (Piece piece : pieces) {
+            for (int q = 0; q < piece.uv().length; q += 8) {
+                int[] add = covers(piece.uv(), q);
+                for (boolean grown = true; grown; ) { // one that touches another becomes one with it
+                    grown = false;
+                    for (int i = out.size() - 1; i >= 0; i--) {
+                        int[] o = out.get(i);
+                        if (o[0] < add[0] + add[2] && add[0] < o[0] + o[2] && o[1] < add[1] + add[3] && add[1] < o[1] + o[3]) {
+                            out.remove(i);
+                            int x = Math.min(o[0], add[0]), y = Math.min(o[1], add[1]);
+                            add = new int[] {x, y, Math.max(o[0] + o[2], add[0] + add[2]) - x, Math.max(o[1] + o[3], add[1] + add[3]) - y, 0, 0};
+                            grown = true;
+                        }
+                    }
+                }
+                out.add(add);
+            }
+        }
+        return out;
+    }
+
+    private static int[] on(List<int[]> islands, float[] t, int q) {
+        int[] c = covers(t, q);
+        for (int[] o : islands) {
+            if (c[0] >= o[0] && c[1] >= o[1] && c[0] + c[2] <= o[0] + o[2] && c[1] + c[3] <= o[1] + o[3]) {
+                return o;
+            }
+        }
+        throw new IllegalStateException();
+    }
+
+    /** Lays them side by side, the tallest first, in the width that takes least room. */
+    private static int[] pack(List<int[]> islands) {
+        islands.sort(java.util.Comparator.comparingInt((int[] o) -> -o[3]).thenComparingInt(o -> -o[2]));
+        int least = Integer.MAX_VALUE, best = WIDE, widest = islands.stream().mapToInt(o -> o[2]).max().orElse(1);
+        for (int wide = widest; wide <= WIDE; wide += 16) {
+            int area = lay(islands, wide) * wide;
+            if (area < least) {
+                least = area;
+                best = wide;
+            }
+        }
+        return new int[] {best, Math.max(1, lay(islands, best))};
+    }
+
+    private static int lay(List<int[]> islands, int wide) {
+        int x = 0, y = 0, row = 0;
+        for (int[] o : islands) {
+            if (x + o[2] > wide) {
+                x = 0;
+                y += row;
+                row = 0;
+            }
+            o[4] = x;
+            o[5] = y;
+            x += o[2];
+            row = Math.max(row, o[3]);
+        }
+        return y + row;
     }
 
     static GarmentMesh of(String id) {

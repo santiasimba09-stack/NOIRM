@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.noirm.Noirm;
 import com.noirm.client.SkinComposer;
 import com.noirm.client.creator.Crests;
+import com.noirm.client.speed.Sheet;
 import com.noirm.creator.SkinPaint;
 import com.noirm.creator.Tones;
 import com.noirm.wear.Garment;
@@ -12,7 +13,6 @@ import com.noirm.wear.Patterns;
 import com.noirm.wear.Worn;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 
 import java.io.InputStream;
@@ -28,18 +28,19 @@ import java.util.Map;
 public final class WearTextures {
     /** Pixels to a model pixel. */
     private static final int P = 8, CREST = 64;
-    private static final Map<String, ResourceLocation> PAINTED = cache(240), SKINS = cache(96);
+    private static final Map<String, Sheet.Spot> PAINTED = cache(400, Sheet.Spot::free);
+    private static final Map<String, ResourceLocation> SKINS = cache(96, id -> Minecraft.getInstance().getTextureManager().release(id));
     private static final Map<String, int[]> CRESTS = new HashMap<>();
     private static int counter;
 
     private WearTextures() {}
 
-    private static Map<String, ResourceLocation> cache(int most) {
+    private static <V> Map<String, V> cache(int most, java.util.function.Consumer<V> end) {
         return new LinkedHashMap<>(64, 0.75f, true) {
             @Override
-            protected boolean removeEldestEntry(Map.Entry<String, ResourceLocation> eldest) {
+            protected boolean removeEldestEntry(Map.Entry<String, V> eldest) {
                 if (size() > most) {
-                    Minecraft.getInstance().getTextureManager().release(eldest.getValue());
+                    end.accept(eldest.getValue());
                     return true;
                 }
                 return false;
@@ -47,17 +48,17 @@ public final class WearTextures {
         };
     }
 
-    static ResourceLocation of(Worn worn) {
+    static Sheet.Spot of(Worn worn) {
         return PAINTED.computeIfAbsent(worn.key(), k -> paint(worn, "m", worn.garment().mesh()));
     }
 
     /** Its trim alone, for what is lit from inside. */
-    static ResourceLocation glow(Worn worn) {
+    static Sheet.Spot glow(Worn worn) {
         return PAINTED.computeIfAbsent(worn.key() + "/glow", k -> paint(worn, "m", "2"));
     }
 
     /** The picture of its {@code n}th hanging cloth. */
-    public static ResourceLocation cloth(Worn worn, int n) {
+    public static Sheet.Spot cloth(Worn worn, int n) {
         return PAINTED.computeIfAbsent(worn.key() + "/d" + n, k -> paint(worn, "d" + n, worn.garment().drape().get(n)));
     }
 
@@ -73,10 +74,10 @@ public final class WearTextures {
     }
 
     static void clear() {
-        for (Map<String, ResourceLocation> map : List.of(PAINTED, SKINS)) {
-            map.values().forEach(id -> Minecraft.getInstance().getTextureManager().release(id));
-            map.clear();
-        }
+        PAINTED.values().forEach(Sheet.Spot::free);
+        PAINTED.clear();
+        SKINS.values().forEach(id -> Minecraft.getInstance().getTextureManager().release(id));
+        SKINS.clear();
         CRESTS.clear();
     }
 
@@ -86,7 +87,7 @@ public final class WearTextures {
         return id;
     }
 
-    private static ResourceLocation paint(Worn worn, String picture, String channels) {
+    private static Sheet.Spot paint(Worn worn, String picture, String channels) {
         NativeImage out = null;
         for (int c = 0; c < channels.length(); c++) {
             char channel = channels.charAt(c);
@@ -132,7 +133,16 @@ public final class WearTextures {
                 }
             }
         }
-        return register(new DynamicTexture(out));
+        GarmentMesh mesh = picture.equals("m") ? GarmentMesh.of(worn.garment().id()) : null;
+        if (mesh == null || out.getWidth() != GarmentMesh.WIDE || out.getHeight() != GarmentMesh.HIGH) {
+            return Sheet.keep(out);
+        }
+        Sheet.Spot spot = Sheet.take(mesh.wide, mesh.high); // only what is to be seen of it
+        for (int[] o : mesh.islands) {
+            spot.put(out, o[0], o[1], o[4], o[5], o[2], o[3]);
+        }
+        out.close();
+        return spot;
     }
 
     private static int swap(int rgb) {
