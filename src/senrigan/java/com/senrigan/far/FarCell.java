@@ -215,15 +215,19 @@ public final class FarCell {
         return coarser(was, qx + 2 * qz == 0 ? fine : null, qx + 2 * qz == 1 ? fine : null, qx + 2 * qz == 2 ? fine : null, qx + 2 * qz == 3 ? fine : null);
     }
 
+    /** So many different things in a step of eight blocks are listened to. */
+    private static final int SAY = 5;
+
     /** The same with all four quarters at hand; what is null stays as it was. */
     static FarCell coarser(FarCell was, FarCell a, FarCell b, FarCell c0, FarCell d) {
         Maker m = new Maker();
-        int[] mat = new int[HIGH / 2 + 2], light = new int[mat.length], votes = new int[mat.length], best = new int[mat.length];
+        int[] light = new int[HIGH / 2 + 2], votes = new int[light.length];
+        long[] said = new long[light.length * SAY];
         for (int j = 0; j < SIZE; j++) {
             for (int i = 0; i < SIZE; i++) {
                 FarCell fine = j < 8 ? i < 8 ? a : b : i < 8 ? c0 : d;
                 if (fine != null) {
-                    merge(m, fine, (i & 7) * 2, (j & 7) * 2, mat, light, votes, best);
+                    merge(m, fine, (i & 7) * 2, (j & 7) * 2, said, light, votes);
                 } else if (was != null) {
                     int c = j * SIZE + i;
                     for (int r = was.start[c]; r < was.start[c + 1]; r++) {
@@ -237,7 +241,7 @@ public final class FarCell {
         return m.done();
     }
 
-    private static void merge(Maker m, FarCell f, int x, int z, int[] mat, int[] light, int[] votes, int[] best) {
+    private static void merge(Maker m, FarCell f, int x, int z, long[] said, int[] light, int[] votes) {
         int known = 0, high = 0;
         for (int q = 0; q < 4; q++) {
             int c = (z + (q >> 1)) * SIZE + x + (q & 1);
@@ -249,9 +253,9 @@ public final class FarCell {
         if (known == 0) {
             return;
         }
-        high = Math.min(high, mat.length - 1);
+        high = Math.min(high, light.length - 1);
         Arrays.fill(votes, 0, high + 1, 0);
-        Arrays.fill(best, 0, high + 1, 0);
+        Arrays.fill(said, 0, (high + 1) * SAY, 0);
         Arrays.fill(light, 0, high + 1, 0);
         for (int q = 0; q < 4; q++) {
             int c = (z + (q >> 1)) * SIZE + x + (q & 1);
@@ -263,9 +267,14 @@ public final class FarCell {
                     votes[v]++;
                     // what lies open on top speaks loudest, the dark inside hardly
                     int weight = is == Mats.INSIDE ? 1 : y == top - 1 ? 8 + (y & 1) : 2 + (y & 1);
-                    if (weight > best[v]) {
-                        best[v] = weight;
-                        mat[v] = is;
+                    for (int k = v * SAY, end = k + SAY; k < end; k++) { // what most of it is made of, not what shouts once
+                        if (said[k] == 0) {
+                            said[k] = (long) is << 32 | weight;
+                            break;
+                        } else if ((int) (said[k] >>> 32) == is) {
+                            said[k] += weight;
+                            break;
+                        }
                     }
                     light[v] = Math.max(light[v], l);
                 }
@@ -274,7 +283,13 @@ public final class FarCell {
         int need = Math.max(1, (known * 2 * 3 + 7) / 8);
         for (int v = high - 1; v >= 0; v--) {
             if (votes[v] >= need) {
-                m.add(v, v + 1, mat[v], light[v]);
+                long most = said[v * SAY];
+                for (int k = v * SAY + 1; k < v * SAY + SAY; k++) {
+                    if ((int) said[k] > (int) most) {
+                        most = said[k];
+                    }
+                }
+                m.add(v, v + 1, (int) (most >>> 32), light[v]);
             }
         }
     }

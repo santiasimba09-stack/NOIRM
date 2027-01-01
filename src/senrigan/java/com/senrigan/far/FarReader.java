@@ -125,7 +125,10 @@ public final class FarReader {
             long[] was = read.get(key);
             after = was == null ? 0 : was[0];
         }
-        FarCell[] cells = disk.read(f, after, i -> !closed && !here.holds(rx * 32 + (i & 31), rz * 32 + (i >> 5)));
+        FarCell[] cells = disk.read(f, after, i -> {
+            int x = rx * 32 + (i & 31), z = rz * 32 + (i >> 5);
+            return !closed && (!here.holds(x, z) || !store.knows(x << 4, z << 4)); // (known from disk at least, until the near world stands there)
+        });
         if (closed) {
             return;
         }

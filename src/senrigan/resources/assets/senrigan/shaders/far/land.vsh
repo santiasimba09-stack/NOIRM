@@ -16,6 +16,7 @@ out vec2 spot;
 flat out vec4 sprite;
 flat out vec3 plain;
 flat out vec3 tint;
+flat out vec3 grown;
 flat out vec3 light;
 flat out int fade;
 flat out int kind;
@@ -67,6 +68,7 @@ void main() {
     vec4 p = texelFetch(Mats, m + 2), t = texelFetch(Mats, m + 4);
     plain = p.rgb;
     tint = t.rgb;
+    grown = kind == 2 ? texelFetch(Mats, mat * 6 + 2).rgb : plain;
     glow = max(glow, int(p.a + 0.5));
     light = texture(Lightmap, vec2((float(glow) + 0.5) / 16.0, 0.97)).rgb * SHADE[side] * (1.0 + 0.16 * dot(WAY[side], Sun));
     if (p.a > 6.5) {

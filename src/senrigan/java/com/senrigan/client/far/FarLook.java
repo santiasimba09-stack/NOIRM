@@ -77,7 +77,7 @@ final class FarLook {
         BlockState s = m.block().defaultBlockState();
         TextureAtlasSprite[] sprites = new TextureAtlasSprite[2];
         int[] tints = {-1, -1};
-        int kind = 0;
+        int kind = m.block() == Blocks.GRASS_BLOCK ? 2 : 0;
         Biome biome = m.biome().isEmpty() ? null : level.registryAccess().registryOrThrow(Registries.BIOME).get(ResourceLocation.tryParse(m.biome()));
         if (m.block() instanceof LiquidBlock) {
             boolean water = m.block() == Blocks.WATER;

@@ -29,7 +29,7 @@ public final class FarSeen {
         sky = new DataLayer[sections.length];
         lamps = new DataLayer[sections.length];
         kept = null;
-        boolean dark = !level.dimensionType().hasSkyLight();
+        boolean dark = skyless = !level.dimensionType().hasSkyLight();
         var skies = level.getLightEngine().getLayerListener(LightLayer.SKY);
         var blocks = level.getLightEngine().getLayerListener(LightLayer.BLOCK);
         for (int i = 0; i < sections.length; i++) {
@@ -62,7 +62,9 @@ public final class FarSeen {
     private int top = -1;
     /** No daylight was written down: whatever lies under the highest block counts as closed. */
     private boolean unlit;
-    private final int[] tops = new int[256];
+    /** A world without a sky. */
+    private boolean skyless;
+    private final int[] tops = new int[256], lows = new int[256];
 
     /** Light from the sky; above the last piece the game keeps light for, it is day. */
     private boolean open(int x, int y, int z) {
@@ -71,7 +73,7 @@ public final class FarSeen {
             return true;
         }
         if (unlit) {
-            return y > tops[z << 4 | x];
+            return y > lows[z << 4 | x];
         }
         DataLayer l = sky[s];
         return l == null ? s > top : l.get(x, y & 15, z) > 0;
@@ -128,13 +130,43 @@ public final class FarSeen {
             }
             tops[k] = y;
         }
+        if (!lit()) {
+            if (kept == null) {
+                return null; // left before its light had come: what is known of it is better than this
+            }
+            unlit = true;
+            for (int k = 0; k < 256; k++) { // then it is taken for day down to the lowest top near by: under a crown, not in a cave
+                int low = tops[k];
+                for (int z = Math.max(0, (k >> 4) - 3); z <= Math.min(15, (k >> 4) + 3); z++) {
+                    for (int x = Math.max(0, (k & 15) - 3); x <= Math.min(15, (k & 15) + 3); x++) {
+                        low = Math.min(low, tops[z * 16 + x]);
+                    }
+                }
+                lows[k] = low;
+            }
+        }
+        // how far down daylight reaches beside each column: everything above that may be seen from the side
+        int[] floors = new int[256];
+        for (int k = 0; k < 256; k++) {
+            int x = k & 15, z = k >> 4, low = tops[k] + 1;
+            for (int y = tops[k]; y >= (unlit ? lows[k] : 0); y--) {
+                if (!unlit && sky[y >> 4] == null) {
+                    if (y >> 4 <= top) {
+                        y &= ~15; // no light at all in these sixteen
+                    }
+                } else if (open(x, y, z) && Mats.of(at(x, y, z), 0) == Mats.NONE) {
+                    low = y;
+                }
+            }
+            floors[k] = low;
+        }
         for (int z = 0; z < 16; z++) {
             for (int x = 0; x < 16; x++) {
-                int k = z * 16 + x, y = tops[k], least = y;
-                least = Math.min(least, Math.min(x > 0 ? tops[k - 1] : y - 2, x < 15 ? tops[k + 1] : y - 2));
-                least = Math.min(least, Math.min(z > 0 ? tops[k - 16] : y - 2, z < 15 ? tops[k + 16] : y - 2)) - 2;
+                int k = z * 16 + x, y = tops[k], low = Math.min(y - 2, floors[k]);
+                low = Math.min(low, Math.min(x > 0 ? floors[k - 1] : low, x < 15 ? floors[k + 1] : low));
+                low = Math.min(low, Math.min(z > 0 ? floors[k - 16] : low, z < 15 ? floors[k + 16] : low)) - 1;
                 int biome = 0, quart = -1, closed = 0;
-                for (; y >= 0; y--) {
+                for (; y >= Math.max(0, low); y--) {
                     if (y >> 2 != quart) {
                         quart = y >> 2;
                         biome = biome(x, y, z);
@@ -153,10 +185,7 @@ public final class FarSeen {
                         mat = Mats.INSIDE;
                     }
                     closed++;
-                    if (y <= least && closed > 3 && !below(x, y, z)) {
-                        break;
-                    }
-                    m.add(y + shift, y + 1 + shift, closed > 6 && y < least ? Mats.INSIDE : mat, light(x, y, z));
+                    m.add(y + shift, y + 1 + shift, closed > 3 && !bare(x, y, z) ? Mats.INSIDE : mat, light(x, y, z));
                 }
                 m.add(0, y + 1 + shift, Mats.INSIDE, 0);
                 m.next();
@@ -165,14 +194,24 @@ public final class FarSeen {
         return m.done();
     }
 
-    /** Whether daylight falls somewhere in the next 24 blocks down: under a bridge, an arch, a tree. */
-    private boolean below(int x, int y, int z) {
-        for (int d = 1; d <= 24 && y - d >= 0; d += 2) {
-            if (open(x, y - d, z) && !at(x, y - d, z).canOcclude()) {
-                return true;
+    /** Whether day lies on top of it, as it does on all land whose light is worked out. */
+    private boolean lit() {
+        int dark = 0;
+        for (int k = 5; k < 256; k += 13) {
+            if (!open(k & 15, tops[k] + 1, k >> 4)) {
+                dark++;
             }
         }
-        return false;
+        return !unlit && dark < 4 && (top >= 0 || kept == null && skyless);
+    }
+
+    /** Whether one of its sides can be seen: a trunk under its crown, a pillar under a roof. At the edge of the chunk nobody knows. */
+    private boolean bare(int x, int y, int z) {
+        return x == 0 || x == 15 || z == 0 || z == 15 || free(x - 1, y, z) || free(x + 1, y, z) || free(x, y, z - 1) || free(x, y, z + 1);
+    }
+
+    private boolean free(int x, int y, int z) {
+        return Mats.of(at(x, y, z), 0) == Mats.NONE;
     }
 
     /** Lamplight on a block, in few steps so that faces stay large. */

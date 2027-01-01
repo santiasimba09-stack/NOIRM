@@ -175,7 +175,7 @@ void main() {
     float broad = 1.0 + dist / 2500.0;
     float ribbon = fbm(w / (1300.0 * broad) + vec2(Time * 0.004, 0.0)) * smoothstep(150.0, 70.0, high) * smoothstep(300.0, 2400.0, dist);
     float thick = Air.x * dist * (0.35 + 0.65 * clamp(along, 0.0, 3.0)) + Air.z * ribbon * smoothstep(0.38, 0.72, fbm(w / (700.0 * broad) + 3.0));
-    float haze = 1.0 - exp(-thick);
+    float haze = 1.0 - exp(-thick) * (1.0 - 0.20 * (1.0 - exp(-max(dist - 250.0, 0.0) / 900.0))); // the first kilometre already has air in it
     vec3 air = mix(Haze, Glow, pow(max(dot(way, Sun), 0.0), 6.0) * 0.7);
     c = mix(c, air, haze);
     c = mix(c, Haze, smoothstep(Fog.x, Fog.y, max(length(rel.xz), abs(rel.y))));

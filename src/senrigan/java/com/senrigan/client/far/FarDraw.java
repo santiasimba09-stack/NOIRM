@@ -60,6 +60,8 @@ final class FarDraw {
     private final IntBuffer counts = MemoryUtil.memAllocInt(MOST), bases = MemoryUtil.memAllocInt(MOST);
     private final PointerBuffer zeros = MemoryUtil.memCallocPointer(MOST);
     private final ByteBuffer squares = MemoryUtil.memCalloc(SQUARE * SQUARE);
+    /** Whether {@link #squares} has changed since the card last saw it. */
+    boolean moved = true;
     private int last;
     private final Vector4f[] planes = new Vector4f[4];
     private double ex, ey, ez;
@@ -275,8 +277,11 @@ final class FarDraw {
             GlStateManager._bindTexture(lightmap());
             GlStateManager._activeTexture(GL13.GL_TEXTURE5);
             GlStateManager._bindTexture(near);
-            unpack();
-            GL11.glTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, SQUARE, SQUARE, GL30.GL_RED_INTEGER, GL11.GL_UNSIGNED_BYTE, squares);
+            if (moved) { // only when a chunk came or went
+                moved = false;
+                unpack();
+                GL11.glTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, SQUARE, SQUARE, GL30.GL_RED_INTEGER, GL11.GL_UNSIGNED_BYTE, squares);
+            }
             number(land, "Faces", 0);
             number(land, "Cubes", 1);
             number(land, "Mats", 2);

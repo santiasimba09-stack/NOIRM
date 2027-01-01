@@ -238,11 +238,11 @@ public final class FarDisk implements AutoCloseable {
         }
     }
 
-    /** A block as the game writes it down: its name and how it stands. What is no longer in the game is stone. */
+    /** A block as the game writes it down: its name and how it stands. What is no longer in the game is air, as the game itself has it. */
     private BlockState state(int from) {
         int back = at;
         at = from;
-        BlockState s = Blocks.STONE.defaultBlockState();
+        BlockState s = Blocks.AIR.defaultBlockState();
         int properties = -1;
         for (int t; (t = data[at++]) != 0; ) {
             int name = at;

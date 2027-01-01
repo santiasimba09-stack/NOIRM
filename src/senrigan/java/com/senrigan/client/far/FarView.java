@@ -161,7 +161,7 @@ public final class FarView {
     }
 
     /** The chunks that are here now. */
-    private static final Map<Long, LevelChunk> HERE = new HashMap<>();
+    private static final Map<Long, LevelChunk> HERE = new ConcurrentHashMap<>();
     private static LevelAccessor hereOf;
 
     @SubscribeEvent
@@ -279,6 +279,7 @@ public final class FarView {
     private static final float[] NEAR = new float[FarDraw.SQUARE * FarDraw.SQUARE];
     private static final int NOWHERE = 99_999_999;
     private static int nearX = NOWHERE, nearZ, nearR;
+    private static double eyeY, deep;
 
     /**
      * A chunk has taken over when it is there and drawn; it melts in over half a second. Only the squares round the near world are looked at,
@@ -296,10 +297,13 @@ public final class FarView {
                 }
                 out.put(k, (byte) (int) (NEAR[k] * 255));
             }
+            draw.moved = true;
         }
         nearX = cx;
         nearZ = cz;
         nearR = r;
+        eyeY = eye.y;
+        deep = r * 16 - 20;
         int turn = (int) (world.getGameTime() & 7), reach = Math.min(63, r + 3);
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int dz = -reach; dz <= reach; dz++) {
@@ -313,6 +317,7 @@ public final class FarView {
                 float now = there ? Math.min(1, was + .1f) : far > (r + 1) * (r + 1) ? 0 : Math.max(0, was - .25f);
                 if (now != was) {
                     NEAR[k] = now;
+                    draw.moved = true;
                     out.put(k, (byte) (int) (now * 255));
                 }
             }
@@ -324,11 +329,22 @@ public final class FarView {
         if (chunk == null) {
             return false;
         }
-        for (int p = 0; p < 5; p++) { // the corners and the middle: a slope lies in several sections
-            int px = p == 4 ? 8 : (p & 1) * 15, pz = p == 4 ? 8 : (p >> 1) * 15;
-            at.set((x << 4) + px, Math.max(world.getMinBuildHeight(), chunk.getHeight(Heightmap.Types.WORLD_SURFACE, px, pz)), (z << 4) + pz);
+        int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
+        for (int p = 0; p < 16; p++) {
+            int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, (p & 3) * 5, (p >> 2) * 5);
+            low = Math.min(low, top);
+            high = Math.max(high, top);
+        }
+        if (Math.abs(low - eyeY) > deep) {
+            return false; // speed mods leave out what lies farther below than you can see ahead
+        }
+        for (int y = Math.max(world.getMinBuildHeight(), low); ; y += 16) { // every height the surface runs through
+            at.set((x << 4) + 8, Math.min(y, high), (z << 4) + 8);
             if (!mc.levelRenderer.isChunkCompiled(at)) {
                 return false;
+            }
+            if (y >= high) {
+                break;
             }
         }
         return true;

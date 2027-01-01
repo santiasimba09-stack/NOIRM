@@ -14,6 +14,7 @@ in vec2 spot;
 flat in vec4 sprite;
 flat in vec3 plain;
 flat in vec3 tint;
+flat in vec3 grown;    // the colour of its top, for the sides of grass
 flat in vec3 light;
 flat in int fade;
 flat in int kind;
@@ -70,6 +71,7 @@ void main() {
         vec3 close = t.a < 0.4 ? plain * 0.55 : t.rgb * tint;
         c = mix(close, plain, smoothstep(500.0, 1100.0, dist));
     }
+    if (kind == 2 && side > 1) c = mix(c, grown * 0.86, 0.72 * smoothstep(160.0, 700.0, dist)); // grass grows over the edge of every step: from afar a slope is green
     // no two patches of far ground are quite the same
     vec2 w = vec2(Eye.xz & 65535) + EyePart.xz + rel.xz;
     float patches = noise(w / 37.0) * 0.6 + noise(w / 151.0) * 0.4;
