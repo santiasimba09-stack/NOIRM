@@ -12,6 +12,7 @@ import com.senrigan.atlas.Planner;
 import com.senrigan.atlas.Region;
 import com.senrigan.atlas.Wonder;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -71,22 +72,54 @@ public final class AtlasMap extends LandMap {
         });
     }
 
-    private final ThreadLocal<Tile> last = new ThreadLocal<>();
+    /** Each thread's last tile; weakly, so a sleeping worker doesn't hold on to one that was let go. */
+    private final ThreadLocal<WeakReference<Tile>> last = new ThreadLocal<>();
+
+    /** Seconds, told by {@link #breathe}. */
+    static int now;
+    /** A tile nobody asked for in this many seconds is let go; it is worked out again the same when somebody comes back. */
+    private static final int IDLE = 150;
+
+    /** Every tick, on any side: lets go of tiles nobody needs (they take 20 MB each). */
+    public static void breathe() {
+        int t = (int) (System.nanoTime() / 1_000_000_000L);
+        if (t == now) {
+            return;
+        }
+        now = t;
+        if (t % 10 != 0) {
+            return;
+        }
+        synchronized (MAPS) {
+            for (AtlasMap map : MAPS.values()) {
+                if (map.tiles.values().removeIf(f -> f.isDone() && !f.isCompletedExceptionally() && t - f.join().used > IDLE) && map.tiles.isEmpty()) {
+                    java.util.Arrays.fill(map.kept, null);
+                }
+            }
+        }
+    }
 
     /** The tile holding a block; waits for it the first time. */
     public Tile tileAt(int x, int z) {
-        Tile t = last.get();
+        WeakReference<Tile> w = last.get();
+        Tile t = w == null ? null : w.get();
         if (t != null && x >= t.ox && z >= t.oz && x < t.ox + Atlas.SIZE && z < t.oz + Atlas.SIZE) {
+            if (t.used != now) {
+                t.used = now;
+            }
             return t;
         }
         t = ask(tile(x), tile(z)).join();
-        last.set(t);
+        t.used = now;
+        last.set(new WeakReference<>(t));
         return t;
     }
 
     /** The tile a land lies in. */
     public Tile tileOf(long land) {
-        return ask((int) (land >>> 40) - 0x4000, (int) (land >>> 16 & 0xFFFFFF) - 0x4000).join();
+        Tile t = ask((int) (land >>> 40) - 0x4000, (int) (land >>> 16 & 0xFFFFFF) - 0x4000).join();
+        t.used = now;
+        return t;
     }
 
     /** Whether the tile holding a block is worked out already; asks for it when it isn't. */
@@ -107,13 +140,14 @@ public final class AtlasMap extends LandMap {
 
     // ================================================================ columns
 
-    private static final int KEPT = 4096;
-    private final ThreadLocal<Spot[]> kept = ThreadLocal.withInitial(() -> new Spot[KEPT]);
+    private static final int KEPT = 1 << 15;
+    /** Shared by all threads: a spot never changes once made, so at worst two threads make the same one. */
+    private final Spot[] kept = new Spot[KEPT];
     private final ThreadLocal<Ground.Spot> scratch = ThreadLocal.withInitial(Ground.Spot::new);
 
     @Override
     public Spot column(int x, int z) {
-        Spot[] cache = kept.get();
+        Spot[] cache = kept;
         int h = x * 0x9E3779B1 ^ z * 0x85EBCA77, k = (h ^ h >>> 15) & KEPT - 1;
         Spot s = cache[k];
         if (s == null || s.x != x || s.z != z) {
@@ -208,8 +242,7 @@ public final class AtlasMap extends LandMap {
 
     @Override
     public LandKind kindOf(long land) {
-        int tx = (int) (land >>> 40) - 0x4000, tz = (int) (land >>> 16 & 0xFFFFFF) - 0x4000;
-        return ask(tx, tz).join().atlas.regions[(int) (land & 0xFFFF)].kind;
+        return tileOf(land).atlas.regions[(int) (land & 0xFFFF)].kind;
     }
 
     @Override
@@ -249,8 +282,7 @@ public final class AtlasMap extends LandMap {
 
         @Override
         public Settlement capital(long land) {
-            Tile t = map.ask((int) (land >>> 40) - 0x4000, (int) (land >>> 16 & 0xFFFFFF) - 0x4000).join();
-            return t.plan.capitals[(int) (land & 0xFFFF)];
+            return map.tileOf(land).plan.capitals[(int) (land & 0xFFFF)];
         }
 
         @Override

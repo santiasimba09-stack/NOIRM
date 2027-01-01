@@ -17,14 +17,20 @@ public final class Mesher {
 
     /** The faces of a tile, sorted by cube (from the bottom up) and then by side. */
     public static final class Mesh {
-        public final FarTile tile;
-        public final long[] faces;
+        /** The tile's level and place, and the lowest and highest step seen in it (the tile itself isn't kept). */
+        public final int level, x, z, bottom, top;
+        /** Null once they are on the card: thousands of tiles stay, and nobody reads them again. */
+        public long[] faces;
         /** Lowest cube, how many, and where each cube's sides begin in {@link #faces} (one more at the end). */
         public final int low, cubes;
         public final int[] first;
 
         Mesh(FarTile tile, long[] faces, int low, int cubes, int[] first) {
-            this.tile = tile;
+            level = tile.level;
+            x = tile.x;
+            z = tile.z;
+            bottom = tile.low;
+            top = tile.high;
             this.faces = faces;
             this.low = low;
             this.cubes = cubes;

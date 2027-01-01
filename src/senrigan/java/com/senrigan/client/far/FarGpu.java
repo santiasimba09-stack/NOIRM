@@ -121,11 +121,11 @@ final class FarGpu {
         }
         used += need;
         int[] own = new int[m.cubes];
-        int step = 1 << m.tile.level, span = 32 * step;
+        int step = 1 << m.level, span = 32 * step;
         GL15.glBindBuffer(GL31.GL_TEXTURE_BUFFER, cubes);
         for (int i = 0; i < own.length; i++) {
             own[i] = spare[--spares];
-            place(own[i], m.tile.x * span, com.senrigan.far.FarTile.BOTTOM + (m.low + i) * span, m.tile.z * span, m.tile.level, 0);
+            place(own[i], m.x * span, com.senrigan.far.FarTile.BOTTOM + (m.low + i) * span, m.z * span, m.level, 0);
         }
         if (scratch.capacity() < m.faces.length) {
             scratch = MemoryUtil.memRealloc(scratch, m.faces.length * 2);
@@ -140,6 +140,7 @@ final class FarGpu {
         GL15.glBindBuffer(GL31.GL_TEXTURE_BUFFER, faces);
         GL15.glBufferSubData(GL31.GL_TEXTURE_BUFFER, at * 8L, scratch.flip());
         GL15.glBindBuffer(GL31.GL_TEXTURE_BUFFER, 0);
+        m.faces = null;
         return new Piece(m, at, need, own);
     }
 
@@ -151,10 +152,10 @@ final class FarGpu {
 
     /** How much of a tile shows: 0 all of it, 1 to 63 melting in, 65 to 127 melting out. */
     void fade(Piece p, int fade) {
-        int step = 1 << p.mesh.tile.level, span = 32 * step;
+        int step = 1 << p.mesh.level, span = 32 * step;
         GL15.glBindBuffer(GL31.GL_TEXTURE_BUFFER, cubes);
         for (int i = 0; i < p.cubes.length; i++) {
-            place(p.cubes[i], p.mesh.tile.x * span, com.senrigan.far.FarTile.BOTTOM + (p.mesh.low + i) * span, p.mesh.tile.z * span, p.mesh.tile.level, fade);
+            place(p.cubes[i], p.mesh.x * span, com.senrigan.far.FarTile.BOTTOM + (p.mesh.low + i) * span, p.mesh.z * span, p.mesh.level, fade);
         }
         GL15.glBindBuffer(GL31.GL_TEXTURE_BUFFER, 0);
     }

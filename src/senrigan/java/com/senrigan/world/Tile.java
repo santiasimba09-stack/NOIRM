@@ -25,6 +25,8 @@ public final class Tile {
     static final int ROAD_REACH = 44;
 
     public final Atlas atlas;
+    /** When somebody last asked for it ({@link AtlasMap#now}); any thread, and a late write does no harm. */
+    int used = AtlasMap.now;
     public final Ground ground;
     public final Planner plan;
     public final int ox, oz;

@@ -99,6 +99,7 @@ public final class FarView {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
+        com.senrigan.world.AtlasMap.breathe();
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != world || world != null && range() == 0 && tree != null) {
             stop();

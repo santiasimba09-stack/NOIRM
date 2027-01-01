@@ -122,6 +122,7 @@ public final class InkMesh {
             buffer.bind();
             buffer.upload(out.end());
             VertexBuffer.unbind();
+            data = null; // it lives on the card from now on
         }
         return buffer;
     }

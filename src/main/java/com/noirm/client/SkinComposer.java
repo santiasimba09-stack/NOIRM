@@ -16,10 +16,16 @@ import org.lwjgl.opengl.GL12;
 import org.lwjgl.system.MemoryUtil;
 
 import java.io.InputStream;
+import java.lang.ref.WeakReference;
+import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.zip.DataFormatException;
+import java.util.zip.Deflater;
+import java.util.zip.Inflater;
 
 /**
  * Loads the skin part images and puts painted skins ({@link SkinPaint}) on the graphics card, for {@link PlayerSkins} and
@@ -28,7 +34,7 @@ import java.util.Optional;
  */
 public final class SkinComposer {
     private static final String LOOK = "textures/entity/look/";
-    private static final Map<String, Optional<SkinPaint.Part>> PARTS = new HashMap<>();
+    private static final Map<String, Optional<Packed>> PARTS = new HashMap<>();
     private static IntBuffer sending;
 
     private SkinComposer() {}
@@ -36,6 +42,56 @@ public final class SkinComposer {
     /** Paints somebody (any thread; takes a few milliseconds). */
     static SkinPaint.Skin paint(Portrait who) {
         return SkinPaint.paint(who, SkinComposer::part);
+    }
+
+    /** A part picture kept small: nearly all of it is empty, and it is only read while somebody is painted. */
+    private static final class Packed {
+        private final int x, y, w, h;
+        private final byte[] bytes;
+        private WeakReference<SkinPaint.Part> open;
+
+        Packed(SkinPaint.Part part) {
+            x = part.x();
+            y = part.y();
+            w = part.w();
+            h = part.h();
+            ByteBuffer raw = ByteBuffer.allocate(w * h * 4);
+            raw.asIntBuffer().put(part.argb());
+            Deflater d = new Deflater(Deflater.BEST_SPEED);
+            d.setInput(raw.array());
+            d.finish();
+            byte[] out = new byte[raw.capacity() + 1024];
+            int n = 0;
+            while (!d.finished()) {
+                n += d.deflate(out, n, out.length - n);
+            }
+            d.end();
+            bytes = Arrays.copyOf(out, n);
+            open = new WeakReference<>(part);
+        }
+
+        SkinPaint.Part open() {
+            SkinPaint.Part part = open.get();
+            if (part == null) {
+                ByteBuffer raw = ByteBuffer.allocate(w * h * 4);
+                Inflater i = new Inflater();
+                i.setInput(bytes);
+                try {
+                    int n = 0, got;
+                    while (n < raw.capacity() && (got = i.inflate(raw.array(), n, raw.capacity() - n)) > 0) {
+                        n += got;
+                    }
+                } catch (DataFormatException e) {
+                    throw new IllegalStateException(e); // our own bytes
+                } finally {
+                    i.end();
+                }
+                int[] argb = new int[w * h];
+                raw.asIntBuffer().get(argb);
+                open = new WeakReference<>(part = new SkinPaint.Part(x, y, w, h, argb));
+            }
+            return part;
+        }
     }
 
     private static synchronized SkinPaint.Part part(String name) {
@@ -52,12 +108,12 @@ public final class SkinComposer {
                     int c = argb[i];
                     argb[i] = c & 0xFF00FF00 | (c & 0xFF) << 16 | c >> 16 & 0xFF;
                 }
-                return argb.length == SkinPaint.SIZE * SkinPaint.SIZE ? Optional.of(SkinPaint.Part.crop(argb)) : Optional.empty();
+                return argb.length == SkinPaint.SIZE * SkinPaint.SIZE ? Optional.of(new Packed(SkinPaint.Part.crop(argb))) : Optional.empty();
             } catch (Exception e) {
                 Noirm.LOGGER.warn("Could not read skin part {}", id, e);
                 return Optional.empty();
             }
-        }).orElse(null);
+        }).map(Packed::open).orElse(null);
     }
 
     /** Only what somebody wears, for a body whose skin we don't paint; put on the card. */

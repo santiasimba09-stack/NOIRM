@@ -268,8 +268,8 @@ final class FarTree {
             }
             n.piece = p;
             n.fade = 0;
-            n.low = FarTile.BOTTOM + (m.mesh.tile.low << n.level);
-            n.high = FarTile.BOTTOM + (m.mesh.tile.high << n.level);
+            n.low = FarTile.BOTTOM + (m.mesh.bottom << n.level);
+            n.high = FarTile.BOTTOM + (m.mesh.top << n.level);
             n.state = READY;
         }
     }

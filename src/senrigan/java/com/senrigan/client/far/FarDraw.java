@@ -176,8 +176,8 @@ final class FarDraw {
     /** Puts the sides of a tile that can face the eye on the list. Returns how many faces that is. */
     int add(FarGpu.Piece p, double cx, double cy, double cz) {
         Mesher.Mesh m = p.mesh;
-        int span = 32 << m.tile.level, n = 0;
-        double x = m.tile.x * (double) span, z = m.tile.z * (double) span;
+        int span = 32 << m.level, n = 0;
+        double x = m.x * (double) span, z = m.z * (double) span;
         for (int c = 0; c < m.cubes; c++) {
             double y = com.senrigan.far.FarTile.BOTTOM + (m.low + c) * (double) span;
             for (int side = 0; side < Mesher.SIDES; side++) {

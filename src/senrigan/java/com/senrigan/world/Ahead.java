@@ -245,6 +245,7 @@ public final class Ahead {
 
     @SubscribeEvent
     public static void tick(TickEvent.ServerTickEvent event) {
+        AtlasMap.breathe();
         if (event.phase != TickEvent.Phase.END || !here(event.getServer())) {
             return;
         }
