@@ -87,30 +87,42 @@ final class Flow {
                 push(q, Math.max(cur, (int) ((h[q] - sea) * PER)));
             }
         }
-        // The steepest way down instead of the first one found, wherever there is one.
-        for (int c = 0; c < count; c++) {
-            int k = order[c];
-            if (to[k] == k) {
+        // The steepest way down instead of the first one found, wherever there is one. (Each cell looks at heights only, so many can look at once.)
+        int[] level = new int[h.length];
+        java.util.stream.IntStream.range(0, n).parallel().forEach(j -> {
+            for (int k = j * n; k < (j + 1) * n; k++) {
+                level[k] = rank(h[k], sea);
+            }
+        });
+        int part = 1 << 14;
+        java.util.stream.IntStream.range(0, (count + part - 1) / part).parallel().forEach(p -> {
+            for (int c = p * part, end = Math.min(count, c + part); c < end; c++) {
+                steepest(h, level, order[c]);
+            }
+        });
+    }
+
+    private void steepest(float[] h, int[] level, int k) {
+        if (to[k] == k) {
+            return;
+        }
+        int x = k % n, z = k / n, best = to[k], mine = level[k];
+        float high = h[k], len = far[k], steep = (high - h[best]) / len;
+        for (int d = 0; d < 8; d++) {
+            int i = x + DX[d], j = z + DZ[d];
+            if (i < 0 || j < 0 || i >= n || j >= n) {
                 continue;
             }
-            int x = k % n, z = k / n, best = to[k];
-            float steep = (h[k] - h[best]) / far[k], len = far[k];
-            for (int d = 0; d < 8; d++) {
-                int i = x + DX[d], j = z + DZ[d];
-                if (i < 0 || j < 0 || i >= n || j >= n) {
-                    continue;
-                }
-                int q = j * n + i;
-                float l = d < 4 ? 1 : 1.4142f, s = (h[k] - h[q]) / l;
-                if (s > steep + 1e-4f && rank(h[q], sea) < rank(h[k], sea)) {
-                    steep = s;
-                    best = q;
-                    len = l;
-                }
+            int q = j * n + i;
+            float l = d < 4 ? 1 : 1.4142f, s = (high - h[q]) / l;
+            if (s > steep + 1e-4f && level[q] < mine) {
+                steep = s;
+                best = q;
+                len = l;
             }
-            to[k] = best;
-            far[k] = len;
         }
+        to[k] = best;
+        far[k] = len;
     }
 
     private static int rank(float h, double sea) {

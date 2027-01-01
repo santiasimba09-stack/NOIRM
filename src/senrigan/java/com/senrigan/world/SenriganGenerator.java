@@ -42,9 +42,12 @@ public final class SenriganGenerator extends LandsChunkGenerator {
     ).apply(i, i.stable(SenriganGenerator::new)));
 
     private final Map<AtlasMap, Builder> builders = new ConcurrentHashMap<>();
+    /** We lay the ores ourselves. */
+    private final boolean lean;
 
     public SenriganGenerator(BiomeSource biomes, Holder<NoiseGeneratorSettings> settings) {
         super(biomes, settings);
+        lean = Lean.make(this);
     }
 
     @Override
@@ -66,20 +69,13 @@ public final class SenriganGenerator extends LandsChunkGenerator {
 
     @Override
     public CompletableFuture<ChunkAccess> fillFromNoise(Executor executor, Blender blender, RandomState random, StructureManager structures, ChunkAccess chunk) {
-        Builder builder = builders.computeIfAbsent(map(random), Builder::new);
-        for (var part : chunk.getSections()) {
-            part.acquire();
-        }
+        Builder builder = builders.computeIfAbsent(map(random), m -> new Builder(m, lean));
         return CompletableFuture.supplyAsync(Util.wrapThreadWithTaskName("wgen_fill_noise", () -> {
             boolean near = structures.startsForStructure(chunk.getPos(), s -> s.terrainAdaptation() != net.minecraft.world.level.levelgen.structure.TerrainAdjustment.NONE).size() > 0;
             builder.build(chunk, near ? Beardifier.forStructuresInChunk(structures, chunk.getPos()) : null, near,
                     structures.startsForStructure(chunk.getPos(), s -> s.step() == GenerationStep.Decoration.SURFACE_STRUCTURES).size() > 0);
             return chunk;
-        }), Util.backgroundExecutor()).whenCompleteAsync((c, e) -> {
-            for (var part : chunk.getSections()) {
-                part.release();
-            }
-        }, executor);
+        }), Util.backgroundExecutor());
     }
 
     @Override

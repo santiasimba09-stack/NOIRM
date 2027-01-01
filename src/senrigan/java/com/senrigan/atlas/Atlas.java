@@ -14,9 +14,8 @@ public final class Atlas {
 
     public final long seed;
     public final int tx, tz;
-    /** Ground height, how mountainous (0 to 1), how far inland (above 0 is land) and how much water runs through. */
+    /** Ground height, how mountainous (0 to 1), how far inland (above 0 is land). */
     public final float[] height = new float[N * N], rough = new float[N * N], shore = new float[N * N];
-    float[] water;
     char shape;
     public Region[] regions;
     /** How many lands the tile has; the first regions are their hearts, in order. */

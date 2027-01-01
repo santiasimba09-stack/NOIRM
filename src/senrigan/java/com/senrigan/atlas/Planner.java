@@ -24,9 +24,10 @@ public final class Planner {
     private final Rand rand;
     private final long ox, oz;
     /** How hard each cell is to walk (blocks' worth a block), 0 where nobody can; and the water nobody builds on. */
-    private final float[] cost = new float[N * N];
-    private final boolean[] wet = new boolean[N * N];
-    private final byte[] road = new byte[N * N];
+    /** Scratch paper, let go once the plan stands. */
+    private float[] cost = new float[N * N];
+    private boolean[] wet = new boolean[N * N];
+    private byte[] road = new byte[N * N];
 
     public final List<Settlement> places = new ArrayList<>();
     public final List<Way> ways = new ArrayList<>();
@@ -82,6 +83,14 @@ public final class Planner {
         scatter(SettlementRole.OUTPOST, known ? OUTPOST_GAP : 900, 520, .2, outposts);
         roads(towns, outposts);
         places.addAll(outposts);
+        cost = null;
+        wet = null;
+        road = null;
+        dist = null;
+        from = null;
+        mark = null;
+        open = null;
+        island = null;
     }
 
     // ================================================================ the ground, for walkers
@@ -318,12 +327,89 @@ public final class Planner {
 
     // ================================================================ roads
 
-    private final float[] dist = new float[N * N];
-    private final int[] from = new int[N * N];
+    private float[] dist = new float[N * N];
+    private int[] from = new int[N * N];
     private int stamp;
-    private final int[] mark = new int[N * N];
+    private int[] mark = new int[N * N];
+    private Queue open = new Queue();
+    /** Which island each cell a walker can cross belongs to (0: none), so nobody looks for a way where there can't be one. */
+    private int[] island;
+
+    private void islands() {
+        island = new int[N * N];
+        int[] todo = new int[N * N];
+        int id = 0;
+        for (int s = 0; s < N * N; s++) {
+            if (cost[s] == 0 || island[s] != 0) {
+                continue;
+            }
+            int n = 0;
+            island[s] = ++id;
+            todo[n++] = s;
+            while (n > 0) {
+                int k = todo[--n];
+                for (int d = 0; d < 8; d++) {
+                    int q = k + DX[d] + DZ[d] * N;
+                    if (q >= 0 && q < N * N && cost[q] != 0 && island[q] == 0) {
+                        island[q] = id;
+                        todo[n++] = q;
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Lowest number first, in plain arrays. It moves things exactly as {@link java.util.PriorityQueue} does, so that of two equally good ways
+     * the same one wins as in worlds made before there was this.
+     */
+    private static final class Queue {
+        private long[] key = new long[4096];
+        private int[] cell = new int[4096];
+        int size;
+
+        void add(long k, int c) {
+            if (size == key.length) {
+                key = Arrays.copyOf(key, size * 2);
+                cell = Arrays.copyOf(cell, size * 2);
+            }
+            int at = size++;
+            while (at > 0) {
+                int up = at - 1 >>> 1;
+                if (k >= key[up]) {
+                    break;
+                }
+                key[at] = key[up];
+                cell[at] = cell[up];
+                at = up;
+            }
+            key[at] = k;
+            cell[at] = c;
+        }
+
+        int poll() {
+            int first = cell[0], n = --size, half = n >>> 1, at = 0, c = cell[n];
+            long k = key[n];
+            while (at < half) {
+                int down = 2 * at + 1;
+                if (down + 1 < n && key[down] > key[down + 1]) {
+                    down++;
+                }
+                if (k <= key[down]) {
+                    break;
+                }
+                key[at] = key[down];
+                cell[at] = cell[down];
+                at = down;
+            }
+            key[at] = k;
+            cell[at] = c;
+            return first;
+        }
+    }
 
     private void roads(List<Settlement> towns, List<Settlement> outposts) {
+        islands();
         // Highways first: hidden village to hidden village, wherever there's land between them.
         List<Settlement> caps = new ArrayList<>();
         for (Settlement c : capitals) {
@@ -396,16 +482,20 @@ public final class Planner {
     /** The easiest way from a to b (or, without b, to any road), laid as a road where there isn't one yet. False when there's none. */
     private boolean path(Settlement a, Settlement b, int width, double reach) {
         int start = cell(a.x() - ox, a.z() - oz), goal = b == null ? -1 : cell(b.x() - ox, b.z() - oz);
+        if (goal >= 0 && goal != start && !together(start, goal)) {
+            return false;
+        }
         stamp++;
-        java.util.PriorityQueue<long[]> open = new java.util.PriorityQueue<>(java.util.Comparator.comparingLong(q -> q[0]));
+        open.size = 0;
+        float[] height = atlas.height;
         dist[start] = 0;
         from[start] = -1;
         mark[start] = stamp;
-        open.add(new long[] {0, start});
+        open.add(0, start);
         int gx = goal < 0 ? 0 : goal % N, gz = goal < 0 ? 0 : goal / N, end = -1, seen = 0;
         double limit = reach / CELL * 3.2;
-        while (!open.isEmpty() && seen++ < 260000) {
-            int k = (int) open.poll()[1];
+        while (open.size > 0 && seen++ < 260000) {
+            int k = open.poll();
             if (k == goal || goal < 0 && road[k] != 0 && k != start) {
                 end = k;
                 break;
@@ -420,7 +510,7 @@ public final class Planner {
                 if (q < 0 || q >= N * N || cost[q] == 0 || mark[q] == -stamp) {
                     continue;
                 }
-                double rise = Math.abs(atlas.height[q] - atlas.height[k]) / CELL;
+                double rise = Math.abs(height[q] - height[k]) / CELL;
                 double c = (d < 4 ? 1 : 1.4142) * ((cost[q] + cost[k]) * .5 + 40 * rise * rise) * (road[q] != 0 && road[k] != 0 ? .3 : 1);
                 float t = (float) (base + c);
                 if (t > limit) {
@@ -430,8 +520,7 @@ public final class Planner {
                     mark[q] = stamp;
                     dist[q] = t;
                     from[q] = k;
-                    double h = goal < 0 ? 0 : .3 * Math.hypot(q % N - gx, q / N - gz);
-                    open.add(new long[] {(long) ((t + h) * 1000), q});
+                    open.add(goal < 0 ? (long) ((t + 0.) * 1000) : rank(t, q % N - gx, q / N - gz), q);
                 }
             }
         }
@@ -464,6 +553,30 @@ public final class Planner {
             road[cells[j]] = (byte) Math.max(road[cells[j]], width);
         }
         return true;
+    }
+
+    /** Whether a way from a to b can exist at all. A place may itself stand where nobody walks: then what is round it counts. */
+    private boolean together(int a, int b) {
+        if (island[b] == 0) {
+            return false;
+        }
+        if (island[a] != 0) {
+            return island[a] == island[b];
+        }
+        for (int d = 0; d < 8; d++) {
+            int q = a + DX[d] + DZ[d] * N;
+            if (q >= 0 && q < N * N && island[q] == island[b]) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** How promising a cell is. A plain root does unless it lands within a hair of the next number, where the slow exact one decides as it always has. */
+    private static long rank(float t, int dx, int dz) {
+        double v = (t + .3 * Math.sqrt((double) dx * dx + (double) dz * dz)) * 1000;
+        long n = (long) v;
+        return v - n > 1e-6 && v - n < 1 - 1e-6 ? n : (long) ((t + .3 * Math.hypot(dx, dz)) * 1000);
     }
 
     private void lay(int[] cells, int s, int e, int n, Settlement a, Settlement b, int width) {

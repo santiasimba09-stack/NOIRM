@@ -43,6 +43,31 @@ public class Road {
         return Math.sqrt(best);
     }
 
+    /** The pieces of the road that come within {@code reach} of a box: the number each starts at. */
+    int[] pieces(int x0, int z0, int x1, int z1, double reach) {
+        int[] out = new int[8];
+        int n = 0;
+        for (int i = 0; i + 1 < xs.length; i++) {
+            if (Math.max(xs[i], xs[i + 1]) + reach >= x0 && Math.min(xs[i], xs[i + 1]) - reach <= x1
+                    && Math.max(zs[i], zs[i + 1]) + reach >= z0 && Math.min(zs[i], zs[i + 1]) - reach <= z1) {
+                if (n == out.length) {
+                    out = java.util.Arrays.copyOf(out, n * 2);
+                }
+                out[n++] = i;
+            }
+        }
+        return java.util.Arrays.copyOf(out, n);
+    }
+
+    /** Distance from (x, z) to the middle line of some {@link #pieces}. */
+    double distance(double x, double z, int[] pieces) {
+        double best = Double.MAX_VALUE;
+        for (int i : pieces) {
+            best = Math.min(best, segment(x, z, xs[i], zs[i], xs[i + 1], zs[i + 1]));
+        }
+        return Math.sqrt(best);
+    }
+
     /** The point on the road nearest (x, z): {x, z, index of the segment, fraction along it}. */
     public double[] nearest(double x, double z) {
         double best = Double.MAX_VALUE;

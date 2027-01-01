@@ -31,9 +31,17 @@ public final class Builder {
     private final Painter painter;
     private final Flora flora;
     private final Relics relics;
+    /** Lays the ores, one for each thread; null when Minecraft does it. */
+    private final ThreadLocal<Veins> veins;
 
+    /** One that only makes the ground, without ores. */
     public Builder(AtlasMap map) {
+        this(map, false);
+    }
+
+    Builder(AtlasMap map, boolean ores) {
         this.map = map;
+        veins = ores ? ThreadLocal.withInitial(() -> new Veins(Rand.hash(map.seed(), 8, 9, 10))) : null;
         long s = Rand.hash(map.seed(), 5, 6, 7);
         face = new Noise3(s);
         hall = new Noise3(s + 1);
@@ -207,6 +215,9 @@ public final class Builder {
         }
         map.nooks.ground(c);
         map.deeps.dig(c);
+        if (veins != null) {
+            veins.get().draw(c, c.peak());
+        }
         painter.plants(c, slope);
         flora.draw(c);
         for (var w : wonders) {
@@ -215,6 +226,7 @@ public final class Builder {
         map.deeps.build(c);
         map.nooks.build(c);
         heights(c);
+        c.finish();
     }
 
     /** The two height maps world making asks for (vanilla's own way of filling them takes four times as long as all of the above). */

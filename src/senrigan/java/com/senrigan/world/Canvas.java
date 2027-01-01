@@ -16,6 +16,8 @@ public class Canvas {
     public final ChunkAccess chunk;
     public final int x0, z0, x1, z1, low, high;
     private final LevelChunkSection[] parts;
+    /** What is drawn so far, 16 blocks high at a time (null: nothing but air); {@link #finish} hands it to the chunk in one go. */
+    private final BlockState[][] drawn;
     private int peak = -64;
     /** Every chunk's own columns with a rim of {@link Builder#RIM}. */
     final Spot[] spots;
@@ -25,6 +27,7 @@ public class Canvas {
     protected Canvas(int x0, int z0, int x1, int z1, int low, int high, Spot[] spots, int rim) {
         chunk = null;
         parts = null;
+        drawn = null;
         this.spots = spots;
         this.x0 = x0;
         this.z0 = z0;
@@ -46,6 +49,7 @@ public class Canvas {
         low = chunk.getMinBuildHeight();
         high = chunk.getMaxBuildHeight();
         parts = chunk.getSections();
+        drawn = new BlockState[parts.length][];
         rim = Builder.RIM;
         side = Builder.SIDE;
     }
@@ -63,7 +67,38 @@ public class Canvas {
         if (holds(x, y, z)) {
             peak = Math.max(peak, y);
             int k = y - low;
-            parts[k >> 4].setBlockState(x & 15, k & 15, z & 15, s, false);
+            BlockState[] part = drawn[k >> 4];
+            if (part == null) {
+                if (s.isAir()) {
+                    return;
+                }
+                part = drawn[k >> 4] = sheet();
+            }
+            part[(k & 15) << 8 | (z & 15) << 4 | x & 15] = s;
+        }
+    }
+
+    /** Clean sheets, used again and again by the same thread. */
+    private static final ThreadLocal<java.util.ArrayDeque<BlockState[]>> SHEETS = ThreadLocal.withInitial(java.util.ArrayDeque::new);
+
+    private static BlockState[] sheet() {
+        BlockState[] s = SHEETS.get().poll();
+        if (s == null) {
+            s = new BlockState[4096];
+        }
+        java.util.Arrays.fill(s, AIR);
+        return s;
+    }
+
+    /** Gives the chunk what was drawn. Nothing may be drawn after this. */
+    void finish() {
+        Packer packer = Packer.get();
+        for (int i = 0; i < drawn.length; i++) {
+            if (drawn[i] != null) {
+                packer.pack(drawn[i], parts[i]);
+                SHEETS.get().push(drawn[i]);
+                drawn[i] = null;
+            }
         }
     }
 
@@ -77,8 +112,8 @@ public class Canvas {
             return AIR;
         }
         int k = y - low;
-        LevelChunkSection p = parts[k >> 4];
-        return p.hasOnlyAir() ? AIR : p.getBlockState(x & 15, k & 15, z & 15);
+        BlockState[] part = drawn[k >> 4];
+        return part == null ? AIR : part[(k & 15) << 8 | (z & 15) << 4 | x & 15];
     }
 
     /** Puts a block only where there's air, a plant or leaves (what a tree may grow through). */

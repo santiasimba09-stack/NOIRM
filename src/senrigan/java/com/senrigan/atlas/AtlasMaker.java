@@ -138,7 +138,6 @@ final class AtlasMaker {
         river.route(f, SEA);
         river.gather(fine);
         a.rivers = new Rivers(a, river, f, new Rand(Rand.hash(a.seed, a.tx, a.tz, 5)));
-        a.water = river.sum;
     }
 
     // ================================================================ the coast

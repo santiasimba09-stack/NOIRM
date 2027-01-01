@@ -27,11 +27,16 @@ public final class RoadCarver {
     public static void carve(WorldGenLevel level, ChunkAccess chunk, LandMap map) {
         int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
         List<Road> roads = new ArrayList<>();
+        List<int[]> pieces = new ArrayList<>(); // only what can reach this chunk: a road is hundreds of pieces long
         List<Settlement> places = new ArrayList<>();
         for (LandPlan plan : map.plansAround(x0 + 8, z0 + 8)) {
             for (Road r : plan.roads) {
                 if (r.touches(x0, z0, x0 + 15, z0 + 15, 4) && !roads.contains(r)) {
-                    roads.add(r);
+                    int[] near = r.pieces(x0, z0, x0 + 16, z0 + 16, r.width / 2.0 + 1);
+                    if (near.length > 0) {
+                        roads.add(r);
+                        pieces.add(near);
+                    }
                 }
             }
             places.addAll(plan.settlements);
@@ -45,8 +50,9 @@ public final class RoadCarver {
                 int x = x0 + lx, z = z0 + lz;
                 double best = Double.MAX_VALUE;
                 Road on = null;
-                for (Road r : roads) {
-                    double d = r.distance(x + 0.5, z + 0.5) - r.width / 2.0;
+                for (int i = 0; i < roads.size(); i++) {
+                    Road r = roads.get(i);
+                    double d = r.distance(x + 0.5, z + 0.5, pieces.get(i)) - r.width / 2.0;
                     if (d < best) {
                         best = d;
                         on = r;
