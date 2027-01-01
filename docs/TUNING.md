@@ -47,7 +47,7 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | Seasons | `config/senrigan-common.toml` → `seasons.on`, `seasons.days` | Off by default; days one season lasts | 1–200 | restart |
 | Land made ahead of you | same file → `land.ahead`, `land.aheadChunks` | How far beyond your view | 1–48 | restart |
 | Weather: strength, how much flies past, the horizon | `config/senrigan-client.toml` → `weather.strength`, `drift`, `horizon` | 0 none, 1 full (`drift` up to 2) | 0–1; 0–2 | at once |
-| How far you see, how fine, ink, tall mountains | in the game: `/noirm speed` page → "Far view..."; or same file → `far.kilometres`, `fine`, `ink`, `tall` | km (0 = off); widest step in pixels (smaller is finer and heavier); 0–1; 0 = true height | 0–24; 1.5–24; 0–1; 0–4 | at once |
+| How far you see, how fine, ink, tall mountains | in the game: `/noirm speed` page → "Far view..."; or same file → `far.kilometres`, `step`, `ink`, `tall` | km (0 = off); widest step in pixels (2; smaller is finer and heavier); 0–1; 0 = true height | 0–24; 0.75–24; 0–1; 0–4 | at once |
 | Memory and disk of the far view | same file → `far.memory`, `far.disk` | MB of the graphics card; MB per world for what you have seen | 48–1024; 20–20000 | next world opened |
 | The living horizon, how often a far battle | `config/senrigan-common.toml` → `horizon.on`, `horizon.battleMinutes` | On or off; minutes between two | 1–600 | restart |
 | Which jutsu raise a pillar of chakra | `world/GreatPower` → `ARTS` | The list of jutsu | — | code |

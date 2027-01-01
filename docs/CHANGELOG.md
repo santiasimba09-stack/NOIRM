@@ -2,6 +2,30 @@
 
 Newest first. One entry per working session or PR.
 
+## 2027-01-01 — Faster, lighter, and a more real land (= v0.68.0) (branch `claude/project-thread-5to2jb`, PR 72; protocol 81)
+
+The owner asked for everything 8 times faster and a far view better than Voxy. Every number, also where we fell short: `WAVE_HORIZON.md`.
+
+**Speed and memory**
+- **Ninjas cost 1.5 to 3 times less to draw,** the more the further away. They look the same.
+- **The sky and the edge of far land cost about 6 to 9 times less.**
+- **New land is made almost twice as fast,** land maps 2.7 times.
+- **Our mods hold about a fifth of the memory they held** (about 250 MB before, 55 now).
+- **Opening a world:** the long freeze went from 2 seconds to about half a second. Nobody stops the game by walking into view any more.
+
+**The far view**
+- Measured beside Voxy on the same land: about 5 to 8 times fewer corners, a third of the card's memory, a twelfth of the disk. Voxy still shows flowers and vines far out.
+- **Twice as fine as before,** brown trunks, snow on far trees, frozen lakes, no dark lines on far water.
+- **It works in every world now,** and land you have already visited is read from your save.
+
+**The land (new worlds only; old worlds go on exactly as they began)**
+- Mountains worn by water, with higher peaks, valleys and a belt of stones under the snow.
+- Rivers with wide plains, lakes along them, ragged coasts, real beaches, lakes that freeze in the cold.
+- The deep dark lies only under some countries, and its sculk grows in patches.
+- A village you walk towards is built before you can see it.
+
+Tests: `LandMakingGameTests` (old worlds the same to the block, ores and sculk, sections, ice) and `theDiskTellsTheSame`.
+
 ## 2027-01-01 — Chakra and jutsu, drawn again (= v0.67.0) (branch `claude/project-thread-5to2jb`, PR 71; protocol 81)
 
 From the owner's 198 answers. Brief and as built: `WAVE_CHAKRA_LOOKS.md`.

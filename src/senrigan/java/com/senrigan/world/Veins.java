@@ -78,12 +78,9 @@ final class Veins {
         ROCK.put(Blocks.TUFF.defaultBlockState(), TUFF);
     }
 
-    /** Widest a vein reaches from its middle. */
-    private static final int REACH = 13, BOX = 2 * REACH + 2;
     private final long seed;
-    /** Which blocks of the vein in hand are laid already. */
-    private final int[] laid = new int[BOX * BOX * BOX];
-    private int turn;
+    /** By column of the chunk: how far the vein in hand goes down and up there. */
+    private final double[] from = new double[256], to = new double[256];
     private final double[] lumps = new double[64 * 4];
     /** The numbers of what is being laid. */
     private char stone, slate;
@@ -101,6 +98,8 @@ final class Veins {
 
     Veins(long seed) {
         this.seed = seed;
+        Arrays.fill(from, Double.MAX_VALUE);
+        Arrays.fill(to, -Double.MAX_VALUE);
     }
 
     /** @param top the highest ground in the chunk */
@@ -141,44 +140,61 @@ final class Veins {
         double y0 = y + r.below(3) - 2, y1 = y + r.below(3) - 2;
         int n = v.size;
         double[] fat = FAT[n];
+        double wide = (n / 8.0 + 1) / 2, along = Math.abs(sx) + wide, across = Math.abs(sz) + wide;
+        if (!c.touches(x - along, z - across, x + along, z + across)) {
+            return;
+        }
+        double each = 1.0 / n;
         for (int i = 0; i < n; i++) {
-            double t = i / (double) n;
+            double t = i * each;
             lumps[i * 4] = x + sx - 2 * sx * t;
             lumps[i * 4 + 1] = y0 + (y1 - y0) * t;
             lumps[i * 4 + 2] = z + sz - 2 * sz * t;
             lumps[i * 4 + 3] = (fat[i] * r.unit() + 1) / 2;
         }
-        turn++;
-        int bx = (int) x - REACH, by = (int) y - REACH, bz = (int) z - REACH;
+        // The lumps hang so close together that each column through them is one piece: from the lowest to the highest.
+        int ax0 = 16, ax1 = -1, az0 = 16, az1 = -1;
         for (int i = 0; i < n; i++) {
             double ax = lumps[i * 4], ay = lumps[i * 4 + 1], az = lumps[i * 4 + 2], size = lumps[i * 4 + 3];
             if (!c.touches(ax - size, az - size, ax + size, az + size) || swallowed(i, n, ax, ay, az, size)) {
                 continue;
             }
-            int fromX = Math.max(c.x0, (int) Math.floor(ax - size)), toX = Math.min(c.x1, (int) Math.floor(ax + size));
-            int fromZ = Math.max(c.z0, (int) Math.floor(az - size)), toZ = Math.min(c.z1, (int) Math.floor(az + size));
-            int fromY = Math.max(c.low, (int) Math.floor(ay - size)), toY = Math.min(c.high - 1, (int) Math.floor(ay + size));
+            ax -= c.x0;
+            az -= c.z0;
+            int fromX = Math.max(0, (int) Math.ceil(ax - size - .5)), toX = Math.min(15, (int) Math.floor(ax + size - .5));
+            int fromZ = Math.max(0, (int) Math.ceil(az - size - .5)), toZ = Math.min(15, (int) Math.floor(az + size - .5));
+            if (fromX > toX || fromZ > toZ) {
+                continue;
+            }
+            ax0 = Math.min(ax0, fromX);
+            ax1 = Math.max(ax1, toX);
+            az0 = Math.min(az0, fromZ);
+            az1 = Math.max(az1, toZ);
             double round = size * size;
             for (int px = fromX; px <= toX; px++) {
                 double ex = px + .5 - ax, left = round - ex * ex;
-                if (left <= 0) {
-                    continue;
-                }
                 for (int pz = fromZ; pz <= toZ; pz++) {
                     double ez = pz + .5 - az, rest = left - ez * ez;
-                    if (rest <= 0) {
-                        continue;
-                    }
-                    double span = Math.sqrt(rest);
-                    int last = Math.min(toY, (int) Math.ceil(ay + span - .5) - 1), k = ((px - bx) * BOX + pz - bz) * BOX - by;
-                    for (int py = Math.max(fromY, (int) Math.floor(ay - span - .5) + 1); py <= last; py++) {
-                        if (laid[k + py] == turn) {
-                            continue;
-                        }
-                        laid[k + py] = turn;
-                        lay(c, v, px, py, pz, r);
+                    if (rest > 0) {
+                        double span = Math.sqrt(rest);
+                        int k = px << 4 | pz;
+                        from[k] = Math.min(from[k], ay - span);
+                        to[k] = Math.max(to[k], ay + span);
                     }
                 }
+            }
+        }
+        for (int px = ax0; px <= ax1; px++) {
+            for (int pz = az0; pz <= az1; pz++) {
+                int k = px << 4 | pz;
+                if (to[k] > from[k]) {
+                    int last = Math.min(c.high - 1, (int) Math.ceil(to[k] - .5) - 1);
+                    for (int py = Math.max(c.low, (int) Math.floor(from[k] - .5) + 1); py <= last; py++) {
+                        lay(c, v, c.x0 + px, py, c.z0 + pz, r);
+                    }
+                }
+                from[k] = Double.MAX_VALUE;
+                to[k] = -Double.MAX_VALUE;
             }
         }
     }
