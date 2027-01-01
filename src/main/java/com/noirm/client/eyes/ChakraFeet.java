@@ -35,14 +35,27 @@ public final class ChakraFeet {
 
     private ChakraFeet() {}
 
+    /** Light round an open eye, which shader packs would turn into a white lamp: its middle, its half axes. */
+    private record Shine(Vec3 at, Vec3 x, Vec3 y, int color, float bright) {}
+
+    private static final List<Shine> SHINES = new ArrayList<>();
+
     static boolean any() {
-        return !GLOWS.isEmpty();
+        return !GLOWS.isEmpty() || !SHINES.isEmpty();
+    }
+
+    /** An eye's own light, {@code pose} being the head's: drawn over the shader pack's finished picture. */
+    static void shine(Matrix4f pose, float x, float y, float z, float wide, float high, int color, float bright) {
+        if (SHINES.size() < 120 && !com.noirm.client.speed.Speed.inShadowPass()) {
+            Vec3 at = EyeTrails.inWorld(pose, x, y, z);
+            SHINES.add(new Shine(at, EyeTrails.inWorld(pose, x + wide, y, z).subtract(at), EyeTrails.inWorld(pose, x, y + high, z).subtract(at), color, bright));
+        }
     }
 
     /** Called while the body is drawn, with the pose the model itself is drawn in. */
     public static void mark(LivingEntity body, HumanoidModel<?> model, PoseStack stack, float partial) {
         boolean wall = body instanceof Player && ChakraDrills.climbing(body) && !body.onGround();
-        if (!wall && !onWater(body) || !Chakra.inWorld() || body.isInvisible() || GLOWS.size() > 80) {
+        if (com.noirm.client.speed.Speed.inShadowPass() || !wall && !onWater(body) || !Chakra.inWorld() || body.isInvisible() || GLOWS.size() > 80) {
             return;
         }
         Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
@@ -92,6 +105,10 @@ public final class ChakraFeet {
             }
         }
         GLOWS.clear();
+        for (Shine s : SHINES) {
+            disc(out, pose, s.at.subtract(eye), s.x, s.y, 1, s.color, s.bright);
+        }
+        SHINES.clear();
     }
 
     private static void disc(VertexConsumer out, Matrix4f pose, Vec3 at, Vec3 x, Vec3 y, float r, int color, float bright) {

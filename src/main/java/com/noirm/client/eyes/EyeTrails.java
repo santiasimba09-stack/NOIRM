@@ -43,6 +43,7 @@ public final class EyeTrails {
 
     private static final Map<Long, Trail> TRAILS = new HashMap<>();
     private static final Matrix4f BACK = new Matrix4f();
+    private static final Matrix4f VIEW = new Matrix4f(), LENS = new Matrix4f();
     private static Vec3 camera = Vec3.ZERO;
 
     private EyeTrails() {}
@@ -54,7 +55,7 @@ public final class EyeTrails {
 
     /** {@code pose} is the head's; {@code x, y}: one eye's middle in the head's own pixels (the other is mirrored). */
     public static void mark(LivingEntity body, Matrix4f pose, float x, float y, int color, boolean both, float partial) {
-        if (!Chakra.inWorld() || body.isInvisible()) {
+        if (!Chakra.inWorld() || body.isInvisible() || com.noirm.client.speed.Speed.inShadowPass()) {
             return;
         }
         for (int side = both ? -1 : 1; side <= 1; side += 2) {
@@ -98,11 +99,15 @@ public final class EyeTrails {
     @SubscribeEvent
     public static void trailDraw(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
-            BACK.set(event.getPoseStack().last().pose()).invert();
+            VIEW.set(event.getPoseStack().last().pose());
+            LENS.set(event.getProjectionMatrix());
+            BACK.set(VIEW).invert();
             camera = event.getCamera().getPosition();
             return;
         }
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER || TRAILS.isEmpty() && !ChakraFeet.any()) {
+        // (a shader pack makes wires or nothing of them: over its finished picture, then)
+        boolean pack = com.noirm.client.speed.Speed.shaderPack();
+        if (event.getStage() != (pack ? RenderLevelStageEvent.Stage.AFTER_LEVEL : RenderLevelStageEvent.Stage.AFTER_WEATHER) || TRAILS.isEmpty() && !ChakraFeet.any()) {
             return;
         }
         // here the camera's turn is on the model view already, and our points carry it themselves (as in HyugaView)
@@ -110,11 +115,15 @@ public final class EyeTrails {
         view.pushPose();
         view.setIdentity();
         com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
+        if (pack) {
+            com.mojang.blaze3d.systems.RenderSystem.backupProjectionMatrix();
+            com.mojang.blaze3d.systems.RenderSystem.setProjectionMatrix(LENS, com.mojang.blaze3d.vertex.VertexSorting.DISTANCE_TO_ORIGIN);
+        }
         float time = now(event.getPartialTick());
         Vec3 eye = event.getCamera().getPosition();
         MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
         VertexConsumer out = buffers.getBuffer(RenderType.lightning());
-        Matrix4f pose = event.getPoseStack().last().pose();
+        Matrix4f pose = VIEW;
         for (Iterator<Trail> it = TRAILS.values().iterator(); it.hasNext(); ) {
             Trail trail = it.next();
             trail.points.removeIf(p -> time - p.when > LASTS || time < p.when - 1);
@@ -128,6 +137,9 @@ public final class EyeTrails {
         }
         ChakraFeet.draw(out, pose, eye);
         buffers.endBatch(RenderType.lightning());
+        if (pack) {
+            com.mojang.blaze3d.systems.RenderSystem.restoreProjectionMatrix();
+        }
         view.popPose();
         com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
     }

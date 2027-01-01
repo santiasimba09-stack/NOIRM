@@ -49,6 +49,7 @@ public final class InkPass {
             HOT = {0, 1, 0, 0.25f, 0, 0, 0, 0.6f, 1, 0.8f, 0.2f, 0, 0, 0, 0, 0, 0, 0.3f, 0, 0};
     private static Uniform[] u;
     private static final String[] NAMES = {"ModelViewMat", "Shape", "Stuff", "Seed", "Grow", "Break", "Line", "Day", "Solid", "Size", "P", "Q", "Core", "Light", "Mid", "Dark", "InkColor", "SpineA", "SpineB", "SpineC", "Time"};
+    private static final Body NOBODY = new Body();
     private static int used;
     /** What is drawn into, if not the game's own picture. */
     static com.mojang.blaze3d.pipeline.RenderTarget canvas;
@@ -221,6 +222,10 @@ public final class InkPass {
 
     /** A new body for this frame; also from inside entity renderers. */
     public static Body body(InkMesh mesh, int shape, int stuff, InkTones tones) {
+        if (Speed.inShadowPass()) { // (a shader pack draws everybody once more from where the sun is)
+            NOBODY.reset(mesh, shape, stuff, tones);
+            return NOBODY;
+        }
         if (used >= POOL.size()) {
             POOL.add(new Body());
         }
