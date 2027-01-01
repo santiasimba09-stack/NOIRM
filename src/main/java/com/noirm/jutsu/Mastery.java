@@ -37,7 +37,7 @@ public final class Mastery {
             "needle_rain", "nova", "rain", "rock_hounds", "chain", "geyser", "ash_cloud", "wood_dragon", "storm_tide", "bending_laser", "wind_crescent", "detach_cube",
             "pressure_dome", "sand_arm", "steam_mummify", "falling_mountain", "phoenix", "net", "running_fire", "encampment", "spiral", "rolling_blast", "hidden_mist", "pressure",
             "dust_cloud", "sickle_weasel", "murder", "kirin", "false_darkness", "earth_fist", "mud_swamp", "prison_dome", "opening_earth", "sandwich",
-            "ice_wall", "magma_wall", "wood_binding", "wood_spears", "great_forest", "wooden_hands", "pillar_prison", "flowering_trees", "ice_lance", "ice_prison", "ice_whale", "molten_fists", "laser_circus", "storm_hounds", "landmine", "clay_spiders", "great_sun", "dust_cube", "dust_ray", "dust_grains", "sand_bind", "iron_gathering");
+            "ice_wall", "magma_wall", "wood_binding", "wood_spears", "great_forest", "wooden_hands", "pillar_prison", "flowering_trees", "ice_lance", "ice_prison", "ice_whale", "molten_fists", "laser_circus", "storm_hounds", "landmine", "clay_spiders", "great_sun", "dust_cube", "dust_ray", "dust_grains", "sand_bind", "iron_gathering", "chains", "chain_lances", "chain_cage", "great_barrier", "frost_field", "storm_cloud", "volcano", "quicklime", "tornado");
 
     private record Last(ResourceLocation id, long at) {}
 

@@ -39,6 +39,10 @@ SEAL_SHAPES = {
 
 # Canon sequences where the series shows them; short plausible ones otherwise.
 SEQUENCES = {
+    "jinton/bewildering_cover": ["ram", "snake", "tiger"],
+    "forbidden/edo_tensei": ["tiger", "snake", "dog", "dragon"],
+    "fuinjutsu/evil_sealing_method": ["snake", "boar", "ram", "hare", "dog", "rat", "bird", "horse", "snake"],
+    "fuinjutsu/barrier_encampment": ["rat", "ox", "snake"],
     "katon/great_fireball": ["snake", "ram", "monkey", "boar", "horse", "tiger"],
     "katon/great_fire_annihilation": ["snake", "ram", "monkey", "boar", "horse", "tiger"],
     "katon/phoenix_flower": ["rat", "tiger", "dog", "ox", "hare", "tiger"],
