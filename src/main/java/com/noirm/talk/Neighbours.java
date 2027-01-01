@@ -85,6 +85,13 @@ public final class Neighbours {
 
     // ------------------------------------------------------------ talking
 
+    /** Something a villager lets drop as you turn to them: on their own paper, and part of the talk if one begins. */
+    public static void aside(ServerPlayer player, net.minecraft.world.entity.Entity who, Component line) {
+        if (who instanceof LivingEntity one) {
+            Talk.tell(player, one, person(one), line, false);
+        }
+    }
+
     public static Talk.Conversation open(ServerPlayer player, LivingEntity who) {
         People.Person person = person(who);
         Talk.Conversation now = Talk.of(player);

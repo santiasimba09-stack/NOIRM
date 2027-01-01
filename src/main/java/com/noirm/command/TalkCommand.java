@@ -91,14 +91,14 @@ public final class TalkCommand {
     private static int hidden(CommandSourceStack source, String who) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         String id = who == null ? Neighbours.HIDDEN.get(player.getRandom().nextInt(Neighbours.HIDDEN.size())) : who;
-        VillageMerchant near = player.serverLevel().getEntitiesOfClass(VillageMerchant.class, player.getBoundingBox().inflate(24)).stream()
+        VillageMerchant near = player.serverLevel().getEntitiesOfClass(VillageMerchant.class, player.getBoundingBox().inflate(24), v -> v.role() == VillageMerchant.Role.CIVILIAN).stream()
                 .min(Comparator.comparingDouble(v -> v.distanceToSqr(player))).orElse(null);
         if (near == null || !Neighbours.HIDDEN.contains(id)) {
             source.sendFailure(Component.translatable("command.noirm.talk.nobody"));
             return 0;
         }
         near.getPersistentData().putString(Neighbours.TAG, id);
-        return Cmd.ok(source, "command.noirm.talk.hidden", near.getDisplayName(), id);
+        return Cmd.ok(source, "command.noirm.talk.hidden", near.calledAs(), id);
     }
 
     private static int method(CommandSourceStack source, String master, int step) throws CommandSyntaxException {

@@ -95,7 +95,7 @@ public final class LastOfClan {
             return;
         }
         data.putLong("noirm_last_talk", now);
-        player.sendSystemMessage(Component.translatable("living.last_of_clan.talk." + player.getRandom().nextInt(4),
-                Lineage.clanName(player.server, clan)).withStyle(ChatFormatting.YELLOW));
+        com.noirm.talk.Neighbours.aside(player, event.getTarget(), Component.translatable("living.last_of_clan.talk." + player.getRandom().nextInt(4),
+                Lineage.clanName(player.server, clan)));
     }
 }

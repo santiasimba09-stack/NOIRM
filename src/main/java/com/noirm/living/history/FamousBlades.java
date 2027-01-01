@@ -10,7 +10,6 @@ import com.noirm.living.news.NewsTier;
 import com.noirm.living.news.WorldNews;
 import com.noirm.weapon.MistBladeItem;
 import com.noirm.weapon.MistBlades;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -175,6 +174,6 @@ public final class FamousBlades {
         Component line = player.getMainHandItem().getItem() instanceof MistBladeItem held
                 ? Component.translatable("living.blade.awe." + player.getRandom().nextInt(3), new ItemStack(held).getHoverName())
                 : said(player.server, all.get(player.getRandom().nextInt(all.size())));
-        player.sendSystemMessage(line.copy().withStyle(ChatFormatting.YELLOW));
+        com.noirm.talk.Neighbours.aside(player, event.getTarget(), line);
     }
 }

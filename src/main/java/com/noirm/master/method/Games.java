@@ -44,7 +44,7 @@ final class Games {
     static String arrow(ServerPlayer player, BlockPos to) {
         double dx = to.getX() + 0.5 - player.getX(), dz = to.getZ() + 0.5 - player.getZ();
         float yaw = Mth.wrapDegrees((float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90f - player.getYRot());
-        return "\u2191\u2197\u2192\u2198\u2193\u2199\u2190\u2196".charAt(Math.floorMod(Math.round(yaw / 45f), 8)) + " " + Math.round(Math.sqrt(dx * dx + dz * dz));
+        return "\u2b06\u2b08\u27a1\u2b0a\u2b07\u2b0b\u2b05\u2b09".charAt(Math.floorMod(Math.round(yaw / 45f), 8)) + " " + Math.round(Math.sqrt(dx * dx + dz * dz));
     }
 
     static final class Race extends Methods.Game {

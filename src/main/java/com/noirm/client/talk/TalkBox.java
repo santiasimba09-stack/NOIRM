@@ -309,6 +309,9 @@ public final class TalkBox {
         }
         if (talk != null) {
             grow(mc, talk);
+            if (talk.talk >= 0 && mc.level.getEntity(talk.entity) != null) {
+                talk.name = nameOf(mc.level.getEntity(talk.entity)); // (somebody may tell you their real name as they say hello)
+            }
             if (talk.talk < 0 && mc.player != null && mc.level.getEntity(talk.entity) != null && mc.level.getEntity(talk.entity).distanceTo(mc.player) > 9) {
                 leave();
             } else if (talk.answers.isEmpty() && talk.last() && talk.read() && talk.done > stay(talk)) {
@@ -317,7 +320,7 @@ public final class TalkBox {
                 talk.turn(talk.page + 1);
             }
         }
-        for (Box p : List.copyOf(PASSING)) {
+        for (Box p : elsewhere(mc) ? List.<Box>of() : List.copyOf(PASSING)) { // (behind a shop's counter their words wait for you)
             grow(mc, p);
             if (p.leaving) {
                 if (++p.left > 4) {
@@ -517,10 +520,15 @@ public final class TalkBox {
         if (talk != null) {
             draw(mc, g, talk, event.getPartialTick(), taken);
         }
-        for (int i = PASSING.size() - 1; i >= 0; i--) {
+        for (int i = elsewhere(mc) ? -1 : PASSING.size() - 1; i >= 0; i--) {
             draw(mc, g, PASSING.get(i), event.getPartialTick(), taken);
         }
         g.pose().popPose();
+    }
+
+    /** Is a page open that hides the world? */
+    private static boolean elsewhere(Minecraft mc) {
+        return mc.screen != null && !(mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen);
     }
 
     private static void draw(Minecraft mc, GuiGraphics g, Box b, float partial, List<int[]> taken) {
@@ -562,7 +570,6 @@ public final class TalkBox {
         }
         width = Math.max(width, Math.min(WIDTH, widest)); // the answers hang on it
         List<FormattedCharSequence> lines = font.split(text, width - 2 * PAD);
-        int reach = Mth.clamp(widest, width, width + 32);
         int h = TOP + Math.max(1, lines.size()) * LINE + 8, tall = h + (b.answers.isEmpty() ? 0 : 8 + b.answers.size() * 15);
         if (b.inner || who == null) {
             hx = sw / 2f - width / 2f - 12;
@@ -576,7 +583,7 @@ public final class TalkBox {
             b.side = 1;
         }
         float wantX = b.side > 0 ? hx + head + 12 : hx - head - 12 - width, wantY = hy - h * 0.45f;
-        wantX = Mth.clamp(wantX, 8, sw - reach - 8);
+        wantX = Mth.clamp(wantX, 8, sw - width - 8);
         wantY = Mth.clamp(wantY, 8, Math.max(8, sh - tall - 46));
         for (int[] t : taken) { // two people at once: their papers don't lie on each other
             if (wantX < t[0] + t[2] + 6 && wantX + width + 6 > t[0] && wantY < t[1] + t[3] + 6 && wantY + tall + 6 > t[1]) {
@@ -633,12 +640,12 @@ public final class TalkBox {
                 for (int i = 0; i < b.answers.size(); i++) {
                     boolean on = i == b.pick;
                     Component a = b.answers.get(i);
-                    int aw = Math.min(width + 24, font.width(a) + 26);
-                    g.fill(x + 9, ay + 1, x + 9 + aw, ay + 14, 0x50000000);
-                    g.fill(x + 8, ay, x + 8 + aw, ay + 13, on ? 0xFFF6EDD6 : 0xE8D8CAA8);
-                    g.fill(x + 8, ay, x + (on ? 10 : 9), ay + 13, on ? SEAL : 0xFF8A6640);
-                    g.drawString(font, String.valueOf(i + 1), x + 14, ay + 3, on ? SEAL : INK_DIM, false);
-                    g.drawString(font, Ui.fit(font, a, width + 24 - 30), x + 25, ay + 3, on ? INK : 0xFF5A4630, false);
+                    int aw = Math.min(sw - 16, font.width(a) + 26), ax = Math.max(8, Math.min(x + 8, sw - 6 - aw)); // (a long one hangs further in, off the face)
+                    g.fill(ax + 1, ay + 1, ax + 1 + aw, ay + 14, 0x50000000);
+                    g.fill(ax, ay, ax + aw, ay + 13, on ? 0xFFF6EDD6 : 0xE8D8CAA8);
+                    g.fill(ax, ay, ax + (on ? 2 : 1), ay + 13, on ? SEAL : 0xFF8A6640);
+                    g.drawString(font, String.valueOf(i + 1), ax + 6, ay + 3, on ? SEAL : INK_DIM, false);
+                    g.drawString(font, Ui.fit(font, a, sw - 42), ax + 17, ay + 3, on ? INK : 0xFF5A4630, false);
                     ay += 15;
                 }
             }
