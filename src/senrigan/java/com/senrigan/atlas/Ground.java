@@ -46,7 +46,7 @@ public final class Ground {
 
     /** Works out the column at tile position (x, z). */
     public Spot at(double x, double z, Spot s) {
-        double v, rough = atlas.rough(x, z), inland = atlas.shore(x, z);
+        double v, rough = atlas.rough(x, z), inland = atlas.shore(x, z), sand = 1e9; // blocks from the water's edge, near it
         atlas.own(x, z, s.own);
         if (second) {
             atlas.slope(x, z, s.slope);
@@ -56,6 +56,7 @@ public final class Ground {
                 double gx = atlas.shore(x + 32, z) - atlas.shore(x - 32, z), gz = atlas.shore(x, z + 32) - atlas.shore(x, z - 32), g = Math.sqrt(gx * gx + gz * gz) / 64 + 1e-6;
                 double far = Math.abs(inland) / g, much = 26 + 70 * Atlas.smooth(.5 + big.at(x / 1700 - 9, z / 1700));
                 inland += g * much * mid.fbm(x / 190, z / 190, 4, .6) * (1 - Atlas.smooth((far - 40) / 110));
+                sand = inland / g;
             }
             v = inland <= 0 ? Math.min(v, Atlas.SEA - 1.5) : Math.max(v, Atlas.SEA + .6);
             s.own.edge += 46 * mid.fbm(x / 130, z / 130, 2);
@@ -113,6 +114,7 @@ public final class Ground {
         }
         s.flags |= df;
         double h;
+        boolean beach = inland <= 0;
         if ((df & TOWER) != 0) {
             h = Math.max(v, Atlas.SEA - 12) + dh; // stone towers stand in the sea too
         } else if (inland <= 0) {
@@ -120,7 +122,9 @@ public final class Ground {
         } else {
             // The beach: whatever the country wants, land meets the sea low and quiet, except where there are cliffs.
             double cliff = Atlas.smooth((big.at(x / 1300 + 5, z / 1300) - .25) / .2);
-            double k = Atlas.smooth(inland / (.05 + .025 * mid.at(x / 300, z / 300)));
+            double wide = second ? 30 + 34 * Atlas.smooth(.5 + big.at(x / 900 + 3, z / 900 - 8)) : 0; // blocks
+            double k = second ? Atlas.smooth(sand / (wide * 1.7)) : Atlas.smooth(inland / (.05 + .025 * mid.at(x / 300, z / 300)));
+            beach = second ? sand < wide * (.75 + .5 * mid.at(x / 60, z / 60)) : inland < .05;
             double low = Math.min(v, Atlas.SEA + .5 + 2.5 * k);
             h = low + (v + dh + 1.4 * fine.fbm(x / 60, z / 60, 2) - low) * Math.max(k, cliff * Atlas.smooth(inland / .01));
             // Only wet countries lie below the sea's level.
@@ -133,7 +137,7 @@ public final class Ground {
             s.flags |= SEA;
             ds = Math.max(ds, 3.5);
             dj = 0;
-        } else if (inland < .05 && h < Atlas.SEA + 3) {
+        } else if (beach && h < Atlas.SEA + 3) {
             s.flags |= SHORE;
         }
         s.h = h;
@@ -280,6 +284,16 @@ public final class Ground {
 
     // ================================================================ each country's own shape
 
+    /** Second make: what makes a wall's line ragged instead of one smooth curve. */
+    private double ragged(double x, double z, double much) {
+        return second ? much * mid.fbm(x / 90 + 3, z / 90, 3) : 0;
+    }
+
+    /** Second make: a wall is high in one place and runs out in another. */
+    private double some(double x, double z, int which) {
+        return second ? Atlas.smooth((big.at(x / 760 + which, z / 760 - which) + .35) / .6) * 1.25 : 1;
+    }
+
     private static double step(double v, double a, double b) {
         return Atlas.smooth((v - a) / (b - a));
     }
@@ -291,10 +305,11 @@ public final class Ground {
         switch (t) {
             case LEAF_FOREST, FAR_JUNGLE -> {
                 double c = mid.fbm(x / 820, z / 820, 2);
-                dh = 9 * step(c, .235, .247) + 8 * step(c, .43, .442) + 3 * grain * mid.fbm(x / 130, z / 130, 2);
+                c += ragged(x, z, .05);
+                dh = 9 * some(x, z, 0) * step(c, .235, .247) + 8 * some(x, z, 5) * step(c, .43, .442) + 3 * grain * mid.fbm(x / 130, z / 130, 2);
                 ds = 4.5;
             }
-            case ELDER_FOREST -> dh = 6 * grain * mid.fbm(x / 170, z / 170, 2) - 9 * step(line.at(x / 420, z / 420), .55, .62);
+            case ELDER_FOREST -> dh = 6 * grain * mid.fbm(x / 170, z / 170, 2) - 9 * step(line.at(x / 420, z / 420) + ragged(x, z, .12), .55, .62);
             case MAPLE_HILLS, TEA_HILLS -> {
                 double d = mid.at(x / 150, z / 150);
                 dh = grain * (13 * d * Math.abs(d) + 9 * mid.at(x / 320 + 4, z / 320));
@@ -353,7 +368,7 @@ public final class Ground {
             }
             case THORN_STEPPE, FAR_SAVANNA -> {
                 double b = mid.fbm(x / 520, z / 520, 2);
-                dh = 4 * mid.fbm(x / 180, z / 180, 2) + 12 * step(b, .41, .422);
+                dh = 4 * mid.fbm(x / 180, z / 180, 2) + 12 * some(x, z, 0) * step(b + ragged(x, z, .05), .41, .422);
                 ds = 6;
             }
             case MIST_ISLES, WAVE_ISLES, WHIRL_RUINS -> {
@@ -385,7 +400,8 @@ public final class Ground {
             }
             case CLOUD_MEADOWS -> {
                 double b = mid.fbm(x / 620, z / 620, 2);
-                dh = 17 * step(b, .1, .118) + 15 * step(b, .34, .357) + 3 * mid.at(x / 120, z / 120);
+                b += ragged(x, z, .06);
+                dh = 17 * some(x, z, 0) * step(b, .1, .118) + 15 * some(x, z, 5) * step(b, .34, .357) + 3 * mid.at(x / 120, z / 120);
                 ds = 5;
             }
             case GREY_STEPPE, HIGH_GRASS, FAR_TAIGA -> {
@@ -394,7 +410,8 @@ public final class Ground {
             }
             case ROCK_WASTES -> {
                 double b = mid.fbm(x / 260, z / 260, 2);
-                dh = 22 * step(b, .31, .325) + 13 * step(b, .485, .496) + 3 * fine.fbm(x / 80, z / 80, 2);
+                b += ragged(x, z, .05);
+                dh = 22 * some(x, z, 0) * step(b, .31, .325) + 13 * some(x, z, 5) * step(b, .485, .496) + 3 * fine.fbm(x / 80, z / 80, 2);
                 ds = 3.6;
                 dj = .12;
                 if (b > .3) {
@@ -424,7 +441,7 @@ public final class Ground {
                 ds = 8;
             }
             case IRON_SNOW, FROST_PINES, FAR_SNOW -> {
-                dh = 6 * grain * mid.fbm(x / 300, z / 300, 2) + 9 * step(mid.at(x / 540, z / 540), .5, .54);
+                dh = 6 * grain * mid.fbm(x / 300, z / 300, 2) + 9 * some(x, z, 0) * step(mid.at(x / 540, z / 540) + ragged(x, z, .12), .5, .54);
                 ds = 6;
             }
             case CASCADES -> {

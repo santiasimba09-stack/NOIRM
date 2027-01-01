@@ -124,6 +124,14 @@ final class Carver {
             river.cut(f, wears, SEA);
             river.slump(f, 36f, SEA);
         }
+        // High land stands higher still and steeper, up to what fits under the sky (a rising curve, so water still runs the same way).
+        IntStream.range(0, f.length).parallel().forEach(k -> {
+            double over = f[k] - 170;
+            if (over > 0) {
+                double want = over * (1 + .5 * Atlas.smooth(over / 90));
+                f[k] = (float) (170 + want / Math.pow(1 + Math.pow(want / 292, 5), .2));
+            }
+        });
         floors(river, f);
     }
 

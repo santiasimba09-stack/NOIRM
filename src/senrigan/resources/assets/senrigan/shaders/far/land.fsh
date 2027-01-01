@@ -59,7 +59,7 @@ void main() {
         float ripple = (noise(w * 0.11 + Time * 0.35) + noise(w * 0.27 - Time * 0.5) - 1.0) * smoothstep(2600.0, 200.0, dist);
         float glance = pow(1.0 - clamp(abs(way.y) + ripple * 0.06, 0.0, 1.0), 3.0);
         vec3 body = plain * light * (0.92 + 0.12 * ripple);
-        c = mix(body, mix(Sky, Up, clamp(abs(way.y) * 2.5 + ripple * 0.1, 0.0, 1.0)), side == 0 ? 0.16 + 0.74 * glance : 0.1);
+        c = mix(body, mix(Sky, Up, clamp(abs(way.y) * 2.5 + ripple * 0.1, 0.0, 1.0)), side == 0 || level > 0 ? 0.16 + 0.74 * glance : 0.1);
         vec3 back = reflect(way, normalize(vec3(ripple * 0.10, 1.0, ripple * 0.07)));
         c += vec3(1.0, 0.86, 0.62) * pow(max(dot(back, Sun), 0.0), 220.0) * step(0.02, Sun.y) * 0.9 * float(side == 0);
         colour = vec4(c * (1.0 + 0.3 * under), 1.0); // the near water over it darkens it
@@ -72,6 +72,7 @@ void main() {
         c = mix(close, plain, smoothstep(500.0, 1100.0, dist));
     }
     if (kind == 2 && side > 1) c = mix(c, grown * 0.86, 0.72 * smoothstep(160.0, 700.0, dist)); // grass grows over the edge of every step: from afar a slope is green
+    if (kind == 3) c = mix(c * vec3(0.66, 0.72, 0.80), Sky, 0.10 + 0.5 * pow(1.0 - clamp(abs(rel.y) / dist, 0.0, 1.0), 4.0)); // ice: dark water shows through, the sky lies on it
     // no two patches of far ground are quite the same
     vec2 w = vec2(Eye.xz & 65535) + EyePart.xz + rel.xz;
     float patches = noise(w / 37.0) * 0.6 + noise(w / 151.0) * 0.4;

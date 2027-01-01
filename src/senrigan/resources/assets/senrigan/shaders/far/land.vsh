@@ -70,7 +70,8 @@ void main() {
     tint = t.rgb;
     grown = kind == 2 ? texelFetch(Mats, mat * 6 + 2).rgb : plain;
     glow = max(glow, int(p.a + 0.5));
-    light = texture(Lightmap, vec2((float(glow) + 0.5) / 16.0, 0.97)).rgb * SHADE[side] * (1.0 + 0.16 * dot(WAY[side], Sun));
+    bool flat_ = (kind == 1 || kind == 3) && level > 0; // where a lake's surface steps between near and far the edge is lit like the surface
+    light = texture(Lightmap, vec2((float(glow) + 0.5) / 16.0, 0.97)).rgb * SHADE[flat_ ? 0 : side] * (1.0 + 0.16 * dot(WAY[flat_ ? 0 : side], Sun));
     if (p.a > 6.5) {
         light = max(light, vec3(1.0));
     }

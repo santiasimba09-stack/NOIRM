@@ -50,7 +50,7 @@ public final class Builder {
         wormB = new Noise3(s + 4);
         mouth = new Noise2(s + 5);
         deepness = new Noise2(s + 6);
-        painter = new Painter(s + 7);
+        painter = new Painter(s + 7, map.make);
         flora = new Flora(map, s + 8);
         relics = new Relics(map);
     }

@@ -76,7 +76,9 @@ public final class FarLand implements FarSource {
     private void column(FarCanvas c, Spot[] spots, int[] tops, int q, int k, int side, int step, int level, double[] slope) {
         Spot s = spots[q];
         int x = s.x, z = s.z;
-        c.biome[k] = biomes[SenriganBiomes.surface(s)];
+        int country = SenriganBiomes.surface(s), freezes = SenriganBiomes.freezes(country);
+        c.biome[k] = biomes[country];
+        c.white[k] = freezes < 512 ? (short) freezes : 512;
         double sx = Math.abs(spots[q + 2].height - spots[q - 2].height), sz = Math.abs(spots[q + 2 * side].height - spots[q - 2 * side].height);
         double sl = Math.sqrt(sx * sx + sz * sz) / (4 * step);
         if (level == 0) {
@@ -113,6 +115,9 @@ public final class FarLand implements FarSource {
             int bed = over == top ? top - 1 : top;
             for (int y = Math.max(bed, low); y < over; y++) {
                 c.ground(k, y, WATER);
+            }
+            if (s.water >= freezes && !s.on(Ground.FALL)) {
+                c.ground(k, over - 1, ICE);
             }
             c.floor[k] = Math.min(Math.max(bed, low), over);
             return;
@@ -152,7 +157,7 @@ public final class FarLand implements FarSource {
         return b.defaultBlockState();
     }
 
-    private static final BlockState OAK = leaf(Blocks.OAK_LEAVES), ELDER = leaf(Blocks.DARK_OAK_LEAVES), BIRCH = leaf(Blocks.BIRCH_LEAVES), SPRUCE = leaf(Blocks.SPRUCE_LEAVES),
+    private static final BlockState ICE = Blocks.ICE.defaultBlockState(), OAK = leaf(Blocks.OAK_LEAVES), ELDER = leaf(Blocks.DARK_OAK_LEAVES), BIRCH = leaf(Blocks.BIRCH_LEAVES), SPRUCE = leaf(Blocks.SPRUCE_LEAVES),
             ACACIA = leaf(Blocks.ACACIA_LEAVES), JUNGLE = leaf(Blocks.JUNGLE_LEAVES), MANGROVE = leaf(Blocks.MANGROVE_LEAVES), CHERRY = leaf(Blocks.CHERRY_LEAVES);
 
     /** The leaves over a spot of far ground, or null: one look at who grows there. */
