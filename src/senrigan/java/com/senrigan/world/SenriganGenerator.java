@@ -42,9 +42,12 @@ public final class SenriganGenerator extends LandsChunkGenerator {
     ).apply(i, i.stable(SenriganGenerator::new)));
 
     private final Map<AtlasMap, Builder> builders = new ConcurrentHashMap<>();
+    /** We lay the ores and the growth of the deep dark ourselves. */
+    private final boolean lean;
 
     public SenriganGenerator(BiomeSource biomes, Holder<NoiseGeneratorSettings> settings) {
         super(biomes, settings);
+        lean = Lean.make(this);
     }
 
     @Override
@@ -52,8 +55,12 @@ public final class SenriganGenerator extends LandsChunkGenerator {
         return CODEC;
     }
 
+    private Builder builder(AtlasMap map) {
+        return builders.computeIfAbsent(map, m -> new Builder(m, lean));
+    }
+
     public static AtlasMap map(RandomState random) {
-        return LandDensity.mapOf(random) instanceof AtlasMap m ? m : AtlasMap.of(0);
+        return LandDensity.mapOf(random) instanceof AtlasMap m ? m : AtlasMap.of(0, 1);
     }
 
     @Override
@@ -66,20 +73,13 @@ public final class SenriganGenerator extends LandsChunkGenerator {
 
     @Override
     public CompletableFuture<ChunkAccess> fillFromNoise(Executor executor, Blender blender, RandomState random, StructureManager structures, ChunkAccess chunk) {
-        Builder builder = builders.computeIfAbsent(map(random), Builder::new);
-        for (var part : chunk.getSections()) {
-            part.acquire();
-        }
+        Builder builder = builder(map(random));
         return CompletableFuture.supplyAsync(Util.wrapThreadWithTaskName("wgen_fill_noise", () -> {
             boolean near = structures.startsForStructure(chunk.getPos(), s -> s.terrainAdaptation() != net.minecraft.world.level.levelgen.structure.TerrainAdjustment.NONE).size() > 0;
             builder.build(chunk, near ? Beardifier.forStructuresInChunk(structures, chunk.getPos()) : null, near,
                     structures.startsForStructure(chunk.getPos(), s -> s.step() == GenerationStep.Decoration.SURFACE_STRUCTURES).size() > 0);
             return chunk;
-        }), Util.backgroundExecutor()).whenCompleteAsync((c, e) -> {
-            for (var part : chunk.getSections()) {
-                part.release();
-            }
-        }, executor);
+        }), Util.backgroundExecutor());
     }
 
     @Override
@@ -96,6 +96,11 @@ public final class SenriganGenerator extends LandsChunkGenerator {
     public void applyBiomeDecoration(net.minecraft.world.level.WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
         super.applyBiomeDecoration(level, chunk, structures);
         var pos = chunk.getPos();
+        if (lean && structures.startsForStructure(pos, s -> s.step() == GenerationStep.Decoration.UNDERGROUND_DECORATION
+                && s.terrainAdaptation() == net.minecraft.world.level.levelgen.structure.TerrainAdjustment.BEARD_BOX).size() > 0) {
+            AtlasMap map = map(level.getLevel().getChunkSource().randomState());
+            builder(map).sculk().creep(chunk, map);
+        }
         com.senrigan.life.Masonry.dress(level, pos, structures, map(level.getLevel().getChunkSource().randomState()).column(pos.getMiddleBlockX(), pos.getMiddleBlockZ()).kind);
     }
 

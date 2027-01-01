@@ -76,7 +76,9 @@ public final class FarLand implements FarSource {
     private void column(FarCanvas c, Spot[] spots, int[] tops, int q, int k, int side, int step, int level, double[] slope) {
         Spot s = spots[q];
         int x = s.x, z = s.z;
-        c.biome[k] = biomes[SenriganBiomes.surface(s)];
+        int country = SenriganBiomes.surface(s), freezes = SenriganBiomes.freezes(country);
+        c.biome[k] = biomes[country];
+        c.white[k] = freezes < 512 ? (short) freezes : 512;
         double sx = Math.abs(spots[q + 2].height - spots[q - 2].height), sz = Math.abs(spots[q + 2 * side].height - spots[q - 2 * side].height);
         double sl = Math.sqrt(sx * sx + sz * sz) / (4 * step);
         if (level == 0) {
@@ -88,7 +90,7 @@ public final class FarLand implements FarSource {
         int ground = s.top();
         long rnd = level <= 1 ? Rand.hash(map.seed(), x, z, 3) : 0x51D7L - ground;
         Painter painter = builder.painter();
-        painter.start(s, x, z, sl, rnd);
+        Painter.Pen pen = painter.start(s, x, z, sl, rnd);
         // The lowest neighbour decides how deep a side can be seen.
         int seen = Math.min(Math.min(tops[q - 1], tops[q + 1]), Math.min(tops[q - side], tops[q + side]));
         int top = Math.floorDiv(ground + 1 - FarTile.BOTTOM + step / 2, step), low = Math.max(0, Math.min(seen, top) - 2);
@@ -114,6 +116,9 @@ public final class FarLand implements FarSource {
             for (int y = Math.max(bed, low); y < over; y++) {
                 c.ground(k, y, WATER);
             }
+            if (s.water >= freezes && !s.on(Ground.FALL)) {
+                c.ground(k, over - 1, ICE);
+            }
             c.floor[k] = Math.min(Math.max(bed, low), over);
             return;
         }
@@ -126,8 +131,8 @@ public final class FarLand implements FarSource {
                     continue;
                 }
                 depth++;
-                BlockState skin = depth <= Painter.THICK ? painter.skin(y, depth, false) : null;
-                c.ground(k, y - FarTile.BOTTOM, skin != null ? skin : painter.rock(y));
+                BlockState skin = depth <= Painter.THICK ? painter.skin(pen, y, depth, false) : null;
+                c.ground(k, y - FarTile.BOTTOM, skin != null ? skin : painter.rock(pen, y));
             }
             return;
         }
@@ -143,8 +148,8 @@ public final class FarLand implements FarSource {
         }
         for (int y = top - 1; y >= low; y--) {
             int down = (top - 1 - y) * step;
-            BlockState skin = down < Painter.THICK ? painter.skin(ground - down, down + 1, false) : null;
-            c.ground(k, y, skin != null ? skin : painter.rock(ground - down));
+            BlockState skin = down < Painter.THICK ? painter.skin(pen, ground - down, down + 1, false) : null;
+            c.ground(k, y, skin != null ? skin : painter.rock(pen, ground - down));
         }
     }
 
@@ -152,7 +157,7 @@ public final class FarLand implements FarSource {
         return b.defaultBlockState();
     }
 
-    private static final BlockState OAK = leaf(Blocks.OAK_LEAVES), ELDER = leaf(Blocks.DARK_OAK_LEAVES), BIRCH = leaf(Blocks.BIRCH_LEAVES), SPRUCE = leaf(Blocks.SPRUCE_LEAVES),
+    private static final BlockState ICE = Blocks.ICE.defaultBlockState(), OAK = leaf(Blocks.OAK_LEAVES), ELDER = leaf(Blocks.DARK_OAK_LEAVES), BIRCH = leaf(Blocks.BIRCH_LEAVES), SPRUCE = leaf(Blocks.SPRUCE_LEAVES),
             ACACIA = leaf(Blocks.ACACIA_LEAVES), JUNGLE = leaf(Blocks.JUNGLE_LEAVES), MANGROVE = leaf(Blocks.MANGROVE_LEAVES), CHERRY = leaf(Blocks.CHERRY_LEAVES);
 
     /** The leaves over a spot of far ground, or null: one look at who grows there. */

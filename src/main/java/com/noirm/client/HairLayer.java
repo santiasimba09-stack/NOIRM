@@ -1,5 +1,7 @@
 package com.noirm.client;
 
+import com.noirm.client.speed.Early;
+import com.noirm.client.speed.Sheet;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.noirm.creator.HairShape;
@@ -30,6 +32,7 @@ import org.joml.Matrix4f;
 
 import java.util.BitSet;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * NOIRM's hair (docs/ART_STYLE.md, "Hair"): the wearer's style and fringe ({@link HairStyles}), built into big tapered locks with an inked
@@ -80,10 +83,7 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         if (!head.visible) {
             return;
         }
-        net.minecraft.world.item.ItemStack hat = entity.getItemBySlot(EquipmentSlot.HEAD);
-        Cover cover = com.noirm.client.wear.WornBy.hides(entity, "hair") ? Cover.ALL : com.noirm.client.wear.WornBy.hides(entity, "crown") ? Cover.CROWN
-                : com.noirm.client.wear.WornBy.hides(entity, "squash") ? Cover.SQUASH : com.noirm.wear.Wearables.look(hat) != null || com.noirm.wear.Wearables.hidden(entity, EquipmentSlot.HEAD)
-                ? Cover.NONE : HairStyles.cover(hat);
+        Cover cover = cover(entity);
         // a player's dye: the second colour and how it's used (NPCs have plain hair)
         int color = (int) (spec & 0xFFFFFF);
         int color2 = color;
@@ -107,15 +107,38 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         poseStack.pushPose();
         toHead(poseStack, getParentModel());
         int overlay = LivingEntityRenderer.getOverlayCoords(entity, 0f);
-        ResourceLocation texture = mesh.count() == 0 ? null : HairTextures.get(color, color2, dye);
+        Sheet.Spot texture = mesh.count() == 0 ? null : HairTextures.get(color, color2, dye);
         if (texture != null) {
-            draw(poseStack, buffers.getBuffer(RenderType.entityCutout(texture)), mesh, light, overlay, motion, head.xRot, head.yRot, rise, ageInTicks);
+            draw(poseStack, buffers, texture, mesh, light, overlay, motion, head.xRot, head.yRot, rise, ageInTicks);
         }
         texture = worn.count() == 0 ? null : OrnamentTextures.get(wears.color());
         if (texture != null) {
-            draw(poseStack, buffers.getBuffer(RenderType.entityCutout(texture)), worn, light, overlay, motion, head.xRot, head.yRot, 0f, ageInTicks);
+            draw(poseStack, buffers, texture, worn, light, overlay, motion, head.xRot, head.yRot, 0f, ageInTicks);
         }
         poseStack.popPose();
+    }
+
+    /** What is on their head over the hair. */
+    private static Cover cover(LivingEntity entity) {
+        net.minecraft.world.item.ItemStack hat = entity.getItemBySlot(EquipmentSlot.HEAD);
+        return com.noirm.client.wear.WornBy.hides(entity, "hair") ? Cover.ALL : com.noirm.client.wear.WornBy.hides(entity, "crown") ? Cover.CROWN
+                : com.noirm.client.wear.WornBy.hides(entity, "squash") ? Cover.SQUASH : com.noirm.wear.Wearables.look(hat) != null || com.noirm.wear.Wearables.hidden(entity, EquipmentSlot.HEAD)
+                ? Cover.NONE : HairStyles.cover(hat);
+    }
+
+    /** Starts on somebody's hair before it is drawn ({@link com.noirm.client.speed.Tailor}). */
+    public static void prepare(LivingEntity entity, List<CompletableFuture<?>> work) {
+        long spec = spec(entity);
+        if (spec == NONE) {
+            return;
+        }
+        HairTextures.prepare((int) (spec & 0xFFFFFF), work);
+        Cover cover = under(worn(entity).id(), spec, cover(entity));
+        Detail detail = detail(entity);
+        int key = key(spec, 0, cover, detail);
+        if (!MESHES.containsKey(key)) {
+            work.add(EARLY.ask(key, () -> build(spec, 0, cover, detail)));
+        }
     }
 
     /** A look's hair for a picture of it: still, uncovered, {@code poseStack} already on the head. */
@@ -125,17 +148,17 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         int none = net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
         if (spec != NONE) {
             int dye = look.get(PlayerLook.Slot.HAIR_DYE);
-            ResourceLocation texture = HairTextures.get(look.color(PlayerLook.Tone.HAIR), look.color(PlayerLook.Tone.HAIR2), dye);
+            Sheet.Spot texture = HairTextures.get(look.color(PlayerLook.Tone.HAIR), look.color(PlayerLook.Tone.HAIR2), dye);
             Mesh mesh = mesh(spec, altMode(dye), under(ornament, spec, Cover.NONE), Detail.NEAR);
             if (texture != null && mesh.count() > 0) {
-                draw(poseStack, buffers.getBuffer(RenderType.entityCutout(texture)), mesh, light, none, null, 0f, 0f, 0f, 0f);
+                draw(poseStack, buffers, texture, mesh, light, none, null, 0f, 0f, 0f, 0f);
             }
         }
         if (!ornament.equals("none") && (spec != NONE || ornament.equals("bandage"))) {
             Mesh worn = ornament(spec, ornament, look.mirrored(PlayerLook.Slot.ORNAMENT), Cover.NONE, Detail.NEAR);
-            ResourceLocation texture = OrnamentTextures.get(look.color(PlayerLook.Tone.ORNAMENT));
+            Sheet.Spot texture = OrnamentTextures.get(look.color(PlayerLook.Tone.ORNAMENT));
             if (texture != null && worn.count() > 0) {
-                draw(poseStack, buffers.getBuffer(RenderType.entityCutout(texture)), worn, light, none, null, 0f, 0f, 0f, 0f);
+                draw(poseStack, buffers, texture, worn, light, none, null, 0f, 0f, 0f, 0f);
             }
         }
     }
@@ -168,7 +191,7 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
 
     // ------------------------------------------------------------ drawing
 
-    private static void draw(PoseStack poseStack, VertexConsumer consumer, Mesh mesh, int light, int overlay, HairMotion motion, float headPitch,
+    private static void draw(PoseStack poseStack, MultiBufferSource buffers, Sheet.Spot texture, Mesh mesh, int light, int overlay, HairMotion motion, float headPitch,
                              float headTurn, float rise, float time) {
         float[] p = mesh.points();
         int points = p.length / HairShape.POINT;
@@ -250,19 +273,29 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         float[] uv = mesh.uv();
         float[] normals = mesh.normals();
         int count = mesh.count();
+        boolean eye = com.noirm.client.speed.Drawing.fromEye();
+        // in the world hidden sides are left out here, and hair can go along with the clothes
+        VertexConsumer consumer = buffers.getBuffer(eye ? RenderType.entityCutoutNoCull(texture.texture) : RenderType.entityCutout(texture.texture));
+        com.noirm.client.speed.Corners.open(consumer, 1f, 1f, 1f, 1f, overlay, light);
+        com.noirm.client.speed.Corners.on(texture);
         for (int f = 0; f < count; f++) {
+            if (eye && com.noirm.client.speed.Corners.away(m, faces[f * 4] * 3, faces[f * 4 + 1] * 3, faces[f * 4 + 2] * 3, faces[f * 4 + 3] * 3)) {
+                continue; // (the graphics card would drop it anyway, after all the work)
+            }
             float nx = normals[f * 3];
             float ny = normals[f * 3 + 1];
             float nz = normals[f * 3 + 2];
             float ox = n00 * nx + n10 * ny + n20 * nz;
             float oy = n01 * nx + n11 * ny + n21 * nz;
             float oz = n02 * nx + n12 * ny + n22 * nz;
+            int way = com.noirm.client.speed.Corners.way(ox, oy, oz);
             for (int v = 0; v < 4; v++) {
                 int o = faces[f * 4 + v] * 3;
                 int t = f * 8 + v * 2;
-                consumer.vertex(m[o], m[o + 1], m[o + 2], 1f, 1f, 1f, 1f, uv[t], uv[t + 1], overlay, light, ox, oy, oz);
+                com.noirm.client.speed.Corners.put(m[o], m[o + 1], m[o + 2], uv[t], uv[t + 1], way);
             }
         }
+        com.noirm.client.speed.Corners.close();
     }
 
     // ------------------------------------------------------------ who wears what
@@ -367,11 +400,17 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         return dye >= 5 && dye <= 7 ? dye - 4 : 0;
     }
 
+    private static final Early<Integer, Mesh> EARLY = new Early<>(64, m -> {});
+
+    private static int key(long spec, int alt, Cover cover, Detail detail) {
+        return (int) ((spec >>> 24) & 0xFFFFFF) | (alt << 24) | (cover.ordinal() << 26) | (detail.ordinal() << 28);
+    }
+
     private static Mesh mesh(long spec, int alt, Cover cover, Detail detail) {
-        int key = (int) ((spec >>> 24) & 0xFFFFFF) | (alt << 24) | (cover.ordinal() << 26) | (detail.ordinal() << 28);
+        int key = key(spec, alt, cover, detail);
         Mesh mesh = MESHES.getAndMoveToLast(key);
         if (mesh == null) {
-            mesh = build(spec, alt, cover, detail);
+            mesh = EARLY.take(key, () -> build(spec, alt, cover, detail));
             if (MESHES.size() >= MAX_MESHES) {
                 MESHES.removeFirst();
             }
@@ -437,6 +476,7 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
     /** Forget every built style (resource reload). */
     static void clear() {
         MESHES.clear();
+        EARLY.clear();
         ORNAMENTS.clear();
         NPC_WORN.clear();
         com.noirm.creator.HairOrnaments.clear();

@@ -8,7 +8,8 @@ import java.util.Arrays;
  */
 public final class Rivers {
     /** Water needed for a river to show (cells of 32 x 32 blocks that drain through). */
-    static final float START = 900;
+    static final float START = 900, SPRING = 420;
+    private final float start;
     public static final int REACH = 72;
     private static final int G = Atlas.SIZE / 64;
 
@@ -24,11 +25,16 @@ public final class Rivers {
     public float[] lx = new float[1024], lz = new float[1024], lr = new float[1024];
     public short[] ll = new short[1024];
     private int[][] lakeAt;
+    /** How a lake of the second make lies: the way it is long (unit), and how much longer than wide. */
+    public float[] lc = new float[1024], ls = new float[1024], lo = new float[1024];
+    /** While the rivers are laid: where each cell's water runs, once it has stopped running in zigzags. */
+    private float[] bedX, bedZ;
 
     private final Atlas atlas;
 
     Rivers(Atlas atlas, Flow flow, float[] h, Rand rand) {
         this.atlas = atlas;
+        start = atlas.make >= 2 ? SPRING : START;
         int n = Atlas.N;
         long salt = rand.next();
         // The level at each river cell: a little under the ground, never higher than upstream.
@@ -38,7 +44,7 @@ public final class Rivers {
         Arrays.fill(main, -1);
         for (int c = flow.count - 1; c >= 0; c--) {
             int k = flow.order[c];
-            if (flow.sum[k] < START || flow.to[k] == k) {
+            if (flow.sum[k] < start || flow.to[k] == k) {
                 continue;
             }
             float own = h[k] - 2.2f;
@@ -56,10 +62,13 @@ public final class Rivers {
                 main[t] = k;
             }
         }
+        if (atlas.make >= 2) {
+            bend(flow, main, salt);
+        }
         lakes(flow, h, w, rand, salt);
         for (int c = flow.count - 1; c >= 0; c--) {
             int k = flow.order[c], t = flow.to[k];
-            if (flow.sum[k] < START || t == k) {
+            if (flow.sum[k] < start || t == k) {
                 continue;
             }
             // From the middle of (this, next) round next to the middle of (next, its next).
@@ -77,6 +86,43 @@ public final class Rivers {
             run(mx, mz, x1, z1, ex, ez, wk, main[t] == k ? wt : wk, w[k], lt, rand);
         }
         square();
+        bedX = bedZ = null;
+    }
+
+    /** From cell to cell water could only turn in corners of 45 degrees. Here it finds its curves, and wanders where the land is flat. */
+    private void bend(Flow flow, int[] main, long salt) {
+        int n = Atlas.N;
+        float[] x = new float[n * n], z = new float[n * n], x2 = new float[n * n], z2 = new float[n * n];
+        Noise2 a = new Noise2(salt + 1), b = new Noise2(salt + 2);
+        for (int k = 0; k < x.length; k++) {
+            x2[k] = x[k] = (float) px(k, salt);
+            z2[k] = z[k] = (float) pz(k, salt);
+        }
+        for (int pass = 0; pass < 4; pass++) {
+            for (int c = 0; c < flow.count; c++) {
+                int k = flow.order[c], t = flow.to[k], m = main[k];
+                if (m >= 0 && t != k) {
+                    x2[k] = x[k] * .4f + (x[m] + x[t]) * .3f;
+                    z2[k] = z[k] * .4f + (z[m] + z[t]) * .3f;
+                }
+            }
+            float[] o = x;
+            x = x2;
+            x2 = o;
+            o = z;
+            z = z2;
+            z2 = o;
+        }
+        for (int c = 0; c < flow.count; c++) {
+            int k = flow.order[c];
+            if (flow.sum[k] >= start && flow.to[k] != k) {
+                double much = 17 * (1 - Math.min(1, atlas.rough[k] * 4)), px = x[k], pz = z[k];
+                x[k] += (float) (much * a.fbm(px / 210, pz / 210, 2));
+                z[k] += (float) (much * b.fbm(px / 210, pz / 210, 2));
+            }
+        }
+        bedX = x;
+        bedZ = z;
     }
 
     // ================================================================ lakes
@@ -95,7 +141,7 @@ public final class Rivers {
         int n = Atlas.N;
         for (int c = 0; c < flow.count && lakes < 220; c++) {
             int k = flow.order[c];
-            if (flow.sum[k] < START || flow.to[k] == k || atlas.shore[k] < .03 || atlas.rough[k] > .3 || w[k] < Atlas.SEA) {
+            if (flow.sum[k] < start || flow.to[k] == k || atlas.shore[k] < .03 || atlas.rough[k] > .3 || w[k] < Atlas.SEA) {
                 continue;
             }
             Terrain t = atlas.regions[atlas.regionAt((k % n + .5) * Atlas.CELL, (k / n + .5) * Atlas.CELL)].terrain;
@@ -133,17 +179,22 @@ public final class Rivers {
             for (int j = -reach; j <= reach; j++) {
                 for (int i = -reach; i <= reach; i++) {
                     int q = (cz + j) * n + cx + i;
-                    if (flow.sum[q] >= START && Math.hypot(px(q, salt) - x, pz(q, salt) - z) < r) {
+                    if (flow.sum[q] >= start && Math.hypot(px(q, salt) - x, pz(q, salt) - z) < r) {
                         w[q] = Math.min(w[q], level);
                     }
                 }
             }
             lake(x, z, r, (int) Math.floor(level));
+            int from = k;
+            for (int i = 0; i < 4 && flow.to[from] != from; i++) {
+                from = flow.to[from];
+            }
+            lie(px(from, salt) - x, pz(from, salt) - z, rand);
         }
         // Whatever runs out of a lowered stretch runs lower too.
         for (int c = flow.count - 1; c >= 0; c--) {
             int k = flow.order[c];
-            if (flow.sum[k] >= START && flow.to[k] != k) {
+            if (flow.sum[k] >= start && flow.to[k] != k) {
                 w[flow.to[k]] = Math.min(w[flow.to[k]], w[k]);
             }
         }
@@ -165,11 +216,12 @@ public final class Rivers {
                     float v = h[k + j * n + q];
                     lo = Math.min(lo, v);
                     hi = Math.max(hi, v);
-                    wet |= flow.sum[k + j * n + q] >= START;
+                    wet |= flow.sum[k + j * n + q] >= start;
                 }
             }
             if (!wet && hi - lo < 7 && lo > Atlas.SEA + 1) {
                 lake(x, z, r, (int) Math.floor(h[k] - 1.6));
+                lie(1, 0, rand);
             }
         }
         lakeAt = new int[(Atlas.SIZE / 512) * (Atlas.SIZE / 512)][];
@@ -180,7 +232,7 @@ public final class Rivers {
                 int m = 0;
                 for (int q = 0; q < lakes; q++) {
                     double dx = Math.max(0, Math.max(i * 512 - lx[q], lx[q] - i * 512 - 512)), dz = Math.max(0, Math.max(j * 512 - lz[q], lz[q] - j * 512 - 512));
-                    if (Math.hypot(dx, dz) < lr[q] * 1.35 + 50) {
+                    if (Math.hypot(dx, dz) < lr[q] * (atlas.make >= 2 ? 2 : 1.35) + 50) {
                         found[m++] = q;
                     }
                 }
@@ -198,6 +250,17 @@ public final class Rivers {
         return false;
     }
 
+    /** Lays the newest lake along its river. */
+    private void lie(double dx, double dz, Rand rand) {
+        if (atlas.make < 2) {
+            return;
+        }
+        double turn = Math.atan2(dz, dx) + rand.in(-.5, .5) + (lr[lakes - 1] < 40 ? rand.in(0, 3) : 0);
+        lc[lakes - 1] = (float) Math.cos(turn);
+        ls[lakes - 1] = (float) Math.sin(turn);
+        lo[lakes - 1] = (float) rand.in(1, 1.45);
+    }
+
     private void lake(double x, double z, double r, int level) {
         lx[lakes] = (float) x;
         lz[lakes] = (float) z;
@@ -211,16 +274,16 @@ public final class Rivers {
         return lakeAt[Math.max(0, Math.min(g - 1, (int) (z / 512))) * g + Math.max(0, Math.min(g - 1, (int) (x / 512)))];
     }
 
-    private static double px(int k, long salt) {
-        return (k % Atlas.N + .5 + .72 * (Rand.unit(Rand.hash(salt, k, 0, 1)) - .5)) * Atlas.CELL;
+    private double px(int k, long salt) {
+        return bedX != null ? bedX[k] : (k % Atlas.N + .5 + .72 * (Rand.unit(Rand.hash(salt, k, 0, 1)) - .5)) * Atlas.CELL;
     }
 
-    private static double pz(int k, long salt) {
-        return (k / Atlas.N + .5 + .72 * (Rand.unit(Rand.hash(salt, k, 0, 2)) - .5)) * Atlas.CELL;
+    private double pz(int k, long salt) {
+        return bedZ != null ? bedZ[k] : (k / Atlas.N + .5 + .72 * (Rand.unit(Rand.hash(salt, k, 0, 2)) - .5)) * Atlas.CELL;
     }
 
-    static double width(double water) {
-        return Math.min(58, 3.5 + .13 * Math.sqrt(water - START * .7));
+    double width(double water) {
+        return Math.min(58, 3.5 + .13 * Math.sqrt(water - start * .7));
     }
 
     /** A curved run from (ax, az) to (cx, cz), pulled toward (bx, bz), while the level goes from {@code from} to {@code to}. */

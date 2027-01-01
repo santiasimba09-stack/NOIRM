@@ -25,7 +25,7 @@ public final class SenriganClientConfig {
         b.pop();
         b.push("far");
         FAR = b.comment("How far you see, in kilometres. 0 turns the far view off.").defineInRange("kilometres", 16, 0, 24);
-        FAR_FINE = b.comment("How fine far land is: the widest a step of it may be on your screen, in pixels. Smaller is finer and heavier.").defineInRange("fine", 4.0, 1.5, 24);
+        FAR_FINE = b.comment("How fine far land is: the widest a step of it may be on your screen, in pixels. Smaller is finer and heavier.").defineInRange("step", 2.0, 0.75, 24);
         FAR_INK = b.comment("How much land beyond 2 km turns into ink and watercolour: 0 not at all, 1 fully.").defineInRange("ink", 1.0, 0, 1);
         FAR_TALL = b.comment("How much far mountains tower over the land, as in old paintings: 0 is their true height.").defineInRange("tall", 1.5, 0, 4);
         FAR_MEMORY = b.comment("Memory of the graphics card the far view may use, in MB (from the next world you open).").defineInRange("memory", 192, 48, 1024);

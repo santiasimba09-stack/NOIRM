@@ -4,6 +4,8 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.noirm.Noirm;
 import com.noirm.client.SkinComposer;
 import com.noirm.client.creator.Crests;
+import com.noirm.client.speed.Early;
+import com.noirm.client.speed.Sheet;
 import com.noirm.creator.SkinPaint;
 import com.noirm.creator.Tones;
 import com.noirm.wear.Garment;
@@ -12,14 +14,14 @@ import com.noirm.wear.Patterns;
 import com.noirm.wear.Worn;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.LivingEntity;
 
 import java.io.InputStream;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * The pictures of garments, painted in the colours, patterns and crests they are worn in: one for each kind and colouring, shared by
@@ -28,18 +30,22 @@ import java.util.Map;
 public final class WearTextures {
     /** Pixels to a model pixel. */
     private static final int P = 8, CREST = 64;
-    private static final Map<String, ResourceLocation> PAINTED = cache(240), SKINS = cache(96);
-    private static final Map<String, int[]> CRESTS = new HashMap<>();
+    private static final Map<String, Sheet.Spot> PAINTED = cache(400, Sheet.Spot::free);
+    private static final Map<String, ResourceLocation> SKINS = cache(96, id -> Minecraft.getInstance().getTextureManager().release(id));
+    private static final Map<String, int[]> CRESTS = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Pictures made on other threads for people who are about to be seen. */
+    private static final Early<String, NativeImage> EARLY = new Early<>(128, NativeImage::close);
+    private static final Early<String, int[]> EARLY_SKINS = new Early<>(20, i -> {});
     private static int counter;
 
     private WearTextures() {}
 
-    private static Map<String, ResourceLocation> cache(int most) {
+    private static <V> Map<String, V> cache(int most, java.util.function.Consumer<V> end) {
         return new LinkedHashMap<>(64, 0.75f, true) {
             @Override
-            protected boolean removeEldestEntry(Map.Entry<String, ResourceLocation> eldest) {
+            protected boolean removeEldestEntry(Map.Entry<String, V> eldest) {
                 if (size() > most) {
-                    Minecraft.getInstance().getTextureManager().release(eldest.getValue());
+                    end.accept(eldest.getValue());
                     return true;
                 }
                 return false;
@@ -47,37 +53,73 @@ public final class WearTextures {
         };
     }
 
-    static ResourceLocation of(Worn worn) {
-        return PAINTED.computeIfAbsent(worn.key(), k -> paint(worn, "m", worn.garment().mesh()));
+    static Sheet.Spot of(Worn worn) {
+        return PAINTED.computeIfAbsent(worn.key(), k -> paint(k, worn, "m", worn.garment().mesh()));
     }
 
     /** Its trim alone, for what is lit from inside. */
-    static ResourceLocation glow(Worn worn) {
-        return PAINTED.computeIfAbsent(worn.key() + "/glow", k -> paint(worn, "m", "2"));
+    static Sheet.Spot glow(Worn worn) {
+        return PAINTED.computeIfAbsent(worn.key() + "/glow", k -> paint(k, worn, "m", "2"));
     }
 
     /** The picture of its {@code n}th hanging cloth. */
-    public static ResourceLocation cloth(Worn worn, int n) {
-        return PAINTED.computeIfAbsent(worn.key() + "/d" + n, k -> paint(worn, "d" + n, worn.garment().drape().get(n)));
+    public static Sheet.Spot cloth(Worn worn, int n) {
+        return PAINTED.computeIfAbsent(worn.key() + "/d" + n, k -> paint(k, worn, "d" + n, worn.garment().drape().get(n)));
     }
 
     /** What lies on the skin of all these, on a picture of its own; null if nothing does. */
     static ResourceLocation onSkin(List<Worn> clothes) {
+        String key = skinKey(clothes);
+        return key.isEmpty() ? null : SKINS.computeIfAbsent(key, k -> register(SkinComposer.onCard(EARLY_SKINS.take(k, () -> SkinComposer.clothes(clothes)))));
+    }
+
+    private static String skinKey(List<Worn> clothes) {
         StringBuilder key = new StringBuilder();
         for (Worn worn : clothes) {
             if (!worn.garment().skin().isEmpty()) {
                 key.append('|').append(worn.key()).append('@').append(Math.round(worn.length() * 100));
             }
         }
-        return key.isEmpty() ? null : SKINS.computeIfAbsent(key.toString(), k -> register(SkinComposer.clothes(clothes)));
+        return key.toString();
+    }
+
+    /** Starts on the pictures of what somebody wears before they are drawn ({@link com.noirm.client.speed.Tailor}). */
+    public static void prepare(LivingEntity who, List<CompletableFuture<?>> work) {
+        List<Worn> clothes = WornBy.of(who);
+        for (Worn worn : clothes) {
+            if (!worn.garment().mesh().isEmpty()) {
+                early(work, worn.key(), worn, "m", worn.garment().mesh());
+                if (worn.garment().glows()) {
+                    early(work, worn.key() + "/glow", worn, "m", "2");
+                }
+            }
+            for (int n = 0; n < worn.garment().drape().size(); n++) {
+                early(work, worn.key() + "/d" + n, worn, "d" + n, worn.garment().drape().get(n));
+            }
+        }
+        String key = skinKey(clothes);
+        if (!key.isEmpty() && !SKINS.containsKey(key)) {
+            work.add(EARLY_SKINS.ask(key, () -> SkinComposer.clothes(clothes)));
+        }
+    }
+
+    private static void early(List<CompletableFuture<?>> work, String key, Worn worn, String picture, String channels) {
+        if (!PAINTED.containsKey(key)) {
+            work.add(EARLY.ask(key, () -> {
+                GarmentMesh.of(worn.garment().id());
+                return picture(worn, picture, channels);
+            }));
+        }
     }
 
     static void clear() {
-        for (Map<String, ResourceLocation> map : List.of(PAINTED, SKINS)) {
-            map.values().forEach(id -> Minecraft.getInstance().getTextureManager().release(id));
-            map.clear();
-        }
+        PAINTED.values().forEach(Sheet.Spot::free);
+        PAINTED.clear();
+        SKINS.values().forEach(id -> Minecraft.getInstance().getTextureManager().release(id));
+        SKINS.clear();
         CRESTS.clear();
+        EARLY.clear();
+        EARLY_SKINS.clear();
     }
 
     private static ResourceLocation register(AbstractTexture texture) {
@@ -86,7 +128,22 @@ public final class WearTextures {
         return id;
     }
 
-    private static ResourceLocation paint(Worn worn, String picture, String channels) {
+    private static Sheet.Spot paint(String key, Worn worn, String picture, String channels) {
+        NativeImage out = EARLY.take(key, () -> picture(worn, picture, channels));
+        GarmentMesh mesh = picture.equals("m") ? GarmentMesh.of(worn.garment().id()) : null;
+        if (mesh == null || out.getWidth() != GarmentMesh.WIDE || out.getHeight() != GarmentMesh.HIGH) {
+            return Sheet.keep(out);
+        }
+        Sheet.Spot spot = Sheet.take(mesh.wide, mesh.high); // only what is to be seen of it
+        for (int[] o : mesh.islands) {
+            spot.put(out, o[0], o[1], o[4], o[5], o[2], o[3]);
+        }
+        out.close();
+        return spot;
+    }
+
+    /** A garment's picture in its colours, with its pattern and crest (any thread). */
+    private static NativeImage picture(Worn worn, String picture, String channels) {
         NativeImage out = null;
         for (int c = 0; c < channels.length(); c++) {
             char channel = channels.charAt(c);
@@ -132,7 +189,7 @@ public final class WearTextures {
                 }
             }
         }
-        return register(new DynamicTexture(out));
+        return out;
     }
 
     private static int swap(int rgb) {

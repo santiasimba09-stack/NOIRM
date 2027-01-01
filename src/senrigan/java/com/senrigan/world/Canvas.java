@@ -16,6 +16,10 @@ public class Canvas {
     public final ChunkAccess chunk;
     public final int x0, z0, x1, z1, low, high;
     private final LevelChunkSection[] parts;
+    /** What is drawn so far, 16 blocks high at a time (null: nothing but air); {@link #finish} hands it to the chunk in one go. */
+    private final char[][] drawn;
+    /** What the numbers in it mean. */
+    final Ink ink;
     private int peak = -64;
     /** Every chunk's own columns with a rim of {@link Builder#RIM}. */
     final Spot[] spots;
@@ -25,6 +29,8 @@ public class Canvas {
     protected Canvas(int x0, int z0, int x1, int z1, int low, int high, Spot[] spots, int rim) {
         chunk = null;
         parts = null;
+        drawn = null;
+        ink = null;
         this.spots = spots;
         this.x0 = x0;
         this.z0 = z0;
@@ -46,6 +52,8 @@ public class Canvas {
         low = chunk.getMinBuildHeight();
         high = chunk.getMaxBuildHeight();
         parts = chunk.getSections();
+        drawn = new char[parts.length][];
+        ink = Ink.get();
         rim = Builder.RIM;
         side = Builder.SIDE;
     }
@@ -63,7 +71,51 @@ public class Canvas {
         if (holds(x, y, z)) {
             peak = Math.max(peak, y);
             int k = y - low;
-            parts[k >> 4].setBlockState(x & 15, k & 15, z & 15, s, false);
+            char[] part = drawn[k >> 4];
+            if (part == null) {
+                if (s.isAir()) {
+                    return;
+                }
+                part = drawn[k >> 4] = ink.sheet();
+            }
+            part[(k & 15) << 8 | (z & 15) << 4 | x & 15] = ink.of(s);
+        }
+    }
+
+    /** {@link #set} for a spot known to lie in this chunk, counted from its corner, with the number of a block. */
+    final void put(int x, int y, int z, char s) {
+        if (y > peak) {
+            peak = y;
+        }
+        int k = y - low;
+        char[] part = drawn[k >> 4];
+        if (part == null) {
+            part = drawn[k >> 4] = ink.sheet();
+        }
+        part[(k & 15) << 8 | z << 4 | x] = s;
+    }
+
+    /** The number of the block at a height the world has, in a column of this chunk. */
+    final char number(int x, int y, int z) {
+        int k = y - low;
+        char[] part = drawn[k >> 4];
+        return part == null ? Ink.AIR : part[(k & 15) << 8 | (z & 15) << 4 | x & 15];
+    }
+
+    /** Whether nothing at all is drawn in the 16 layers a height lies in. */
+    final boolean bare(int y) {
+        return drawn[y - low >> 4] == null;
+    }
+
+    /** Gives the chunk what was drawn. Nothing may be drawn after this. */
+    void finish() {
+        Packer packer = Packer.get();
+        for (int i = 0; i < drawn.length; i++) {
+            if (drawn[i] != null) {
+                packer.pack(drawn[i], ink, parts[i]);
+                ink.done(drawn[i]);
+                drawn[i] = null;
+            }
         }
     }
 
@@ -76,9 +128,7 @@ public class Canvas {
         if (!holds(x, y, z)) {
             return AIR;
         }
-        int k = y - low;
-        LevelChunkSection p = parts[k >> 4];
-        return p.hasOnlyAir() ? AIR : p.getBlockState(x & 15, k & 15, z & 15);
+        return ink.state(number(x, y, z));
     }
 
     /** Puts a block only where there's air, a plant or leaves (what a tree may grow through). */

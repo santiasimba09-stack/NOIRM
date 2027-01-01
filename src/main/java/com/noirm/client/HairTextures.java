@@ -1,5 +1,7 @@
 package com.noirm.client;
 
+import com.noirm.client.speed.Early;
+import com.noirm.client.speed.Sheet;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.noirm.Noirm;
 import net.minecraft.client.Minecraft;
@@ -8,7 +10,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 
 import java.io.InputStream;
+import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Hair paint. The atlas ({@code textures/entity/hair/locks.png}, drawn by {@code tools/skingen/gen_hair.py}) holds no colours: its red
@@ -38,34 +42,58 @@ public final class HairTextures {
     private static byte[] tone;
     private static byte[] along;
     private static byte[] across;
+    /** {@link #strand} of every pixel: the same for every colour. */
+    private static float[] strands;
     private static int width;
     private static int height;
     /** By look (colour, second colour, dye), oldest first (a primitive map: a lookup every frame allocates nothing). */
-    private static final it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap<ResourceLocation> TEXTURES =
+    private static final it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap<Sheet.Spot> TEXTURES =
             new it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap<>();
+
+    private static final Early<Long, NativeImage> EARLY = new Early<>(16, NativeImage::close);
 
     private HairTextures() {}
 
     /** The hair paint for a look: the main colour, the second colour and the dye (HAIR_DYE index). Null if the atlas is missing. */
-    public static ResourceLocation get(int rgb, int rgb2, int dye) {
-        rgb &= 0xFFFFFF;
-        rgb2 &= 0xFFFFFF;
-        boolean tall = HairLayer.altMode(dye) > 0;
-        int pattern = dye >= DYE_PLAIN && dye <= DYE_HIGHLIGHTS ? dye : DYE_PLAIN;
-        if (!tall && pattern == DYE_PLAIN) {
-            rgb2 = rgb;
-        }
-        long key = ((tall ? 8L : (long) pattern) << 48) | ((long) rgb2 << 24) | rgb;
-        ResourceLocation id = TEXTURES.getAndMoveToLast(key);
+    public static Sheet.Spot get(int rgb, int rgb2, int dye) {
+        long key = key(rgb, rgb2, dye);
+        Sheet.Spot id = TEXTURES.getAndMoveToLast(key);
         if (id != null) {
             return id;
         }
         if (TEXTURES.size() >= MAX_CACHED) {
-            Minecraft.getInstance().getTextureManager().release(TEXTURES.removeFirst());
+            TEXTURES.removeFirst().free();
         }
+        NativeImage image = EARLY.take(key, () -> picture(key));
+        if (image == null) {
+            return null;
+        }
+        id = Sheet.keep(image);
+        TEXTURES.put(key, id);
+        return id;
+    }
+
+    private static long key(int rgb, int rgb2, int dye) {
+        boolean tall = HairLayer.altMode(dye) > 0;
+        int pattern = dye >= DYE_PLAIN && dye <= DYE_HIGHLIGHTS ? dye : DYE_PLAIN;
+        return ((tall ? 8L : (long) pattern) << 48) | ((long) ((!tall && pattern == DYE_PLAIN ? rgb : rgb2) & 0xFFFFFF) << 24) | rgb & 0xFFFFFF;
+    }
+
+    /** Starts on a plain hair colour before it is seen. */
+    static void prepare(int rgb, List<CompletableFuture<?>> work) {
+        long key = key(rgb, rgb, DYE_PLAIN);
+        if (!TEXTURES.containsKey(key)) {
+            work.add(EARLY.ask(key, () -> picture(key)));
+        }
+    }
+
+    /** The paint of a {@link #key} (any thread); null if the source is missing. */
+    private static NativeImage picture(long key) {
         if (!loadSource()) {
             return null;
         }
+        int pattern = (int) (key >> 48), rgb = (int) key & 0xFFFFFF, rgb2 = (int) (key >> 24) & 0xFFFFFF;
+        boolean tall = pattern == 8;
         int[] one = palette(rgb);
         int[] two = palette(rgb2);
         NativeImage image = new NativeImage(width, tall ? height * 2 : height, false);
@@ -81,17 +109,14 @@ public final class HairTextures {
                     continue;
                 }
                 int c = tall || k >= 5 ? one[k] : mix(one[k], two[k], amount(pattern, (along[i] & 255) / 255f, (across[i] & 255) / 255f));
-                float strand = k < 5 ? strand(x, across[i] & 255, along[i] & 255) : 1f;
+                float strand = k < 5 ? strands[i] : 1f;
                 image.setPixelRGBA(x, y, abgr(times(c, strand)));
                 if (tall) {
                     image.setPixelRGBA(x, y + height, abgr(times(two[k], strand)));
                 }
             }
         }
-        id = Noirm.id(String.format("dynamic/hair_%06x_%06x_%d", rgb, rgb2, tall ? 8 : pattern));
-        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image));
-        TEXTURES.put(key, id);
-        return id;
+        return image;
     }
 
     /** Single strands along a lock, lighter and darker, some of them broken off: so it is hair and not something moulded. */
@@ -156,7 +181,7 @@ public final class HairTextures {
         return (r << 16) | (g << 8) | bl;
     }
 
-    private static boolean loadSource() {
+    private static synchronized boolean loadSource() {
         if (tone != null) {
             return tone.length > 0;
         }
@@ -172,6 +197,7 @@ public final class HairTextures {
             byte[] k = new byte[width * height];
             along = new byte[k.length];
             across = new byte[k.length];
+            strands = new float[k.length];
             for (int y = 0; y < height; y++) {
                 for (int x = 0; x < width; x++) {
                     int abgr = image.getPixelRGBA(x, y);
@@ -179,6 +205,7 @@ public final class HairTextures {
                     k[i] = (abgr >>> 24) == 0 ? -1 : (byte) Math.min(15, Math.round((abgr & 255) / (float) TONE_STEP));
                     along[i] = (byte) ((abgr >> 8) & 255);
                     across[i] = (byte) ((abgr >> 16) & 255);
+                    strands[i] = k[i] < 0 || k[i] >= 5 ? 1f : strand(x, across[i] & 255, along[i] & 255);
                 }
             }
             tone = k;
@@ -190,9 +217,10 @@ public final class HairTextures {
     }
 
     /** Forget everything (resource reload). */
-    static void clear() {
+    static synchronized void clear() {
         tone = null;
-        TEXTURES.values().forEach(id -> Minecraft.getInstance().getTextureManager().release(id));
+        EARLY.clear();
+        TEXTURES.values().forEach(Sheet.Spot::free);
         TEXTURES.clear();
     }
 }

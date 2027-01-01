@@ -31,10 +31,20 @@ public final class Builder {
     private final Painter painter;
     private final Flora flora;
     private final Relics relics;
+    /** Lays the ores, one for each thread; null when Minecraft does it. */
+    private final ThreadLocal<Veins> veins;
+    private final Sculk sculk;
 
+    /** One that only makes the ground, without ores. */
     public Builder(AtlasMap map) {
+        this(map, false);
+    }
+
+    Builder(AtlasMap map, boolean ores) {
         this.map = map;
+        veins = ores ? ThreadLocal.withInitial(() -> new Veins(Rand.hash(map.seed(), 8, 9, 10))) : null;
         long s = Rand.hash(map.seed(), 5, 6, 7);
+        sculk = new Sculk(s + 9);
         face = new Noise3(s);
         hall = new Noise3(s + 1);
         hall2 = new Noise3(s + 2);
@@ -42,13 +52,17 @@ public final class Builder {
         wormB = new Noise3(s + 4);
         mouth = new Noise2(s + 5);
         deepness = new Noise2(s + 6);
-        painter = new Painter(s + 7);
+        painter = new Painter(s + 7, map.make);
         flora = new Flora(map, s + 8);
         relics = new Relics(map);
     }
 
     Painter painter() {
         return painter;
+    }
+
+    Sculk sculk() {
+        return sculk;
     }
 
     Flora flora() {
@@ -64,7 +78,67 @@ public final class Builder {
         return .75 * face.at(x / 24, y / 15, z / 24) + .35 * face.at(x / 9, y / 8, z / 9);
     }
 
-    private record At(int blockX, int blockY, int blockZ) implements DensityFunction.FunctionContext {}
+    /** A place to ask a {@link Beardifier} about, used again and again. */
+    private static final class Here implements DensityFunction.FunctionContext {
+        private int x, y, z;
+
+        Here to(int x, int y, int z) {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            return this;
+        }
+
+        @Override
+        public int blockX() {
+            return x;
+        }
+
+        @Override
+        public int blockY() {
+            return y;
+        }
+
+        @Override
+        public int blockZ() {
+            return z;
+        }
+    }
+
+    /**
+     * Which 4x4x4 pieces of a chunk a building's ground reaches: asked at corners four blocks apart, one piece further out on every side, so
+     * nothing slips between two corners (the smallest reach is 12 blocks wide).
+     */
+    private static boolean[] touched(Beardifier beard, int x0, int z0, int cells) {
+        int high = cells + 2;
+        boolean[] corner = new boolean[7 * 7 * (high + 1)];
+        Here at = new Here();
+        for (int j = 0; j < 7; j++) {
+            for (int i = 0; i < 7; i++) {
+                for (int n = 0; n <= high; n++) {
+                    corner[(j * 7 + i) * (high + 1) + n] = beard.compute(at.to(x0 + (i - 1) * 4, MIN + (n - 1) * 4, z0 + (j - 1) * 4)) != 0;
+                }
+            }
+        }
+        boolean[] out = new boolean[16 * cells];
+        for (int j = 0; j < 7; j++) {
+            for (int i = 0; i < 7; i++) {
+                for (int n = 0; n <= high; n++) {
+                    if (corner[(j * 7 + i) * (high + 1) + n]) {
+                        // corner (i, j, n) lies at the low side of piece (i - 1, j - 1, n - 1)
+                        for (int q = Math.max(0, j - 3); q <= Math.min(3, j); q++) {
+                            for (int p = Math.max(0, i - 3); p <= Math.min(3, i); p++) {
+                                for (int m = Math.max(0, n - 3); m <= Math.min(cells - 1, n); m++) {
+                                    out[(q * 4 + p) * cells + m] = true;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return out;
+    }
 
     /** @param house somebody's house or temple stands in this chunk: no cave opens under it */
     public void build(ChunkAccess chunk, Beardifier beard, boolean bearded, boolean house) {
@@ -125,6 +199,25 @@ public final class Builder {
                 }
             }
         }
+        // Whole pieces of rock: no cave runs through any of their corners.
+        boolean[] whole = new boolean[16 * cells];
+        for (int j = 0; j < 4; j++) {
+            for (int i = 0; i < 4; i++) {
+                int a = (j * 5 + i) * cells, b = a + cells, d = a + 5 * cells, e = d + cells;
+                boolean under = false;
+                for (int n = 0; n < cells; n++) {
+                    boolean here = void3[a + n] >= 0 && void3[b + n] >= 0 && void3[d + n] >= 0 && void3[e + n] >= 0;
+                    if (n > 0) {
+                        whole[(j * 4 + i) * cells + n - 1] = under && here;
+                    }
+                    under = here;
+                }
+            }
+        }
+        boolean[] touched = bearded ? touched(beard, x0, z0, cells + 4) : null; // buildings reach 14 blocks over the ground
+        Here at = new Here();
+        Ink ink = c.ink;
+        char bedrock = ink.of(BEDROCK), lava = ink.of(LAVA), water = ink.of(WATER), falling = ink.of(FALLING);
         long seed = map.seed();
         for (int z = 0; z < 16; z++) {
             for (int x = 0; x < 16; x++) {
@@ -142,15 +235,26 @@ public final class Builder {
                 }
                 long rnd = Rand.hash(seed, wx, wz, 3);
                 int slate = (int) (rnd >>> 8 & 7) - 4, rock = 1 + (int) (rnd >>> 12 & 3);
-                painter.start(s, wx, wz, slope[k], rnd);
+                Painter.Pen pen = painter.start(s, wx, wz, slope[k], rnd);
+                int cell = (j * 4 + i) * cells;
+                double plain = s.height - 30 - reach;
                 int depth = 0; // solid blocks since the last open one
                 boolean seen = false;
                 for (int y = from; y >= MIN; y--) {
                     boolean solid;
                     int n = y - MIN >> 2;
+                    boolean shaped = bearded && touched[(j * 4 + i) * (cells + 4) + n];
+                    if ((y & 3) == 3 && y < plain && whole[cell + n] && y <= ground && y > MIN + 8 && !shaped) {
+                        for (int to = y - 3; y >= to; y--) {
+                            c.put(x, y, z, y <= slate ? Ink.DEEP : y < 20 ? Ink.STONE : ink.of(painter.rock(pen, y)));
+                        }
+                        y++;
+                        depth += 4;
+                        continue;
+                    }
                     double fy = (y - MIN & 3) / 4.0;
                     if (y <= MIN + rock) {
-                        c.set(wx, y, wz, BEDROCK);
+                        c.put(x, y, z, bedrock);
                         continue;
                     }
                     if (reach > .3 && Math.abs(y - s.height) <= reach + 1) {
@@ -161,8 +265,8 @@ public final class Builder {
                         solid = y <= ground;
                     }
                     double beside = 0;
-                    if (bearded) {
-                        beside = beard.compute(new At(wx, y, wz));
+                    if (shaped) {
+                        beside = beard.compute(at.to(wx, y, wz));
                         if (Math.abs(beside) > .01) {
                             solid = (solid ? .12 : -.12) + beside > 0;
                         }
@@ -176,7 +280,7 @@ public final class Builder {
                         }
                         if (v < 0) {
                             if (y <= LAVA_TOP) {
-                                c.set(wx, y, wz, LAVA);
+                                c.put(x, y, z, lava);
                                 depth = 0;
                                 continue;
                             }
@@ -187,17 +291,17 @@ public final class Builder {
                     }
                     if (!solid) {
                         if (s.wet() && y <= s.water) {
-                            c.set(wx, y, wz, WATER);
+                            c.put(x, y, z, water);
                         } else if (y <= pour[k]) {
-                            c.set(wx, y, wz, FALLING);
+                            c.put(x, y, z, falling);
                             c.wake(wx, y, wz);
                         }
                         depth = 0;
                         continue;
                     }
                     depth++;
-                    BlockState skin = depth <= Painter.THICK && y > s.height - 26 - reach ? painter.skin(y, depth, seen && y < s.height - 4) : null;
-                    c.set(wx, y, wz, skin != null ? skin : y <= slate ? DEEP : painter.rock(y));
+                    BlockState skin = depth <= Painter.THICK && y > s.height - 26 - reach ? painter.skin(pen, y, depth, seen && y < s.height - 4) : null;
+                    c.put(x, y, z, skin != null ? ink.of(skin) : y <= slate ? Ink.DEEP : y < 20 ? Ink.STONE : ink.of(painter.rock(pen, y)));
                 }
             }
         }
@@ -207,6 +311,10 @@ public final class Builder {
         }
         map.nooks.ground(c);
         map.deeps.dig(c);
+        if (veins != null) {
+            veins.get().draw(c, c.peak());
+            sculk.draw(c, map.make);
+        }
         painter.plants(c, slope);
         flora.draw(c);
         for (var w : wonders) {
@@ -215,6 +323,7 @@ public final class Builder {
         map.deeps.build(c);
         map.nooks.build(c);
         heights(c);
+        c.finish();
     }
 
     /** The two height maps world making asks for (vanilla's own way of filling them takes four times as long as all of the above). */
@@ -224,6 +333,10 @@ public final class Builder {
             for (int x = c.x0; x <= c.x1; x++) {
                 boolean seen = false;
                 for (int y = c.peak(); y >= c.low; y--) {
+                    if (c.bare(y)) {
+                        y = (y - c.low & ~15) + c.low;
+                        continue;
+                    }
                     BlockState s = c.get(x, y, z);
                     if (s.isAir() || tree(s)) {
                         continue;

@@ -517,7 +517,11 @@ public final class CareerGameTests {
         examiner.invulnerableTime = 0;
         TestHits.land(examiner, examiner.damageSources().playerAttack(player), 100000f);
         helper.assertTrue(PlayerRank.of(player) == PlayerRank.GENIN, "worn down: you're a genin");
-        helper.assertTrue(player.getInventory().items.stream().anyMatch(s -> s.is(NoirmGear.FOREHEAD_PROTECTOR_NAVY.get())), "with a forehead protector");
+        // The band is the one of the country you stand in, and the test world's seed decides which country that is.
+        var bands = List.of(NoirmGear.FOREHEAD_PROTECTOR_NAVY.get(), NoirmGear.FOREHEAD_PROTECTOR_MIST.get(), NoirmGear.FOREHEAD_PROTECTOR_CLOUD.get(),
+                NoirmGear.FOREHEAD_PROTECTOR_STONE.get(), NoirmGear.FOREHEAD_PROTECTOR_SAND.get());
+        helper.assertTrue(player.getInventory().items.stream().filter(s -> bands.contains(s.getItem())).count() == 1, "with one forehead protector: "
+                + player.getInventory().items.stream().filter(s -> !s.isEmpty()).toList());
         helper.assertTrue(career(player).exam() == null, "the exam is over");
         cleanup(helper, 12);
     }

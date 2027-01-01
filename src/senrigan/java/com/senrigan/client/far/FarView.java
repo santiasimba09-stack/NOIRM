@@ -7,8 +7,10 @@ import com.noirm.speed.SpeedSettings;
 import com.senrigan.Senrigan;
 import com.senrigan.SenriganClientConfig;
 import com.senrigan.far.FarCell;
+import com.senrigan.far.FarReader;
 import com.senrigan.far.FarSeen;
 import com.senrigan.far.FarStore;
+import com.senrigan.far.FarTile;
 import com.senrigan.world.AtlasMap;
 import com.senrigan.world.FarLand;
 import com.senrigan.world.SenriganGenerator;
@@ -55,6 +57,8 @@ public final class FarView {
     private static FarLook look;
     private static FarStore store;
     private static AtlasMap map;
+    /** Reads what the game has on disk, or null where there is none. */
+    private static FarReader disk;
     private static Sparks sparks;
     private static MistWall wall = new MistWall();
     private static int looked;
@@ -95,6 +99,7 @@ public final class FarView {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
+        com.senrigan.world.AtlasMap.breathe();
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != world || world != null && range() == 0 && tree != null) {
             stop();
@@ -117,6 +122,7 @@ public final class FarView {
                 gpu = new FarGpu(SenriganClientConfig.FAR_MEMORY.get());
                 look = new FarLook();
                 java.util.Arrays.fill(NEAR, 0);
+                nearX = NOWHERE;
                 store = found;
                 tree = new FarTree(store, gpu, Mth.clamp(Runtime.getRuntime().availableProcessors() / 3, 1, 4));
             }
@@ -133,6 +139,16 @@ public final class FarView {
                 int range = range();
                 later(() -> Sights.look(m, s, wall, Mth.floor(eye.x), Mth.floor(eye.z), range));
             }
+            if (disk != null) {
+                Vec3 eye = mc.gameRenderer.getMainCamera().getPosition();
+                disk.tick(eye.x, eye.z, range(), (x, z) -> HERE.containsKey(ChunkPos.asLong(x, z)));
+                for (long r; (r = disk.news()) != Long.MIN_VALUE; ) {
+                    tree.changed(3, ChunkPos.getX(r) << 1, ChunkPos.getZ(r) << 1); // 256 blocks a tile
+                    tree.changed(3, (ChunkPos.getX(r) << 1) + 1, ChunkPos.getZ(r) << 1);
+                    tree.changed(3, ChunkPos.getX(r) << 1, (ChunkPos.getZ(r) << 1) + 1);
+                    tree.changed(3, (ChunkPos.getX(r) << 1) + 1, (ChunkPos.getZ(r) << 1) + 1);
+                }
+            }
             if (world.getGameTime() % 20 == 0) {
                 for (var it = changed.iterator(); it.hasNext(); it.remove()) {
                     ChunkPos p = it.next();
@@ -146,7 +162,7 @@ public final class FarView {
     }
 
     /** The chunks that are here now. */
-    private static final Map<Long, LevelChunk> HERE = new HashMap<>();
+    private static final Map<Long, LevelChunk> HERE = new ConcurrentHashMap<>();
     private static LevelAccessor hereOf;
 
     @SubscribeEvent
@@ -198,11 +214,31 @@ public final class FarView {
 
     private static FarStore find(Minecraft mc) {
         var server = mc.getSingleplayerServer();
-        if (server == null || server.overworld() == null || !(server.overworld().getChunkSource().getGenerator() instanceof SenriganGenerator)) {
+        map = null;
+        disk = null;
+        if (world.getMinBuildHeight() < FarTile.BOTTOM || world.getMaxBuildHeight() > FarTile.BOTTOM + 576) {
             return null;
         }
-        map = SenriganGenerator.map(server.overworld().getChunkSource().randomState());
-        FarStore s = new FarStore(server.getWorldPath(LevelResource.ROOT).resolve("senrigan").resolve("far"), new FarLand(map, com.senrigan.world.SenriganBiomes.names()));
+        FarStore s;
+        if (server == null) { // somebody else's world: what you have seen of it
+            var where = mc.getCurrentServer();
+            if (where == null || OtherHorizon.here()) {
+                return null;
+            }
+            s = new FarStore(mc.gameDirectory.toPath().resolve("senrigan").resolve("far").resolve(where.ip.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9.-]", "_")), null);
+        } else {
+            if (server.overworld() == null) {
+                return null;
+            }
+            boolean ours = server.overworld().getChunkSource().getGenerator() instanceof SenriganGenerator;
+            if (!ours && OtherHorizon.here()) {
+                return null; // other worlds stay with Distant Horizons when it is there
+            }
+            map = ours ? SenriganGenerator.map(server.overworld().getChunkSource().randomState()) : null;
+            var root = server.getWorldPath(LevelResource.ROOT);
+            s = new FarStore(root.resolve("senrigan").resolve("far"), ours ? new FarLand(map, com.senrigan.world.SenriganBiomes.names()) : null);
+            disk = new FarReader(root.resolve("region"), root.resolve("senrigan").resolve("far"), s);
+        }
         later(() -> s.tidy(SenriganClientConfig.FAR_DISK.get() * 1000000L));
         return s;
     }
@@ -218,6 +254,10 @@ public final class FarView {
     }
 
     private static void stop() {
+        if (disk != null) {
+            disk.close();
+            disk = null;
+        }
         if (tree != null) {
             FarStore s = store;
             later(s::save);
@@ -238,31 +278,77 @@ public final class FarView {
     private static final double[] FINER = {2, 1.35, 1, .7};
     private static float eyes;
     private static final float[] NEAR = new float[FarDraw.SQUARE * FarDraw.SQUARE];
-    private static int nearX, nearZ;
+    private static final int NOWHERE = 99_999_999;
+    private static int nearX = NOWHERE, nearZ, nearR;
+    private static double eyeY, deep;
 
-    /** A chunk has taken over when it is there and drawn; it melts in over half a second. */
+    /**
+     * A chunk has taken over when it is there and drawn; it melts in over half a second. Only the squares round the near world are looked at,
+     * and those that have long taken over one tick in eight.
+     */
     private static void near(Minecraft mc) {
         ByteBuffer out = draw.squares();
         Vec3 eye = mc.gameRenderer.getMainCamera().getPosition();
         int cx = Mth.floor(eye.x) >> 4, cz = Mth.floor(eye.z) >> 4, r = Math.min(62, mc.options.getEffectiveRenderDistance());
+        if (Math.abs(cx - nearX) > 1 || Math.abs(cz - nearZ) > 1 || r != nearR) { // a great step, or another view distance
+            for (int k = 0; k < NEAR.length; k++) {
+                int dx = wrap(k % FarDraw.SQUARE - cx), dz = wrap(k / FarDraw.SQUARE - cz);
+                if (dx * dx + dz * dz > (r + 1) * (r + 1)) {
+                    NEAR[k] = 0;
+                }
+                out.put(k, (byte) (int) (NEAR[k] * 255));
+            }
+            draw.moved = true;
+        }
+        nearX = cx;
+        nearZ = cz;
+        nearR = r;
+        eyeY = eye.y;
+        deep = r * 16 - 20;
+        int turn = (int) (world.getGameTime() & 7), reach = Math.min(63, r + 3);
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-        for (int k = 0; k < NEAR.length; k++) {
-            int i = k % FarDraw.SQUARE, j = k / FarDraw.SQUARE, x = cx + wrap(i - cx), z = cz + wrap(j - cz), dx = x - cx, dz = z - cz;
-            boolean there = false;
-            if (Math.abs(dx) <= r && Math.abs(dz) <= r && dx * dx + dz * dz <= r * r) {
-                var chunk = world.getChunkSource().getChunkNow(x, z);
-                if (chunk != null) {
-                    there = true;
-                    for (int p = 0; p < 5 && there; p++) { // the corners and the middle: a slope lies in several sections
-                        int px = p == 4 ? 8 : (p & 1) * 15, pz = p == 4 ? 8 : (p >> 1) * 15;
-                        at.set((x << 4) + px, Math.max(world.getMinBuildHeight(), chunk.getHeight(Heightmap.Types.WORLD_SURFACE, px, pz)), (z << 4) + pz);
-                        there = mc.levelRenderer.isChunkCompiled(at);
-                    }
+        for (int dz = -reach; dz <= reach; dz++) {
+            for (int dx = -reach; dx <= reach; dx++) {
+                int x = cx + dx, z = cz + dz, k = (z & FarDraw.SQUARE - 1) * FarDraw.SQUARE + (x & FarDraw.SQUARE - 1), far = dx * dx + dz * dz;
+                float was = NEAR[k];
+                if (far > r * r && was == 0 || was == 1 && far <= r * r && (x + z * 3 & 7) != turn) {
+                    continue;
+                }
+                boolean there = far <= r * r && drawn(mc, x, z, at);
+                float now = there ? Math.min(1, was + .1f) : far > (r + 1) * (r + 1) ? 0 : Math.max(0, was - .25f);
+                if (now != was) {
+                    NEAR[k] = now;
+                    draw.moved = true;
+                    out.put(k, (byte) (int) (now * 255));
                 }
             }
-            NEAR[k] = there ? Math.min(1, NEAR[k] + .1f) : dx * dx + dz * dz > (r + 1) * (r + 1) ? 0 : Math.max(0, NEAR[k] - .25f);
-            out.put(k, (byte) (int) (NEAR[k] * 255));
         }
+    }
+
+    private static boolean drawn(Minecraft mc, int x, int z, BlockPos.MutableBlockPos at) {
+        var chunk = world.getChunkSource().getChunkNow(x, z);
+        if (chunk == null) {
+            return false;
+        }
+        int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
+        for (int p = 0; p < 16; p++) {
+            int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, (p & 3) * 5, (p >> 2) * 5);
+            low = Math.min(low, top);
+            high = Math.max(high, top);
+        }
+        if (Math.abs(low - eyeY) > deep) {
+            return false; // speed mods leave out what lies farther below than you can see ahead
+        }
+        for (int y = Math.max(world.getMinBuildHeight(), low); ; y += 16) { // every height the surface runs through
+            at.set((x << 4) + 8, Math.min(y, high), (z << 4) + 8);
+            if (!mc.levelRenderer.isChunkCompiled(at)) {
+                return false;
+            }
+            if (y >= high) {
+                break;
+            }
+        }
+        return true;
     }
 
     private static int wrap(int d) {

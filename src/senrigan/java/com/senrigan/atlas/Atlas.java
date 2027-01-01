@@ -13,10 +13,11 @@ public final class Atlas {
     public static final double SEA = 63;
 
     public final long seed;
+    /** Which make of land: 1 is what worlds before 0.68.0 have (and keep, to the block), 2 what new ones get. */
+    public final int make;
     public final int tx, tz;
-    /** Ground height, how mountainous (0 to 1), how far inland (above 0 is land) and how much water runs through. */
+    /** Ground height, how mountainous (0 to 1), how far inland (above 0 is land). */
     public final float[] height = new float[N * N], rough = new float[N * N], shore = new float[N * N];
-    float[] water;
     char shape;
     public Region[] regions;
     /** How many lands the tile has; the first regions are their hearts, in order. */
@@ -27,8 +28,9 @@ public final class Atlas {
     private int[][] near;
     private final Noise2 bend;
 
-    public Atlas(long seed, int tx, int tz) {
+    public Atlas(long seed, int tx, int tz, int make) {
         this.seed = seed;
+        this.make = make;
         this.tx = tx;
         this.tz = tz;
         bend = new Noise2(Rand.hash(seed, tx, tz, 3));
@@ -64,7 +66,7 @@ public final class Atlas {
                 // whoever can be nearest anywhere in the square, or near enough to matter for a border 900 blocks off
                 int c = 0;
                 for (int r = 0; r < d.length; r++) {
-                    if (d[r] <= low + 2 * half + 1800) {
+                    if (d[r] <= low + 2 * half + 1800) { // (the borders' bends are in the squares already)
                         list[c++] = r;
                     }
                 }
@@ -74,10 +76,16 @@ public final class Atlas {
     }
 
     private double bendX(double x, double z) {
+        if (make >= 2) {
+            return x + 640 * bend.at(x / 2100, z / 2100) + 260 * bend.at(x / 640 + 9, z / 640) + 90 * bend.at(x / 230 - 5, z / 230);
+        }
         return x + 420 * bend.at(x / 1500, z / 1500) + 130 * bend.at(x / 430 + 9, z / 430);
     }
 
     private double bendZ(double x, double z) {
+        if (make >= 2) {
+            return z + 640 * bend.at(x / 2100 + 77, z / 2100 - 31) + 260 * bend.at(x / 640, z / 640 + 40) + 90 * bend.at(x / 230, z / 230 + 15);
+        }
         return z + 420 * bend.at(x / 1500 + 77, z / 1500 - 31) + 130 * bend.at(x / 430, z / 430 + 40);
     }
 
@@ -175,6 +183,31 @@ public final class Atlas {
                 + b1 * (a0 * v[j1 + i0] + a1 * v[j1 + i1] + a2 * v[j1 + i2] + a3 * v[j1 + i3])
                 + b2 * (a0 * v[j2 + i0] + a1 * v[j2 + i1] + a2 * v[j2 + i2] + a3 * v[j2 + i3])
                 + b3 * (a0 * v[j3 + i0] + a1 * v[j3 + i1] + a2 * v[j3 + i2] + a3 * v[j3 + i3]);
+    }
+
+    /** {@link #height}, and how it slopes: {height, east, south} in blocks a block. */
+    void slope(double x, double z, double[] out) {
+        float[] v = height;
+        double gx = x / CELL - .5, gz = z / CELL - .5;
+        int i = Noise2.floor(gx), j = Noise2.floor(gz);
+        double t = gx - i, s = gz - j, u = 1 - t, w = 1 - s;
+        double a0 = u * u * u / 6, a1 = (4 - 6 * t * t + 3 * t * t * t) / 6, a3 = t * t * t / 6, a2 = 1 - a0 - a1 - a3;
+        double b0 = w * w * w / 6, b1 = (4 - 6 * s * s + 3 * s * s * s) / 6, b3 = s * s * s / 6, b2 = 1 - b0 - b1 - b3;
+        double c0 = -u * u / 2, c1 = (-4 * t + 3 * t * t) / 2, c3 = t * t / 2, c2 = -c0 - c1 - c3;
+        double d0 = -w * w / 2, d1 = (-4 * s + 3 * s * s) / 2, d3 = s * s / 2, d2 = -d0 - d1 - d3;
+        int i0 = clamp(i - 1, N), i1 = clamp(i, N), i2 = clamp(i + 1, N), i3 = clamp(i + 2, N);
+        double h = 0, ex = 0, ez = 0;
+        for (int q = 0; q < 4; q++) {
+            int r = clamp(j - 1 + q, N) * N;
+            double b = q == 0 ? b0 : q == 1 ? b1 : q == 2 ? b2 : b3, d = q == 0 ? d0 : q == 1 ? d1 : q == 2 ? d2 : d3;
+            double p = a0 * v[r + i0] + a1 * v[r + i1] + a2 * v[r + i2] + a3 * v[r + i3];
+            h += b * p;
+            ez += d * p;
+            ex += b * (c0 * v[r + i0] + c1 * v[r + i1] + c2 * v[r + i2] + c3 * v[r + i3]);
+        }
+        out[0] = h;
+        out[1] = ex / CELL;
+        out[2] = ez / CELL;
     }
 
     private static int clamp(int i, int n) {

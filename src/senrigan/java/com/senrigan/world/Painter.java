@@ -34,19 +34,23 @@ final class Painter {
     private final BlockState[] mesa = new BlockState[96], bad = new BlockState[96], fire = new BlockState[96], dark = new BlockState[96], earth = new BlockState[96];
 
     /** What the column being filled is made of. */
-    private static final class Pen {
+    static final class Pen {
         Spot s;
         Terrain t;
         int x, z;
         double slope, spot, big;
         long rnd;
         int sway;
-        boolean cliff, snow;
+        boolean cliff, snow, scree;
     }
 
     private final ThreadLocal<Pen> pens = ThreadLocal.withInitial(Pen::new);
 
-    Painter(long seed) {
+    /** Second make of the land ({@link Atlas#make}). */
+    private final boolean second;
+
+    Painter(long seed, int make) {
+        second = make >= 2;
         patch = new Noise2(seed);
         wide = new Noise2(seed + 1);
         band = new Noise2(seed + 2);
@@ -67,7 +71,8 @@ final class Painter {
         }
     }
 
-    void start(Spot s, int x, int z, double slope, long rnd) {
+    /** Gets ready for a column; what comes back goes into {@link #rock} and {@link #skin}. */
+    Pen start(Spot s, int x, int z, double slope, long rnd) {
         Pen p = pens.get();
         p.s = s;
         p.x = x;
@@ -81,6 +86,17 @@ final class Painter {
         p.sway = (int) (6 * band.at(x / 90.0, z / 90.0));
         p.cliff = slope > (p.t == Terrain.GREAT_DUNES ? 2.2 : 1.15) + .35 * p.spot;
         p.snow = s.height + 14 * p.spot + 5 * u - 12 * Math.min(2, Math.max(0, slope - .7)) > SenriganBiomes.snow(p.t);
+        p.scree = false;
+        if (second && p.t != Terrain.IRON_SNOW && p.t != Terrain.FAR_SNOW) {
+            // The snow line wanders; under it a belt of bare stones where the last grass gives up. Snow lies on everything but real walls.
+            double over = s.height + 14 * p.spot + 5 * u + 24 * p.big - 15 * Math.min(2, Math.max(0, slope - .9)) - SenriganBiomes.snow(p.t);
+            p.snow = over > 0;
+            p.scree = !p.snow && over > -46 && s.rough > .12 && p.spot * 46 + over > -26;
+        }
+        if (second && p.snow) {
+            p.cliff = slope > 1.75 + .6 * p.spot;
+        }
+        return p;
     }
 
     /** This column's own number in [0, 1). */
@@ -93,8 +109,7 @@ final class Painter {
     }
 
     /** What's inside the hill, below the skin. */
-    BlockState rock(int y) {
-        Pen p = pens.get();
+    BlockState rock(Pen p, int y) {
         if (y < 20) {
             return STONE;
         }
@@ -106,8 +121,7 @@ final class Painter {
     }
 
     /** The block {@code depth} blocks under the sky (1 is the top one), or null for plain rock. */
-    BlockState skin(int y, int depth, boolean inside) {
-        Pen p = pens.get();
+    BlockState skin(Pen p, int y, int depth, boolean inside) {
         Spot s = p.s;
         long r = Rand.mix(p.rnd + y);
         int roll = (int) (r >>> 20 & 15);
@@ -122,6 +136,9 @@ final class Painter {
             return cliff(p, y, depth, roll);
         }
         int soil = 3 + (int) (p.rnd >>> 30 & 1);
+        if (p.scree && !s.on(Spot.ROAD | Ground.BANK)) {
+            return depth > 2 ? null : p.slope > .8 && roll < 10 ? STONE : roll < 6 ? GRAVEL : roll < 11 ? ANDESITE : roll < 14 ? COARSE : STONE;
+        }
         if (p.snow && !s.on(Spot.ROAD)) {
             return depth == 1 ? SNOW : depth <= 2 + (roll & 1) ? SNOW : depth <= 4 ? p.t.land == com.noirm.world.lands.LandKind.LIGHTNING || s.rough > .3 ? null : DIRT : null;
         }

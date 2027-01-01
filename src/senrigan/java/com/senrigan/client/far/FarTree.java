@@ -166,7 +166,7 @@ final class FarTree {
         if (n.stale) {
             want(n, size * 4, seen);
         }
-        boolean cut = n.level > 0 && size > fine;
+        boolean cut = n.level > 0 && size > fine && (n.piece != null || n.stale || n.kids != null);
         if (cut) {
             if (n.kids == null) {
                 n.kids = new Node[4];
@@ -268,8 +268,8 @@ final class FarTree {
             }
             n.piece = p;
             n.fade = 0;
-            n.low = FarTile.BOTTOM + (m.mesh.tile.low << n.level);
-            n.high = FarTile.BOTTOM + (m.mesh.tile.high << n.level);
+            n.low = FarTile.BOTTOM + (m.mesh.bottom << n.level);
+            n.high = FarTile.BOTTOM + (m.mesh.top << n.level);
             n.state = READY;
         }
     }
@@ -332,10 +332,20 @@ final class FarTree {
         while (n != null) {
             n.stale = true;
             if (n.level <= level || n.kids == null) {
+                stale(n);
                 return;
             }
             int d = n.level - 1 - level;
             n = n.kids[(x >> d & 1) + 2 * (z >> d & 1)];
+        }
+    }
+
+    private static void stale(Node n) {
+        n.stale = true;
+        if (n.kids != null) {
+            for (Node k : n.kids) {
+                stale(k);
+            }
         }
     }
 

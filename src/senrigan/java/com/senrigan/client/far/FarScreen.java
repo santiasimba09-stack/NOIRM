@@ -25,7 +25,7 @@ public final class FarScreen extends Screen implements NoirmStyled {
 
     private static final Row[] ROWS = {
             new Row("distance", new double[] {0, 2, 4, 8, 12, 16, 24}, null, () -> SenriganClientConfig.FAR.get(), v -> SenriganClientConfig.FAR.set((int) v)),
-            row("fine", SenriganClientConfig.FAR_FINE, new double[] {9, 6, 4, 2.5}, "coarse", "plain", "fine", "finest"),
+            row("fine", SenriganClientConfig.FAR_FINE, new double[] {6, 3.5, 2, 1.25}, "coarse", "plain", "fine", "finest"),
             row("ink", SenriganClientConfig.FAR_INK, new double[] {0, .5, 1}, "none", "some", "full"),
             row("tall", SenriganClientConfig.FAR_TALL, new double[] {0, 1.5, 3}, "true", "tall", "painting"),
             new Row("memory", new double[] {96, 192, 384, 768}, null, () -> SenriganClientConfig.FAR_MEMORY.get(), v -> SenriganClientConfig.FAR_MEMORY.set((int) v)),

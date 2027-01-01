@@ -68,8 +68,8 @@ public final class SenriganBiomes extends BiomeSource {
 
     @Override
     public Holder<Biome> getNoiseBiome(int qx, int qy, int qz, Climate.Sampler sampler) {
-        AtlasMap map = LandDensity.mapOf(sampler) instanceof AtlasMap m ? m : AtlasMap.of(0);
-        return biomes[at(map.column((qx << 2) + 2, (qz << 2) + 2), qy << 2)];
+        AtlasMap map = LandDensity.mapOf(sampler) instanceof AtlasMap m ? m : AtlasMap.of(0, 1);
+        return biomes[at(map.column((qx << 2) + 2, (qz << 2) + 2), qy << 2, map.make)];
     }
 
     static boolean cold(Terrain t) {
@@ -79,9 +79,15 @@ public final class SenriganBiomes extends BiomeSource {
         };
     }
 
-    static int at(Spot s, int y) {
+    /** The deep dark's highest block under a spot, or the world's floor where there is none: under all rough country, on newer land only in some regions. */
+    static int darkFrom(Spot s, int make) {
+        boolean dark = s.rough > .28 && !s.on(Ground.SEA) && (make < 2 || Math.floorMod(s.region * 13 + 5, 10) < 3);
+        return dark ? Math.min(-23, (int) Math.ceil(s.height - 34) - 1) : -64;
+    }
+
+    static int at(Spot s, int y, int make) {
         if (y < s.height - 34 && !s.on(Ground.SEA)) {
-            if (y < -22 && s.rough > .28) {
+            if (y < -22 && darkFrom(s, make) > -64) {
                 return DARK;
             }
             // Caves of their own kind lie under whole regions: green ones under wet countries, dripping stone under dry ones.
@@ -108,6 +114,20 @@ public final class SenriganBiomes extends BiomeSource {
             return cold(t) ? COAST_COLD : COAST;
         }
         return s.height > snow(t) ? SNOW : t.ordinal();
+    }
+
+    /** From this height on snow stays lying and water freezes in a biome: the game's own rule, from the temperatures in our biome files. */
+    static int freezes(int biome) {
+        if (biome == SNOW || biome == SEA_COLD || biome == RIVER_COLD || biome == COAST_COLD) {
+            return -64;
+        }
+        return biome >= Terrain.values().length ? 1000 : switch (Terrain.values()[biome]) {
+            case IRON_SNOW, FROST_PINES, FAR_SNOW -> -64;
+            case STORM_PEAKS -> 104;
+            case FAR_TAIGA -> 160;
+            case CLOUD_MEADOWS -> 280;
+            default -> 1000;
+        };
     }
 
     /** Above this height a country's ground is snow. */

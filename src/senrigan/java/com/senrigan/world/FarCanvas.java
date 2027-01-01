@@ -23,6 +23,9 @@ final class FarCanvas extends Canvas {
     /** By column: the biome's number, the lowest step that was filled in, the highest. */
     final int[] biome = new int[FarTile.SIDE * FarTile.SIDE], floor = new int[FarTile.SIDE * FarTile.SIDE], peak = new int[FarTile.SIDE * FarTile.SIDE];
 
+    /** By column: from this height on, snow lies on whatever is on top. */
+    final short[] white = new short[FarTile.SIDE * FarTile.SIDE];
+
     FarCanvas(AtlasMap map, int level, int x0, int z0, Spot[] spots, int rim) {
         super(x0, z0, x0 + (FarTile.SIDE << level) - 1, z0 + (FarTile.SIDE << level) - 1, FarTile.BOTTOM, HIGH, spots, rim);
         this.map = map;
@@ -127,6 +130,9 @@ final class FarCanvas extends Canvas {
         FarTile.Maker out = new FarTile.Maker();
         for (int c = 0; c < floor.length; c++) {
             int at = c * tall, y = Math.min(tall - 1, peak[c]), end = Math.max(0, floor[c]);
+            if (white[c] < HIGH) {
+                snow(c, at, y, end);
+            }
             while (y >= end) {
                 int m = solid(at + y);
                 if (m == 0) {
@@ -148,5 +154,20 @@ final class FarCanvas extends Canvas {
 
     private int solid(int k) {
         return hits != null && hits[k] < enough ? 0 : mats[k];
+    }
+
+    /** The first snow of the country: on the ground, on roofs and rocks, and on the crowns of the trees (far away on about half of them). */
+    private void snow(int c, int at, int y, int end) {
+        while (y >= end && solid(at + y) == 0) {
+            y--;
+        }
+        if (y < end || (y << level) + low < white[c]) {
+            return;
+        }
+        Block b = Mats.get(mats[at + y] - 1).block();
+        if (b == Blocks.WATER || b == Blocks.ICE || b == Blocks.LAVA || level > 0 && (!(b instanceof LeavesBlock) || (c * 0x9E3779B9 >>> 24) > 120)) {
+            return;
+        }
+        mats[at + y] = Mats.of(Blocks.SNOW_BLOCK.defaultBlockState(), 0) + 1;
     }
 }

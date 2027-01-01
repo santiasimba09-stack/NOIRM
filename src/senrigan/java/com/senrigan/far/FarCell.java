@@ -1,15 +1,10 @@
 package com.senrigan.far;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.function.IntUnaryOperator;
 import java.util.zip.Deflater;
-import java.util.zip.DeflaterOutputStream;
-import java.util.zip.InflaterInputStream;
+import java.util.zip.Inflater;
 
 /** 16x16 columns of land that somebody has seen, at one size of step. A column without runs hasn't been seen. */
 public final class FarCell {
@@ -63,102 +58,149 @@ public final class FarCell {
 
     // ================================================================ on disk
 
-    /** Squeezes a cell. Materials are written as numbers of the file's own list. */
-    byte[] pack(IntUnaryOperator number) throws IOException {
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream(1024);
-        Deflater d = new Deflater(6, true);
-        try (DataOutputStream out = new DataOutputStream(new DeflaterOutputStream(bytes, d, 2048))) {
-            // like beside like: first how many runs, then tops, lengths, materials, lights
-            for (int c = 0; c < SIZE * SIZE; c++) {
-                small(out, start[c + 1] - start[c]);
+    /** Each thread's own paper and tools for squeezing. */
+    private static final class Desk {
+        final Deflater in = new Deflater(4, true);
+        final Inflater out = new Inflater(true);
+        byte[] plain = new byte[1 << 14], tight = new byte[1 << 13];
+        int at, end;
+
+        void small(int v) {
+            for (; (v & ~127) != 0; v >>>= 7) {
+                plain[at++] = (byte) (v & 127 | 128);
             }
-            int last = 0;
-            for (int c = 0; c < SIZE * SIZE; c++) {
-                for (int r = start[c]; r < start[c + 1]; r++) {
-                    int top = FarTile.top(runs[r]), at = r == start[c] ? last : FarTile.from(runs[r - 1]);
-                    small(out, top - at << 1 ^ top - at >> 31);
-                    if (r == start[c]) {
-                        last = top;
-                    }
+            plain[at++] = (byte) v;
+        }
+
+        int small() throws IOException {
+            int v = 0;
+            for (int s = 0; s < 35; s += 7) {
+                if (at >= end) {
+                    break;
+                }
+                int b = plain[at++];
+                v |= (b & 127) << s;
+                if (b >= 0) {
+                    return v;
                 }
             }
-            for (long r : runs) {
-                small(out, FarTile.top(r) - FarTile.from(r));
-            }
-            for (long r : runs) {
-                small(out, number.applyAsInt(FarTile.mat(r)));
-            }
-            for (long r : runs) {
-                out.writeByte(FarTile.light(r));
-            }
-        } finally {
-            d.end();
+            throw new IOException("Bad number");
         }
-        return bytes.toByteArray();
+    }
+
+    private static final ThreadLocal<Desk> DESK = ThreadLocal.withInitial(Desk::new);
+
+    /** Squeezes a cell. Materials are written as numbers of the file's own list. */
+    byte[] pack(IntUnaryOperator number) {
+        Desk d = DESK.get();
+        int most = SIZE * SIZE * 3 + runs.length * 12;
+        if (d.plain.length < most) {
+            d.plain = new byte[most * 2];
+        }
+        d.at = 0;
+        // like beside like: first how many runs, then tops, lengths, materials, lights
+        for (int c = 0; c < SIZE * SIZE; c++) {
+            d.small(start[c + 1] - start[c]);
+        }
+        int last = 0;
+        for (int c = 0; c < SIZE * SIZE; c++) {
+            for (int r = start[c]; r < start[c + 1]; r++) {
+                int top = FarTile.top(runs[r]), at = r == start[c] ? last : FarTile.from(runs[r - 1]);
+                d.small(top - at << 1 ^ top - at >> 31);
+                if (r == start[c]) {
+                    last = top;
+                }
+            }
+        }
+        for (long r : runs) {
+            d.small(FarTile.top(r) - FarTile.from(r));
+        }
+        int was = -1, is = 0;
+        for (long r : runs) {
+            if (FarTile.mat(r) != was) {
+                was = FarTile.mat(r);
+                is = number.applyAsInt(was);
+            }
+            d.small(is);
+        }
+        for (long r : runs) {
+            d.plain[d.at++] = (byte) FarTile.light(r);
+        }
+        d.in.reset();
+        d.in.setInput(d.plain, 0, d.at);
+        d.in.finish();
+        int n = 0;
+        while (!d.in.finished()) {
+            if (n == d.tight.length) {
+                d.tight = Arrays.copyOf(d.tight, n * 2);
+            }
+            n += d.in.deflate(d.tight, n, d.tight.length - n);
+        }
+        return Arrays.copyOf(d.tight, n);
     }
 
     static FarCell unpack(byte[] packed, IntUnaryOperator mat) throws IOException {
-        java.util.zip.Inflater inflater = new java.util.zip.Inflater(true);
-        try (DataInputStream in = new DataInputStream(new java.io.BufferedInputStream(new InflaterInputStream(new ByteArrayInputStream(packed), inflater, 1024), 2048))) {
-            int[] start = new int[SIZE * SIZE + 1];
-            for (int c = 0; c < SIZE * SIZE; c++) {
-                start[c + 1] = start[c] + small(in);
-            }
-            int n = start[SIZE * SIZE], last = 0;
-            if (n > SIZE * SIZE * HIGH) {
-                throw new IOException("Too many runs");
-            }
-            int[] tops = new int[n], from = new int[n], mats = new int[n];
-            int[] step = new int[n];
-            for (int r = 0; r < n; r++) {
-                int v = small(in);
-                step[r] = v >>> 1 ^ -(v & 1);
-            }
-            for (int r = 0; r < n; r++) {
-                from[r] = small(in);
-            }
-            for (int c = 0; c < SIZE * SIZE; c++) {
-                for (int r = start[c]; r < start[c + 1]; r++) {
-                    tops[r] = step[r] + (r == start[c] ? last : from[r - 1]);
-                    from[r] = tops[r] - from[r];
-                    if (r == start[c]) {
-                        last = tops[r];
-                    }
-                    if (from[r] < 0 || tops[r] > 1023) {
-                        throw new IOException("Bad run");
-                    }
+        Desk d = DESK.get();
+        d.out.reset();
+        d.out.setInput(packed);
+        int m = 0;
+        try {
+            while (!d.out.finished()) {
+                if (m == d.plain.length) {
+                    d.plain = Arrays.copyOf(d.plain, m * 2);
                 }
+                int got = d.out.inflate(d.plain, m, d.plain.length - m);
+                if (got == 0 && !d.out.finished() && m < d.plain.length || m > 1 << 23) {
+                    throw new IOException("Cut short");
+                }
+                m += got;
             }
-            for (int r = 0; r < n; r++) {
-                mats[r] = mat.applyAsInt(small(in));
-            }
-            long[] runs = new long[n];
-            for (int r = 0; r < n; r++) {
-                runs[r] = FarTile.run(from[r], tops[r], mats[r], in.readByte() & 15);
-            }
-            return new FarCell(start, runs);
-        } finally {
-            inflater.end();
+        } catch (java.util.zip.DataFormatException e) {
+            throw new IOException(e);
         }
-    }
-
-    static void small(DataOutputStream out, int v) throws IOException {
-        for (; (v & ~127) != 0; v >>>= 7) {
-            out.writeByte(v & 127 | 128);
+        d.at = 0;
+        d.end = m;
+        int[] start = new int[SIZE * SIZE + 1];
+        for (int c = 0; c < SIZE * SIZE; c++) {
+            start[c + 1] = start[c] + d.small();
         }
-        out.writeByte(v);
-    }
-
-    static int small(DataInputStream in) throws IOException {
-        int v = 0;
-        for (int s = 0; s < 35; s += 7) {
-            int b = in.readByte();
-            v |= (b & 127) << s;
-            if (b >= 0) {
-                return v;
+        int n = start[SIZE * SIZE], last = 0;
+        if (n < 0 || n > SIZE * SIZE * HIGH) {
+            throw new IOException("Too many runs");
+        }
+        long[] runs = new long[n];
+        for (int r = 0; r < n; r++) {
+            int v = d.small();
+            runs[r] = v >>> 1 ^ -(v & 1);
+        }
+        for (int c = 0; c < SIZE * SIZE; c++) {
+            for (int r = start[c]; r < start[c + 1]; r++) {
+                int top = (int) runs[r] + (r == start[c] ? last : FarTile.from(runs[r - 1])), from = top - d.small();
+                if (r == start[c]) {
+                    last = top;
+                }
+                if (from < 0 || top > 1023 || from > top) {
+                    throw new IOException("Bad run");
+                }
+                runs[r] = FarTile.run(from, top, 0, 0);
             }
         }
-        throw new IOException("Bad number");
+        int was = -1, is = 0;
+        for (int r = 0; r < n; r++) {
+            int v = d.small();
+            if (v != was) {
+                was = v;
+                is = mat.applyAsInt(v);
+            }
+            runs[r] |= (long) is << 20;
+        }
+        if (d.at + n > m) {
+            throw new IOException("Cut short");
+        }
+        for (int r = 0; r < n; r++) {
+            runs[r] |= (long) (d.plain[d.at++] & 15) << 36;
+        }
+        return new FarCell(start, runs);
     }
 
     // ================================================================ one size up
@@ -170,12 +212,22 @@ public final class FarCell {
      * @param qx  which quarter (0 or 1)
      */
     static FarCell coarser(FarCell was, FarCell fine, int qx, int qz) {
+        return coarser(was, qx + 2 * qz == 0 ? fine : null, qx + 2 * qz == 1 ? fine : null, qx + 2 * qz == 2 ? fine : null, qx + 2 * qz == 3 ? fine : null);
+    }
+
+    /** So many different things in a step of eight blocks are listened to. */
+    private static final int SAY = 5;
+
+    /** The same with all four quarters at hand; what is null stays as it was. */
+    static FarCell coarser(FarCell was, FarCell a, FarCell b, FarCell c0, FarCell d) {
         Maker m = new Maker();
-        int[] mat = new int[HIGH / 2 + 2], light = new int[mat.length], votes = new int[mat.length], best = new int[mat.length];
+        int[] light = new int[HIGH / 2 + 2], votes = new int[light.length];
+        long[] said = new long[light.length * SAY];
         for (int j = 0; j < SIZE; j++) {
             for (int i = 0; i < SIZE; i++) {
-                if (i >> 3 == qx && j >> 3 == qz) {
-                    merge(m, fine, (i & 7) * 2, (j & 7) * 2, mat, light, votes, best);
+                FarCell fine = j < 8 ? i < 8 ? a : b : i < 8 ? c0 : d;
+                if (fine != null) {
+                    merge(m, fine, (i & 7) * 2, (j & 7) * 2, said, light, votes);
                 } else if (was != null) {
                     int c = j * SIZE + i;
                     for (int r = was.start[c]; r < was.start[c + 1]; r++) {
@@ -189,7 +241,7 @@ public final class FarCell {
         return m.done();
     }
 
-    private static void merge(Maker m, FarCell f, int x, int z, int[] mat, int[] light, int[] votes, int[] best) {
+    private static void merge(Maker m, FarCell f, int x, int z, long[] said, int[] light, int[] votes) {
         int known = 0, high = 0;
         for (int q = 0; q < 4; q++) {
             int c = (z + (q >> 1)) * SIZE + x + (q & 1);
@@ -201,9 +253,9 @@ public final class FarCell {
         if (known == 0) {
             return;
         }
-        high = Math.min(high, mat.length - 1);
+        high = Math.min(high, light.length - 1);
         Arrays.fill(votes, 0, high + 1, 0);
-        Arrays.fill(best, 0, high + 1, 0);
+        Arrays.fill(said, 0, (high + 1) * SAY, 0);
         Arrays.fill(light, 0, high + 1, 0);
         for (int q = 0; q < 4; q++) {
             int c = (z + (q >> 1)) * SIZE + x + (q & 1);
@@ -215,9 +267,14 @@ public final class FarCell {
                     votes[v]++;
                     // what lies open on top speaks loudest, the dark inside hardly
                     int weight = is == Mats.INSIDE ? 1 : y == top - 1 ? 8 + (y & 1) : 2 + (y & 1);
-                    if (weight > best[v]) {
-                        best[v] = weight;
-                        mat[v] = is;
+                    for (int k = v * SAY, end = k + SAY; k < end; k++) { // what most of it is made of, not what shouts once
+                        if (said[k] == 0) {
+                            said[k] = (long) is << 32 | weight;
+                            break;
+                        } else if ((int) (said[k] >>> 32) == is) {
+                            said[k] += weight;
+                            break;
+                        }
                     }
                     light[v] = Math.max(light[v], l);
                 }
@@ -226,7 +283,13 @@ public final class FarCell {
         int need = Math.max(1, (known * 2 * 3 + 7) / 8);
         for (int v = high - 1; v >= 0; v--) {
             if (votes[v] >= need) {
-                m.add(v, v + 1, mat[v], light[v]);
+                long most = said[v * SAY];
+                for (int k = v * SAY + 1; k < v * SAY + SAY; k++) {
+                    if ((int) said[k] > (int) most) {
+                        most = said[k];
+                    }
+                }
+                m.add(v, v + 1, (int) (most >>> 32), light[v]);
             }
         }
     }

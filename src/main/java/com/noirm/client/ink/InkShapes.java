@@ -43,6 +43,9 @@ public final class InkShapes {
 
     // ------------------------------------------------------------------ round things
 
+    /** Has every shape made (any thread). */
+    static void ready() {}
+
     static InkMesh ball(int fine) {
         InkMesh m = new InkMesh();
         sphere(m, fine, (p, n) -> {});

@@ -250,9 +250,18 @@ public final class WoodReleaseGameTests {
         // A smaller forest than the real one, so it fits the test's cleared space.
         run(caster, "mokuton/deep_forest_emergence", 1f, p -> new JutsuDefinition.Params(p.damage(), 0, p.speed(), 4f, p.range(), p.knockback(),
                 p.posture(), 30, p.stun(), 0, 5, 0, "", "", 40, 0, ""));
-        helper.runAfterDelay(4, () -> {
-            helper.assertTrue(enemy.getHealth() < enemy.getMaxHealth(), "the first trunk bursts under the enemy");
-            helper.assertTrue(CombatSystem.isStaggered(enemy), "and throws it off its feet");
+        // The trees roll out from the caster, so the one under the enemy comes some ticks in: watch until the roots come (tick 26).
+        boolean[] seen = new boolean[2];
+        long began = helper.getTick();
+        helper.onEachTick(() -> {
+            if (helper.getTick() - began < 24) {
+                seen[0] |= enemy.getHealth() < enemy.getMaxHealth();
+                seen[1] |= CombatSystem.isStaggered(enemy);
+            }
+        });
+        helper.runAfterDelay(25, () -> {
+            helper.assertTrue(seen[0], "a trunk bursts under the enemy");
+            helper.assertTrue(seen[1], "and throws it off its feet");
         });
         helper.runAfterDelay(40, () -> {
             int wood = countWood(helper, 12);

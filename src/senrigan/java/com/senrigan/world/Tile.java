@@ -25,6 +25,8 @@ public final class Tile {
     static final int ROAD_REACH = 44;
 
     public final Atlas atlas;
+    /** When somebody last asked for it ({@link AtlasMap#now}); any thread, and a late write does no harm. */
+    int used = AtlasMap.now;
     public final Ground ground;
     public final Planner plan;
     public final int ox, oz;
@@ -33,8 +35,8 @@ public final class Tile {
     /** Pieces of road by square: x, z, y of both ends and the width, seven numbers each. */
     private final float[][] roads = new float[SQUARES * SQUARES][];
 
-    Tile(long seed, int tx, int tz) {
-        atlas = new Atlas(seed, tx, tz);
+    Tile(long seed, int tx, int tz, int make) {
+        atlas = new Atlas(seed, tx, tz, make);
         ground = new Ground(atlas);
         plan = new Planner(atlas, ground);
         ox = (int) plan.originX();

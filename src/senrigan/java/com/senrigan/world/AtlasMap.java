@@ -12,6 +12,7 @@ import com.senrigan.atlas.Planner;
 import com.senrigan.atlas.Region;
 import com.senrigan.atlas.Wonder;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -23,12 +24,15 @@ import java.util.concurrent.ConcurrentHashMap;
  * The world is square tiles of 32 km, each worked out once (a few seconds, in the background when somebody comes near).
  */
 public final class AtlasMap extends LandMap {
-    public static final String KIND = "senrigan";
+    /** How a world's settings name the map they use: the first make of land, and the one worlds get since 0.68.0 ({@link Atlas#make}). */
+    public static final String KIND = "senrigan", KIND_2 = "senrigan2";
     /** A tile takes about 70 MB, so only the last maps asked for stay (rolling worlds on Create World makes one each). */
     private static final int MAPS_KEPT = 2;
-    private static final Map<Long, AtlasMap> MAPS = new java.util.LinkedHashMap<>(8, .75f, true) {
+    private record Name(long seed, int make) {}
+
+    private static final Map<Name, AtlasMap> MAPS = new java.util.LinkedHashMap<>(8, .75f, true) {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<Long, AtlasMap> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<Name, AtlasMap> eldest) {
             return size() > MAPS_KEPT;
         }
     };
@@ -37,15 +41,18 @@ public final class AtlasMap extends LandMap {
     private final Plans plans = new Plans(this);
 
     /** The map of a land seed; the last few are kept. */
-    public static AtlasMap of(long seed) {
+    public static AtlasMap of(long seed, int make) {
         synchronized (MAPS) {
-            return MAPS.computeIfAbsent(seed, AtlasMap::new);
+            return MAPS.computeIfAbsent(new Name(seed, make), n -> new AtlasMap(seed, make));
         }
     }
 
-    private AtlasMap(long seed) {
+    public final int make;
+
+    private AtlasMap(long seed, int make) {
         super(seed);
-        com.senrigan.Senrigan.LOG.info("Senrigan land seed {}", seed);
+        this.make = make;
+        com.senrigan.Senrigan.LOG.info("Senrigan land seed {}, make {}", seed, make);
     }
 
     // ================================================================ tiles
@@ -59,7 +66,7 @@ public final class AtlasMap extends LandMap {
             CompletableFuture<Tile> made = new CompletableFuture<>();
             Thread t = new Thread(() -> {
                 try {
-                    made.complete(new Tile(seed(), tx, tz));
+                    made.complete(new Tile(seed(), tx, tz, make));
                 } catch (Throwable e) {
                     com.senrigan.Senrigan.LOG.error("The map of tile {}, {} could not be made", tx, tz, e);
                     made.completeExceptionally(e);
@@ -71,22 +78,54 @@ public final class AtlasMap extends LandMap {
         });
     }
 
-    private final ThreadLocal<Tile> last = new ThreadLocal<>();
+    /** Each thread's last tile; weakly, so a sleeping worker doesn't hold on to one that was let go. */
+    private final ThreadLocal<WeakReference<Tile>> last = new ThreadLocal<>();
+
+    /** Seconds, told by {@link #breathe}. */
+    static int now;
+    /** A tile nobody asked for in this many seconds is let go; it is worked out again the same when somebody comes back. */
+    private static final int IDLE = 150;
+
+    /** Every tick, on any side: lets go of tiles nobody needs (they take 20 MB each). */
+    public static void breathe() {
+        int t = (int) (System.nanoTime() / 1_000_000_000L);
+        if (t == now) {
+            return;
+        }
+        now = t;
+        if (t % 10 != 0) {
+            return;
+        }
+        synchronized (MAPS) {
+            for (AtlasMap map : MAPS.values()) {
+                if (map.tiles.values().removeIf(f -> f.isDone() && !f.isCompletedExceptionally() && t - f.join().used > IDLE) && map.tiles.isEmpty()) {
+                    java.util.Arrays.fill(map.kept, null);
+                }
+            }
+        }
+    }
 
     /** The tile holding a block; waits for it the first time. */
     public Tile tileAt(int x, int z) {
-        Tile t = last.get();
+        WeakReference<Tile> w = last.get();
+        Tile t = w == null ? null : w.get();
         if (t != null && x >= t.ox && z >= t.oz && x < t.ox + Atlas.SIZE && z < t.oz + Atlas.SIZE) {
+            if (t.used != now) {
+                t.used = now;
+            }
             return t;
         }
         t = ask(tile(x), tile(z)).join();
-        last.set(t);
+        t.used = now;
+        last.set(new WeakReference<>(t));
         return t;
     }
 
     /** The tile a land lies in. */
     public Tile tileOf(long land) {
-        return ask((int) (land >>> 40) - 0x4000, (int) (land >>> 16 & 0xFFFFFF) - 0x4000).join();
+        Tile t = ask((int) (land >>> 40) - 0x4000, (int) (land >>> 16 & 0xFFFFFF) - 0x4000).join();
+        t.used = now;
+        return t;
     }
 
     /** Whether the tile holding a block is worked out already; asks for it when it isn't. */
@@ -107,13 +146,14 @@ public final class AtlasMap extends LandMap {
 
     // ================================================================ columns
 
-    private static final int KEPT = 4096;
-    private final ThreadLocal<Spot[]> kept = ThreadLocal.withInitial(() -> new Spot[KEPT]);
+    private static final int KEPT = 1 << 15;
+    /** Shared by all threads: a spot never changes once made, so at worst two threads make the same one. */
+    private final Spot[] kept = new Spot[KEPT];
     private final ThreadLocal<Ground.Spot> scratch = ThreadLocal.withInitial(Ground.Spot::new);
 
     @Override
     public Spot column(int x, int z) {
-        Spot[] cache = kept.get();
+        Spot[] cache = kept;
         int h = x * 0x9E3779B1 ^ z * 0x85EBCA77, k = (h ^ h >>> 15) & KEPT - 1;
         Spot s = cache[k];
         if (s == null || s.x != x || s.z != z) {
@@ -208,8 +248,7 @@ public final class AtlasMap extends LandMap {
 
     @Override
     public LandKind kindOf(long land) {
-        int tx = (int) (land >>> 40) - 0x4000, tz = (int) (land >>> 16 & 0xFFFFFF) - 0x4000;
-        return ask(tx, tz).join().atlas.regions[(int) (land & 0xFFFF)].kind;
+        return tileOf(land).atlas.regions[(int) (land & 0xFFFF)].kind;
     }
 
     @Override
@@ -249,8 +288,7 @@ public final class AtlasMap extends LandMap {
 
         @Override
         public Settlement capital(long land) {
-            Tile t = map.ask((int) (land >>> 40) - 0x4000, (int) (land >>> 16 & 0xFFFFFF) - 0x4000).join();
-            return t.plan.capitals[(int) (land & 0xFFFF)];
+            return map.tileOf(land).plan.capitals[(int) (land & 0xFFFF)];
         }
 
         @Override

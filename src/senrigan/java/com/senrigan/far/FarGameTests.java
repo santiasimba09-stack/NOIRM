@@ -8,7 +8,10 @@ import com.senrigan.world.Spot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtIo;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.chunk.storage.ChunkSerializer;
+import net.minecraft.world.level.chunk.storage.RegionFile;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -84,7 +87,7 @@ public final class FarGameTests {
     /** Land drawn from the map lies where the real land will be made, and costs little. */
     @GameTest(templateNamespace = "noirm", template = "empty", batch = "senrigan_far", timeoutTicks = 1200)
     public static void farLandFollowsTheMap(GameTestHelper helper) {
-        AtlasMap map = AtlasMap.of(SEED);
+        AtlasMap map = AtlasMap.of(SEED, 2);
         FarLand land = new FarLand(map, SenriganBiomes.names());
         Mesher mesher = new Mesher();
         for (int level = 0; level < FarTile.LEVELS; level++) {
@@ -143,5 +146,33 @@ public final class FarGameTests {
             helper.assertTrue(Mats.of(b.defaultBlockState(), plains) != Mats.NONE, b + " would be missing");
         }
         helper.succeed();
+    }
+
+    /** A chunk read from the game's own file is the same far land as the one read while it is loaded. */
+    @GameTest(templateNamespace = "noirm", template = "empty", batch = "senrigan_far")
+    public static void theDiskTellsTheSame(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var chunk = level.getChunkAt(helper.absolutePos(BlockPos.ZERO));
+        helper.runAfterDelay(20, () -> {
+            try {
+                Path folder = Files.createTempDirectory("senrigan-disk");
+                Path file = folder.resolve("r.0.0.mca");
+                int i = (chunk.getPos().z & 31) * 32 + (chunk.getPos().x & 31);
+                try (RegionFile region = new RegionFile(file, folder, false); var out = region.getChunkDataOutputStream(chunk.getPos())) {
+                    NbtIo.write(ChunkSerializer.write(level, chunk), out);
+                }
+                FarCell live = new FarSeen(chunk).cell(), read;
+                try (FarDisk disk = new FarDisk()) {
+                    read = disk.read(file, 0, k -> true)[i];
+                }
+                Files.delete(file);
+                Files.delete(folder);
+                helper.assertTrue(read != null, "nothing was read");
+                helper.assertTrue(java.util.Arrays.equals(live.start, read.start) && java.util.Arrays.equals(live.runs, read.runs), "read " + read.runs.length + " pieces, standing there " + live.runs.length);
+            } catch (IOException e) {
+                throw new IllegalStateException(e);
+            }
+            helper.succeed();
+        });
     }
 }

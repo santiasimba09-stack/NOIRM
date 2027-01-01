@@ -160,17 +160,84 @@ public final class FarStore implements FarSource {
     /** Takes in a freshly seen piece of land (level 0, a chunk). Returns whether it looks different from before. */
     public boolean keep(int x, int z, FarCell seen) {
         FarCell c = seen;
-        for (int level = 0; level < FarTile.LEVELS; level++) {
-            if (level > 0) {
+        synchronized (turn(x >> WHOLE, z >> WHOLE)) {
+            for (int level = 0; level <= WHOLE; level++) {
+                if (level > 0) {
+                    c = FarCell.coarser(cell(level, x >> 1, z >> 1), c, x & 1, z & 1);
+                    x >>= 1;
+                    z >>= 1;
+                }
+                if (!put(level, x, z, c)) {
+                    return level > 0;
+                }
+            }
+        }
+        over(x, z, c);
+        return true;
+    }
+
+    /** At this level one cell is as large as one of the game's files. */
+    private static final int WHOLE = 5;
+    private final Object[] turns = java.util.stream.Stream.generate(Object::new).limit(16).toArray();
+
+    /** Whoever writes about a square of 512 blocks has it alone meanwhile. */
+    private Object turn(int rx, int rz) {
+        return turns[(rx & 3) * 4 + (rz & 3)];
+    }
+
+    /** The levels above a whole file. */
+    private void over(int x, int z, FarCell c) {
+        synchronized (turns) {
+            for (int level = WHOLE + 1; level < FarTile.LEVELS; level++) {
                 c = FarCell.coarser(cell(level, x >> 1, z >> 1), c, x & 1, z & 1);
                 x >>= 1;
                 z >>= 1;
-            }
-            if (!put(level, x, z, c)) {
-                return level > 0;
+                if (!put(level, x, z, c)) {
+                    return;
+                }
             }
         }
-        return true;
+    }
+
+    /**
+     * Takes in a whole file of the game at once (32x32 chunks, null where there is nothing new). Every size of step is worked out once,
+     * not once for each chunk. Returns how many look different from before.
+     */
+    public int keepAll(int rx, int rz, FarCell[] seen) {
+        int news = 0, n = FarDisk.EDGE;
+        FarCell[] fine = seen;
+        FarCell whole;
+        synchronized (turn(rx, rz)) {
+            for (int i = 0; i < fine.length; i++) {
+                if (fine[i] != null) {
+                    if (put(0, rx * n + i % n, rz * n + i / n, fine[i])) {
+                        news++;
+                    } else {
+                        fine[i] = null;
+                    }
+                }
+            }
+            for (int level = 1; level <= WHOLE; level++) {
+                n >>= 1;
+                FarCell[] next = new FarCell[n * n];
+                for (int i = 0; i < next.length; i++) {
+                    int a = (i / n) * 2 * (n * 2) + i % n * 2;
+                    FarCell p = fine[a], q = fine[a + 1], r = fine[a + n * 2], s = fine[a + n * 2 + 1];
+                    if (p == null && q == null && r == null && s == null) {
+                        continue;
+                    }
+                    int x = rx * n + i % n, z = rz * n + i / n;
+                    next[i] = FarCell.coarser(p != null && q != null && r != null && s != null ? null : cell(level, x, z), p, q, r, s);
+                    put(level, x, z, next[i]);
+                }
+                fine = next;
+            }
+            whole = fine[0];
+        }
+        if (whole != null) {
+            over(rx, rz, whole);
+        }
+        return news;
     }
 
     private boolean put(int level, int x, int z, FarCell c) {
@@ -188,17 +255,13 @@ public final class FarStore implements FarSource {
 
     private static boolean pack(Region r, int at, FarCell c) {
         synchronized (r) {
-            try {
-                byte[] packed = c.pack(r::number);
-                if (java.util.Arrays.equals(packed, r.cells[at])) {
-                    return false;
-                }
-                r.cells[at] = packed;
-                r.dirty = true;
-                return true;
-            } catch (IOException e) {
+            byte[] packed = c.pack(r::number);
+            if (java.util.Arrays.equals(packed, r.cells[at])) {
                 return false;
             }
+            r.cells[at] = packed;
+            r.dirty = true;
+            return true;
         }
     }
 
