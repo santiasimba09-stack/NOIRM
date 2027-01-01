@@ -5,8 +5,8 @@
   "chakra_cost": 30,
   "cooldown": 220,
   "unlock": {
-    "after": "noirm:raiton/chidori_senbon",
-    "mastery": 2
+    "after": "noirm:raiton/thunder_snare",
+    "mastery": 3
   },
   "params": {
     "range": 16,

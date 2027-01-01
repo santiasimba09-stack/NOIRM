@@ -1,6 +1,6 @@
 {
   "nature": "explosion",
-  "behavior": "pillar",
+  "behavior": "landmine",
   "rank": "A",
   "starter": true,
   "chakra_cost": 30,

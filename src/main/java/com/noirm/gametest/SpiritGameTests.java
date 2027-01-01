@@ -70,7 +70,7 @@ public final class SpiritGameTests {
                 helper.assertTrue(lang.has("jutsu.noirm." + path.replace('/', '.')), "no name for " + path);
                 helper.assertTrue(lang.has("screen.noirm.jutsu.behavior." + def.behavior()), "no behavior text for " + def.behavior());
             }
-            boolean learnable = def.unlock().isPresent() || com.noirm.master.MasterData.taughtByMaster(def);
+            boolean learnable = def.starter() || def.unlock().isPresent() || com.noirm.master.MasterData.taughtByMaster(def);
             helper.assertTrue(learnable, path + " can be learned");
         }
         // NPCs: Kai and Reincarnation are never in a set; medical jutsu need Yang.

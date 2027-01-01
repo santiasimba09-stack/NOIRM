@@ -10,14 +10,19 @@ import net.minecraft.world.phys.Vec3;
  *
  * @param power  multiplier from nature affinity, mastery and states (locked in, cloak…)
  * @param charge 0–1 for CHARGE jutsu (how long it was held); 1 for others
+ * @param grown  1-2: how much more chakra went in than it needs ({@link Mastery}); its reach and size grow with it
  */
-public record JutsuContext(LivingEntity caster, ResourceLocation id, JutsuDefinition def, float power, float charge) {
+public record JutsuContext(LivingEntity caster, ResourceLocation id, JutsuDefinition def, float power, float charge, float grown) {
+    public JutsuContext(LivingEntity caster, ResourceLocation id, JutsuDefinition def, float power, float charge) {
+        this(caster, id, def, power, charge, 1f);
+    }
+
     public ServerLevel level() {
         return (ServerLevel) caster.level();
     }
 
     public JutsuDefinition.Params params() {
-        return def.params();
+        return grown <= 1.001f ? def.params() : def.params().grown(grown);
     }
 
     public Vec3 look() {

@@ -453,4 +453,10 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
             default -> false;
         };
     }
+
+    /** The colour of this one's hair, 0 if they have none to speak of. */
+    public static int colour(net.minecraft.world.entity.Entity entity) {
+        long spec = entity instanceof LivingEntity living ? spec(living) : NONE;
+        return spec == NONE ? 0 : (int) (spec & 0xFFFFFF) | 0xFF000000;
+    }
 }

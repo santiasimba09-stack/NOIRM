@@ -189,8 +189,10 @@ public final class EdoTensei {
         boolean breaks = f.crew() && player.getRandom().nextFloat() < BREAK_CHANCE;
         RAISED_NOW.put(body.getUUID(), new Raised(player.getUUID(), now + SECONDS * 20L, breaks, now + 200));
         // the coffin rises from the ground: dust, ash, a hollow knock
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, player.getY() + 1, at.z, 50, 0.4, 1, 0.4, 0.02);
-        level.sendParticles(ParticleTypes.ASH, at.x, player.getY() + 1, at.z, 120, 0.6, 1.2, 0.6, 0.02);
+        Vec3 foot = new Vec3(at.x, player.getY(), at.z);
+        com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.COFFIN, com.noirm.vfx.ink.InkLook.WOOD).at(foot).to(player.position()).size(2.7).life(80).send(level);
+        com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.SCRIPT, com.noirm.vfx.ink.InkLook.WRITING).at(foot).along(new Vec3(3.4, 0, 0)).size(0.34).wide(-1).power(8).life(60).send(level);
+        com.noirm.combat.CombatSystem.stun(body, 26); // it opens its eyes when the lid has slid off
         level.playSound(null, body.blockPosition(), SoundEvents.WOODEN_DOOR_CLOSE, SoundSource.HOSTILE, 1.5f, 0.4f);
         level.playSound(null, body.blockPosition(), SoundEvents.SOUL_ESCAPE, SoundSource.HOSTILE, 1.5f, 0.6f);
         pay(player, rec);
@@ -299,8 +301,9 @@ public final class EdoTensei {
     /** Back to dust. */
     public static void crumble(SparringNinja body) {
         ServerLevel level = (ServerLevel) body.level();
-        level.sendParticles(ParticleTypes.ASH, body.getX(), body.getY() + 1, body.getZ(), 150, 0.4, 1, 0.4, 0.03);
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, body.getX(), body.getY() + 1, body.getZ(), 30, 0.3, 0.8, 0.3, 0.02);
+        com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.SLIVERS, com.noirm.vfx.ink.InkLook.CLAY).at(body.position().add(0, 1, 0)).size(1).life(34).send(level);
+        com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.STONES, com.noirm.vfx.ink.InkLook.CLAY).at(body.position()).size(0.8).life(26).send(level);
+        com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.SKIRT, com.noirm.vfx.ink.InkLook.STEAM).at(body.position()).size(1).wide(0.8).life(24).send(level);
         level.playSound(null, body.blockPosition(), SoundEvents.SAND_BREAK, SoundSource.HOSTILE, 1.2f, 0.6f);
         body.discard();
     }

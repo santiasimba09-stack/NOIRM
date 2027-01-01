@@ -46,7 +46,7 @@ shaders → full test, release.
 | Where near land has taken over | `FarView.near` | A chunk counts when its sections are compiled |
 | The Mist's wall | `client/far/MistWall`, `ink.fsh` | A wobbly ring about 1080 m round its capital |
 | Horizon | `horizon/Horizon` (server), `client/far/Sights` | Packet `Sight`; NOIRM only says "a great art was used" (`world/GreatPower`) |
-| Message bird | NOIRM `client/MessageBird`, `NewsPopups` | Regional news; only big news fills the screen |
+| Message bird (since 0.67.0 a real hawk) | NOIRM `living/news/{LetterPost,LetterHawk,LetterItem}`, `client/LetterScreen` | Regional news; only big news fills the screen |
 
 **Tests:** `far/FarGameTests`, `horizon/HorizonGameTests` (`tools/dev/test.sh senrigan_far,senrigan_horizon`).
 

@@ -1,0 +1,21 @@
+{
+  "nature": "storm",
+  "behavior": "storm_hounds",
+  "rank": "A",
+  "chakra_cost": 42,
+  "cooldown": 340,
+  "unlock": {
+    "after": "noirm:ranton/light_fang",
+    "mastery": 2
+  },
+  "params": {
+    "range": 20,
+    "radius": 2.2,
+    "count": 3,
+    "speed": 0.72,
+    "damage": 7,
+    "stun": 14,
+    "knockback": 0.6,
+    "posture": 25
+  }
+}

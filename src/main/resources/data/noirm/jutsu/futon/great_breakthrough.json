@@ -9,8 +9,8 @@
     "mastery": 2
   },
   "params": {
-    "range": 12,
-    "damage": 5,
+    "range": 16,
+    "damage": 7,
     "knockback": 3.6,
     "posture": 40
   }

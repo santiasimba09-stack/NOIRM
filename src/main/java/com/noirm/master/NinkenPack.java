@@ -100,7 +100,7 @@ public final class NinkenPack {
             if (target != null && target != owner) {
                 hound.setTarget(target);
             }
-            level.sendParticles(ParticleTypes.POOF, at.x, at.y + 0.4, at.z, 14, 0.3, 0.3, 0.3, 0.02);
+            com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.PUFF, com.noirm.vfx.ink.InkLook.STEAM).at(at.add(0, 0.4, 0)).size(0.8).life(24).send(level);
             pack.add(hound);
         }
         level.playSound(null, owner.blockPosition(), SoundEvents.WOLF_HOWL, SoundSource.NEUTRAL, 0.8f, 1.2f);
@@ -122,7 +122,7 @@ public final class NinkenPack {
         LivingEntity owner = hound.getOwner();
         if (entity.level().getGameTime() > entity.getPersistentData().getLong(PACK_UNTIL) || owner == null || !owner.isAlive()) {
             if (entity.level() instanceof ServerLevel level) {
-                level.sendParticles(ParticleTypes.POOF, entity.getX(), entity.getY() + 0.4, entity.getZ(), 12, 0.3, 0.3, 0.3, 0.02);
+                com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.PUFF, com.noirm.vfx.ink.InkLook.STEAM).at(entity.position().add(0, 0.4, 0)).size(0.8).life(24).send(level);
             }
             entity.discard();
             return;
@@ -168,8 +168,8 @@ public final class NinkenPack {
         clone.setLife(ctx.params().duration() > 0 ? ctx.params().duration() : 400);
         clone.getPersistentData().putFloat(LIGHTNING_CLONE, Math.max(1f, ctx.params().damage() * ctx.power()));
         clone.getPersistentData().putInt(LIGHTNING_CLONE + "Stun", Math.max(10, ctx.params().stun()));
+        clone.setMadeOf(ShadowClone.Made.LIGHTNING);
         level.addFreshEntity(clone);
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y + 1, at.z, 30, 0.3, 0.6, 0.3, 0.1);
         com.noirm.vfx.LightningVfx.contact(level, at.add(0, 1, 0), 1.0f);
         level.playSound(null, caster.blockPosition(), com.noirm.sound.NoirmSounds.LIGHTNING_SNAP.get(), SoundSource.PLAYERS, 0.7f, 1.4f);
     }

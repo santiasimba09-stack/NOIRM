@@ -78,7 +78,7 @@ public final class SensorRadar {
             }
         }
         for (LivingEntity entity : minecraft.level.getEntitiesOfClass(LivingEntity.class, area,
-                e -> e != minecraft.player && e.isAlive())) {
+                e -> e != minecraft.player && e.isAlive() && !com.noirm.client.ink.InkVeil.hides(e))) {
             Vec3 at = entity.getPosition(partialTick);
             boolean hidden = false;
             for (com.noirm.aburame.InsectSwarm jam : jams) {

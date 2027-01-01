@@ -1,6 +1,8 @@
 package com.noirm.jutsu;
 
 import com.noirm.combat.CombatSystem;
+import com.noirm.vfx.ink.InkKind;
+import com.noirm.vfx.ink.InkLook;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -35,6 +37,9 @@ import java.util.Set;
  * </ul>
  */
 public final class ElementalBehaviors {
+    /** How high a thunder cloud hangs over what it strikes. */
+    static final double CLOUD_HANGS = 9;
+
     private ElementalBehaviors() {}
 
     static void bind(JutsuContext ctx) {
@@ -79,10 +84,11 @@ public final class ElementalBehaviors {
         LivingEntity caster = ctx.caster();
         Vec3 hand = caster.getEyePosition().add(caster.getViewVector(1f).scale(0.6)).add(0, -0.4, 0);
         Vec3 chest = target.position().add(0, target.getBbHeight() * 0.55, 0);
-        com.noirm.vfx.LightningVfx.forked(ctx.level(), hand, chest, 0.12f, 7);
-        com.noirm.vfx.LightningVfx.shackle(ctx.level(), target, 0);
-        com.noirm.vfx.LightningVfx.contact(ctx.level(), chest, 0.9f);
-        com.noirm.vfx.LightningVfx.groundForks(ctx.level(), target.position(), 1.6f, 4);
+        for (int i = -1; i <= 1; i++) { // three cords of it from the hand
+            Arts.show(InkKind.BOLT, InkLook.LIGHTNING, hand).to(chest.add(0, i * target.getBbHeight() * 0.28, 0)).size(i == 0 ? 0.16 : 0.09).wide(0.7).power(0.7).life(12).send(ctx.level());
+        }
+        Arts.show(InkKind.FLASH, InkLook.LIGHTNING, chest).size(1.6).life(6).send(ctx.level());
+        Arts.show(InkKind.FORKS, InkLook.LIGHTNING, target.position()).size(3).wide(6).life(12).send(ctx.level());
         JutsuEffects.hit(caster, target, p.damage() * ctx.power(), 0, p.posture() * ctx.power(), p.fireSeconds(), Vec3.ZERO);
         int hold = Math.round(p.stun() * Math.min(1.5f, ctx.power()));
         CombatSystem.stun(target, hold);
@@ -90,8 +96,15 @@ public final class ElementalBehaviors {
         target.setDeltaMovement(Vec3.ZERO);
         target.hurtMarked = true;
         JutsuEffects.applyEffects(target, p.effect(), p.effectTicks());
-        JutsuAreas.add(new JutsuAreas.Area(ctx.level(), target.position(), target, caster, JutsuAreas.Mode.SHACKLE,
-                target.getBbWidth(), ctx.level().getGameTime() + hold, 0, 0, "", 0, 0, look(ctx)));
+        Arts.show(InkKind.ARCS, InkLook.LIGHTNING, Vec3.ZERO).on(target).size(target.getBbWidth() * 1.1).wide(7).power(target.getBbHeight()).life(hold).send(ctx.level());
+        Arts.goesOn(caster, t -> { // rings of it stay shut round arms and legs
+            if (t % 6 == 1) {
+                for (int i = 0; i < 3; i++) {
+                    Arts.show(InkKind.HOOP, InkLook.LIGHTNING, new Vec3(0, target.getBbHeight() * (0.2 + 0.28 * i), 0)).on(target).size(target.getBbWidth() * 0.85).wide(0.07).life(9).key(target, 27 + i).send(ctx.level());
+                }
+            }
+            return t >= hold || !target.isAlive();
+        });
         JutsuBehaviors.sound(target, JutsuBehaviors.castSound(JutsuBehaviors.nature(ctx)), 1f, 0.7f);
         ctx.level().playSound(null, target.getX(), target.getY(), target.getZ(), com.noirm.sound.NoirmSounds.LIGHTNING_SNAP.get(),
                 net.minecraft.sounds.SoundSource.PLAYERS, 0.4f, 1.8f);
@@ -101,25 +114,14 @@ public final class ElementalBehaviors {
         JutsuDefinition.Params p = ctx.params();
         LivingEntity caster = ctx.caster();
         Vec3 at = ground(ctx.level(), aim(caster, p.range()));
-        ParticleOptions look = look(ctx);
-        float radius = Math.max(0.8f, p.radius());
-        for (int i = 0; i < 6 + radius * 4; i++) {
-            double angle = i * 2.4;
-            double dist = radius * Math.sqrt((i + 0.5) / (6 + radius * 4));
-            Vec3 spike = at.add(Math.cos(angle) * dist, 0, Math.sin(angle) * dist);
-            for (double y = 0; y < 2.2; y += 0.3) {
-                JutsuEffects.particlesAt(ctx.level(), spike.add(0, y, 0), look, 3, 0.08, 0.05);
-            }
-        }
+        float radius = Math.max(0.8f, p.radius()) * Arts.grow(ctx);
         com.noirm.vfx.Vfx.Palette palette = com.noirm.vfx.Vfx.palette(JutsuBehaviors.nature(ctx));
-        com.noirm.vfx.Vfx.shockwave(ctx.level(), at, palette, radius * 1.4f);
-        com.noirm.vfx.Vfx.radial(ctx.level(), com.noirm.vfx.Vfx.shard(palette.edge(), 0.25f, 30), at.add(0, 0.3, 0), (int) (8 + radius * 6), 0.5);
-        com.noirm.vfx.Vfx.burst(ctx.level(), com.noirm.vfx.Vfx.smoke(palette.edge(), 0.6f, 40), at.add(0, 0.4, 0), (int) (4 + radius * 3), radius * 0.6, 0.02);
-        if (JutsuBehaviors.nature(ctx) != com.noirm.clan.Nature.EXPLOSION && JutsuBehaviors.nature(ctx) != com.noirm.clan.Nature.DUST) {
-            // Real spikes burst from the ground (and crumble back soon after).
-            net.minecraft.world.level.block.state.BlockState spike = spikeBlock(p.block(), JutsuBehaviors.nature(ctx));
-            com.noirm.world.Destruction.spikes(ctx.level(), at, radius, spike, 1 + Math.round(Math.min(3f, ctx.power() * 1.5f)));
-        }
+        InkLook what = InkLook.of(JutsuBehaviors.nature(ctx));
+        float tall = 1.6f + radius * 1.15f;
+        Arts.show(InkKind.SPIKES, what, at).size(tall * 1.25).wide(radius * 1.05).power(1).life(44).send(ctx.level());
+        Arts.show(InkKind.SPIKE_RING, what, at).size(tall * 0.55).wide(radius * 1.35).life(40).send(ctx.level());
+        Arts.show(InkKind.STONES, InkLook.EARTH, at).size(radius).life(26).send(ctx.level());
+        com.noirm.vfx.Vfx.quake(ctx.level(), at, 0.5f, 14);
         if (JutsuBehaviors.nature(ctx) == com.noirm.clan.Nature.EXPLOSION || JutsuBehaviors.nature(ctx) == com.noirm.clan.Nature.DUST) {
             com.noirm.world.Destruction.natureImpact(ctx.level(), at, JutsuBehaviors.nature(ctx), radius, ctx.power());
             com.noirm.vfx.Vfx.explosion(ctx.level(), at.add(0, 0.5, 0), palette, radius);
@@ -147,6 +149,16 @@ public final class ElementalBehaviors {
         if (p.block().contains("mud")) {
             com.noirm.world.Destruction.swamp(ctx.level(), at, p.radius());
         }
+        com.noirm.clan.Nature nature = JutsuBehaviors.nature(ctx);
+        InkLook what = p.effect().contains("poison") ? InkLook.POISON : nature == com.noirm.clan.Nature.BOIL ? InkLook.ACID
+                : p.block().contains("black_concrete") ? InkLook.BUGS : p.block().contains("gray_concrete") ? InkLook.SMOKE : InkLook.of(nature);
+        if (what == InkLook.BUGS) { // the hive closes over them
+            Arts.show(InkKind.MASS, what, at.add(0, 1, 0)).size(p.radius() * 0.72).wide(1.05).life(p.duration()).send(ctx.level());
+        } else {
+            boolean smoke = what == InkLook.SMOKE;
+            Arts.show(InkKind.MIST, what, at).size(p.radius() * 1.1).wide(smoke ? 2.4 : 1.5).power(smoke ? 2.2 : 1.5).life(p.duration()).send(ctx.level());
+        }
+        Arts.show(InkKind.JET, what, Arts.mouth(caster)).to(at.add(0, 0.8, 0)).size(p.radius() * 0.6).life(14).send(ctx.level());
         JutsuAreas.add(new JutsuAreas.Area(ctx.level(), at, null, caster, JutsuAreas.Mode.CLOUD, p.radius(),
                 ctx.level().getGameTime() + p.duration(), 10, p.damage() * ctx.power(), p.effect(), Math.max(20, p.effectTicks()), 0, look(ctx)));
         JutsuBehaviors.sound(caster, SoundEvents.FIRE_EXTINGUISH, 1f, 0.6f);
@@ -157,6 +169,7 @@ public final class ElementalBehaviors {
         LivingEntity caster = ctx.caster();
         Vec3 at = ground(ctx.level(), aim(caster, p.range()));
         int interval = Math.max(1, p.duration() / Math.max(1, p.count()));
+        com.noirm.vfx.KekkeiVfxA.cloud(ctx.level(), at.add(0, CLOUD_HANGS, 0), p.radius() * 1.25f, p.duration() + 14);
         JutsuAreas.add(new JutsuAreas.Area(ctx.level(), at, null, caster, JutsuAreas.Mode.RAIN, p.radius(),
                 ctx.level().getGameTime() + p.duration(), interval, p.damage() * ctx.power(), p.effect(), p.effectTicks(), p.stun(), look(ctx)));
         JutsuBehaviors.sound(caster, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.6f, 1.4f);

@@ -1,0 +1,20 @@
+{
+  "behavior": "chain_cage",
+  "rank": "S",
+  "chakra_cost": 70,
+  "cooldown": 900,
+  "unlock": {
+    "after": "noirm:clan/adamantine_lances",
+    "mastery": 3
+  },
+  "params": {
+    "range": 14,
+    "radius": 6,
+    "duration": 200,
+    "damage": 6,
+    "posture": 30,
+    "stun": 20,
+    "effect": "noirm:chakra_seal,minecraft:weakness:1",
+    "effect_ticks": 40
+  }
+}

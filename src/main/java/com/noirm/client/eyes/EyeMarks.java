@@ -3,6 +3,7 @@ package com.noirm.client.eyes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.noirm.Noirm;
+import com.noirm.client.vfx.Chakra;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -139,6 +140,12 @@ public final class EyeMarks {
         float r = 1.15f + wide + (1.1f + wide) * dark + 1.6f * (1f - opening);
         Matrix4f pose = stack.last().pose();
         Matrix3f normal = stack.last().normal();
+        if (Chakra.inWorld() && com.noirm.client.speed.Speed.shaderPack()) {
+            for (int side = from; side <= 1; side += 2) {
+                ChakraFeet.shine(pose, side * x / 16f, y / 16f, -4.35f / 16f, 1.3f * r / 16f, 0.9f * r / 16f, color, strength * 0.7f);
+            }
+            return;
+        }
         VertexConsumer out = buffers.getBuffer(GLOW);
         int red = (int) ((color >> 16 & 0xFF) * strength), green = (int) ((color >> 8 & 0xFF) * strength), blue = (int) ((color & 0xFF) * strength);
         for (int side = from; side <= 1; side += 2) {

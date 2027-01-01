@@ -12,7 +12,6 @@ import com.noirm.nature.NatureDrills;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
 import com.noirm.progress.CombatFeatTrigger;
-import com.noirm.progress.CreateJutsuTrigger;
 import com.noirm.progress.DefeatTrigger;
 import com.noirm.progress.FuseNaturesTrigger;
 import com.noirm.progress.NoirmTriggers;
@@ -130,8 +129,6 @@ public final class ProgressGameTests {
         for (var trigger : NoirmTriggers.ALL) {
             helper.assertTrue((Object) CriteriaTriggers.getCriterion(trigger.getId()) == trigger, "registered: " + trigger.getId());
         }
-        // The two workshop placeholders exist and wait for chakra wave part 2.
-        helper.assertTrue(server.getAdvancements().getAdvancement(Noirm.id("shinobi/jutsu/create_own")) != null, "create your own jutsu");
         helper.assertTrue(server.getAdvancements().getAdvancement(Noirm.id("shinobi/natures/fuse_alone")) != null, "fuse two natures alone");
         helper.succeed();
     }
@@ -227,9 +224,6 @@ public final class ProgressGameTests {
             assertDone(helper, player, "masters/might_guy", true);
             assertDone(helper, player, "masters/stone_hermit", false);
 
-            assertDone(helper, player, "jutsu/create_own", false);
-            CreateJutsuTrigger.fire(player, "B");
-            assertDone(helper, player, "jutsu/create_own", true);
             FuseNaturesTrigger.fire(player, "ice");
             assertDone(helper, player, "natures/fuse_alone", true);
         } finally {

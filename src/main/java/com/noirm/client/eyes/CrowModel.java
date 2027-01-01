@@ -32,6 +32,13 @@ public final class CrowModel {
         if (model == null) {
             return false;
         }
+        inTheAir(model, beat, glide);
+        draw(stack, buffers, light, model, red);
+        return true;
+    }
+
+    /** The pose alone, for any bird on this skeleton (the messenger hawk too). */
+    public static void inTheAir(BakedBbModel model, float beat, float glide) {
         model.resetPose();
         float stroke = Mth.sin(beat) * (1f - glide), late = Mth.sin(beat - 0.9f) * (1f - glide);
         for (int s = -1; s <= 1; s += 2) {
@@ -46,8 +53,6 @@ public final class CrowModel {
         model.part("neck").xRot = 0.55f;
         model.part("head").xRot = -0.35f;
         model.part("tail").xRot = -0.08f + 0.1f * late;
-        draw(stack, buffers, light, model, red);
-        return true;
     }
 
     /** On the ground, wings folded: {@code look} and {@code tilt} turn its head (radians), {@code caw} (0-1) opens the beak, {@code hop} its step. */
@@ -56,6 +61,12 @@ public final class CrowModel {
         if (model == null) {
             return false;
         }
+        onItsFeet(model, look, tilt, caw, hop, time);
+        draw(stack, buffers, light, model, red);
+        return true;
+    }
+
+    public static void onItsFeet(BakedBbModel model, float look, float tilt, float caw, float hop, float time) {
         model.resetPose();
         float breath = Mth.sin(time * 0.12f) * 0.03f;
         model.part("body").xRot = -0.42f - 0.25f * caw;
@@ -74,8 +85,6 @@ public final class CrowModel {
             tip.scaleX = 0.7f;
             leg.xRot = 0.42f + s * hop * 0.6f;
         }
-        draw(stack, buffers, light, model, red);
-        return true;
     }
 
     private static void draw(PoseStack stack, MultiBufferSource buffers, int light, BakedBbModel model, int red) {

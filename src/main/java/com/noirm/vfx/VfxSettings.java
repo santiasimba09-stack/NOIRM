@@ -59,12 +59,12 @@ public final class VfxSettings {
     private static ForgeConfigSpec.EnumValue<Intensity> INTENSITY;
     private static ForgeConfigSpec.IntValue DISTANCE;
     private static ForgeConfigSpec.BooleanValue EYE_ICONS, GREAT_FROM_OUTSIDE, CREATOR_MUSIC, CLOTHES_PANEL, WEAPON_CAMERA;
-    private static ForgeConfigSpec.IntValue EYE_VOLUME, DARK_VIEW, POWER_MUSIC;
+    private static ForgeConfigSpec.IntValue EYE_VOLUME, DARK_VIEW, POWER_MUSIC, JUTSU_GLOW;
 
     private static volatile Intensity intensity = Intensity.HIGH;
     private static volatile int distance = DEFAULT_DISTANCE;
     private static volatile boolean eyeIcons = true, greatFromOutside, creatorMusic = true, clothesPanel = true, weaponCamera = true;
-    private static volatile int eyeVolume = 100, darkView = 100, powerMusic = 100;
+    private static volatile int eyeVolume = 100, darkView = 100, powerMusic = 100, jutsuGlow = 100;
 
     private VfxSettings() {}
 
@@ -72,6 +72,8 @@ public final class VfxSettings {
     public static void define(ForgeConfigSpec.Builder builder) {
         INTENSITY = builder.comment("How much detail big effects get (chakra cloaks, auras, bursts): LOW, HIGH or INSANE (a mid gaming PC).")
                 .defineEnum("vfxIntensity", Intensity.HIGH);
+        JUTSU_GLOW = builder.comment("How much light fire, lightning and chakra throw round them and how much the air trembles over fire, in percent (0: off, a little faster).")
+                .defineInRange("jutsuGlow", 100, 0, 200);
         DISTANCE = builder.comment("Effects on other players and NPCs this close (blocks) are drawn at your intensity; farther ones at LOW.")
                 .defineInRange("vfxFullDistance", DEFAULT_DISTANCE, 8, 256);
         EYE_ICONS = builder.comment("Show the two eye icons in the bottom left corner (Sharingan, Mangekyō).").define("eyeIcons", true);
@@ -101,6 +103,7 @@ public final class VfxSettings {
         eyeVolume = EYE_VOLUME.get();
         darkView = DARK_VIEW.get();
         powerMusic = POWER_MUSIC.get();
+        jutsuGlow = JUTSU_GLOW.get();
         creatorMusic = CREATOR_MUSIC.get();
         clothesPanel = CLOTHES_PANEL.get();
         weaponCamera = WEAPON_CAMERA.get();
@@ -151,6 +154,11 @@ public final class VfxSettings {
     }
 
     /** How loud the music of the great powers is, 0–100. */
+    /** How strong the light round jutsu is: 1 usual, 0 off. */
+    public static float jutsuGlow() {
+        return jutsuGlow / 100f;
+    }
+
     public static int powerMusic() {
         return powerMusic;
     }
@@ -200,6 +208,10 @@ public final class VfxSettings {
                 case "power_music" -> {
                     powerMusic = Math.max(0, Math.min(100, Integer.parseInt(value)));
                     quietly(() -> POWER_MUSIC.set(powerMusic));
+                }
+                case "jutsu_glow" -> {
+                    jutsuGlow = Math.max(0, Math.min(200, Integer.parseInt(value)));
+                    quietly(() -> JUTSU_GLOW.set(jutsuGlow));
                 }
                 case "creator_music" -> {
                     creatorMusic = Boolean.parseBoolean(value);

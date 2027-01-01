@@ -5,7 +5,7 @@
   "chakra_cost": 20,
   "cooldown": 60,
   "unlock": {
-    "after": "noirm:raiton/chidori",
+    "after": "noirm:raiton/false_darkness",
     "mastery": 2
   },
   "params": {

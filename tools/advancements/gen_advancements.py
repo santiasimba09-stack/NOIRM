@@ -102,11 +102,6 @@ TREE = [
      "Learn an S-rank jutsu: the end of a mastery chain (Reserves 40), or a rare S-rank scroll from an old chest (Reserves 40, ANBU).",
      "Conocimiento prohibido",
      "Aprende un jutsu de rango S: el final de una cadena de maestría (Reservas 40) o un raro pergamino de rango S de un cofre antiguo (Reservas 40, ANBU)."),
-    ("jutsu/create_own", "jutsu/a_rank", "minecraft:writable_book", C, True, "noirm:create_jutsu", {}, 100, None,
-     "A Jutsu of Your Own",
-     "Design your own jutsu in the jutsu workshop.",
-     "Un jutsu propio",
-     "Diseña tu propio jutsu en el taller de jutsus."),
 
     # ------------------------------------------------------------------ natures
     ("natures/paper", "beginnings/handbook", "noirm:chakra_paper", T, False, "noirm:nature", {"event": "revealed"}, 15, None,

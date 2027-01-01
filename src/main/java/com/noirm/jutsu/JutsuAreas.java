@@ -1,9 +1,10 @@
 package com.noirm.jutsu;
 
+import com.noirm.vfx.ink.InkKind;
+import com.noirm.vfx.ink.InkLook;
 import com.noirm.Noirm;
 import com.noirm.combat.CombatSystem;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -76,9 +77,7 @@ public final class JutsuAreas {
         Vec3 at = area.where();
         float r = area.radius();
         switch (area.mode()) {
-            case AURA -> level.sendParticles(area.particle(), at.x, at.y + 1, at.z, 3, Math.max(0.3, r * 0.5), 0.6, Math.max(0.3, r * 0.5), 0.02);
-            case CLOUD -> level.sendParticles(area.particle(), at.x, at.y + 0.6, at.z, 6 + (int) (r * 3), r * 0.6, 0.5, r * 0.6, 0.01);
-            case RAIN -> { }
+            case AURA, CLOUD, RAIN -> { } // drawn once, by whoever made them
             case SHACKLE -> {
                 if (now % 3 == 0 && area.follow() != null) {
                     com.noirm.vfx.LightningVfx.shackle(level, area.follow(), (int) now);
@@ -100,12 +99,10 @@ public final class JutsuAreas {
             double angle = level.random.nextDouble() * Math.PI * 2;
             double dist = Math.sqrt(level.random.nextDouble()) * r;
             Vec3 strike = at.add(Math.cos(angle) * dist, 0, Math.sin(angle) * dist);
-            for (double y = 0; y < 8; y += 0.5) {
-                level.sendParticles(area.particle(), strike.x, strike.y + y, strike.z, 2, 0.1, 0.1, 0.1, 0);
-            }
-            com.noirm.vfx.LightningVfx.bolt(level, strike.add(0, 14, 0), strike, com.noirm.vfx.Vfx.LIGHTNING, 0.12f, 6, 3,
-                    com.noirm.vfx.LightningVfx.FORKY | com.noirm.vfx.LightningVfx.IMPACT);
-            level.sendParticles(ParticleTypes.FLASH, strike.x, strike.y + 0.3, strike.z, 1, 0, 0, 0, 0);
+            Arts.show(InkKind.BOLT, InkLook.STORM, at.add(Math.cos(angle) * dist * 0.5, ElementalBehaviors.CLOUD_HANGS, Math.sin(angle) * dist * 0.5)).to(strike).size(0.34).wide(1.5).power(1).life(9).send(level);
+            Arts.show(InkKind.FORKS, InkLook.STORM, strike).size(2.6).wide(6).life(10).send(level);
+            Arts.show(InkKind.FLASH, InkLook.STORM, strike.add(0, 0.4, 0)).size(1.5).life(6).send(level);
+            com.noirm.vfx.Vfx.quake(level, strike, 0.35f, 14);
             level.playSound(null, strike.x, strike.y, strike.z, com.noirm.sound.NoirmSounds.LIGHTNING_SNAP.get(), SoundSource.PLAYERS, 0.5f, 1.26f);
             hitAround(area, strike, 1.6);
         } else if (area.damage() > 0 || !area.effect().isEmpty()) {

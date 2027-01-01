@@ -1,0 +1,20 @@
+{
+  "nature": "lava",
+  "behavior": "wave",
+  "rank": "A",
+  "chakra_cost": 45,
+  "cooldown": 420,
+  "unlock": {
+    "after": "noirm:yoton/quicklime_trap",
+    "mastery": 2
+  },
+  "params": {
+    "range": 18,
+    "radius": 5,
+    "speed": 0.5,
+    "damage": 13,
+    "knockback": 0.8,
+    "posture": 35,
+    "fire_seconds": 6
+  }
+}

@@ -47,7 +47,7 @@ public final class ArtsEvents {
         }
         float seconds = ShapeTraining.INTERVAL / 20f;
         ShapeTraining.Moved moved = ShapeTraining.study(player, data, seconds);
-        boolean trial = arts.trialNature() != null && FusionTrial.study(player, data, seconds, player.getRandom().nextFloat());
+        boolean trial = FusionTrial.rest(player, data, ShapeTraining.INTERVAL);
         arts.setMoving(moved.shape(), moved.pair(), trial);
     }
 
@@ -62,7 +62,6 @@ public final class ArtsEvents {
                 || "mirage".equals(def.behavior()) || "tsukuyomi".equals(def.behavior())) {
             data.arts().noteMind(now); // mind practice: Yin's drill
         }
-        FusionTrial.onCast(player, data, def);
         ShapeTraining.onCast(player, data, def);
     }
 }

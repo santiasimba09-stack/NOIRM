@@ -9,7 +9,9 @@ import com.noirm.client.impact.SceneCamera;
 import com.noirm.combat.HiddenMist;
 import com.noirm.network.MistPackets;
 import com.noirm.network.MistPackets.View;
-import com.noirm.vfx.Vfx;
+import com.noirm.vfx.ink.Ink;
+import com.noirm.vfx.ink.InkKind;
+import com.noirm.vfx.ink.InkLook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.FogRenderer;
@@ -17,7 +19,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
@@ -128,7 +129,6 @@ public final class MistClient {
         RIPPLES.removeIf(r -> clock - r.born >= RIPPLE_LIFE);
         Vec3 eye = mc.gameRenderer.getMainCamera().getPosition();
         float thickest = 0f, see = SIDE;
-        RandomSource random = mc.level.getRandom();
         for (Bank bank : BANKS.values()) {
             float thick = bank.thick(0);
             if (bank.holds(eye) && thick > thickest) {
@@ -139,16 +139,10 @@ public final class MistClient {
                     case THROUGH -> THROUGH;
                 };
             }
-            // the bank itself: slow grey billows, thickest along the ground
-            boolean through = bank.mist.view() == View.THROUGH;
-            int puffs = Math.round(bank.mist.radius() * (through ? 0.15f : 0.5f) * thick);
-            for (int i = 0; i < puffs; i++) {
-                double a = random.nextDouble() * Math.PI * 2, r = Math.sqrt(random.nextDouble()) * bank.mist.radius();
-                Vec3 at = bank.mist.centre().add(Math.cos(a) * r, random.nextDouble() * random.nextDouble() * 3.5, Math.sin(a) * r);
-                if (at.distanceToSqr(eye) > 4) { // never a wall of smoke on the lens
-                    mc.level.addParticle(Vfx.smoke(0xC4CCD8, 1.5f, 36), true, at.x, at.y, at.z,
-                            (random.nextDouble() - 0.5) * 0.02, 0.003, (random.nextDouble() - 0.5) * 0.02);
-                }
+            // the bank itself: drawn clouds lying over the ground ({@link com.noirm.client.ink.InkKinds}); whoever sees through it hardly gets any
+            if (thick > 0.05f && (clock + bank.mist.id()) % 5 == 0) {
+                Ink.of(InkKind.MIST, InkLook.STEAM).at(bank.mist.centre()).size(bank.mist.radius()).wide(3.4).life(8).power(bank.mist.view() == View.THROUGH ? 0.35 : 1).seed(bank.mist.id() * 131)
+                        .key(0x5000000 + bank.mist.id()).send(mc.level);
             }
         }
         feltO = felt;

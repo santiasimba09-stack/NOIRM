@@ -21,7 +21,7 @@ public final class ClanJutsu {
     /** Where clan jutsu live. */
     public static final String PATH = "clan/";
     /** Sealing techniques (besides anything with "seal" in its id): the Uzumaki's art. */
-    public static final Set<ResourceLocation> SEALING = Set.of(Noirm.id("clan/adamantine_sealing_chains"));
+    public static final Set<ResourceLocation> SEALING = Set.of(Noirm.id("clan/adamantine_sealing_chains"), Noirm.id("clan/adamantine_lances"), Noirm.id("clan/adamantine_cage"));
 
     private ClanJutsu() {}
 

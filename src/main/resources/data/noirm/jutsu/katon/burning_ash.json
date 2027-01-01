@@ -9,12 +9,12 @@
     "mastery": 2
   },
   "params": {
-    "range": 10,
-    "radius": 3.5,
+    "range": 14,
+    "radius": 5,
     "duration": 30,
-    "damage": 14,
-    "knockback": 1.0,
-    "posture": 40,
+    "damage": 15,
+    "knockback": 1.2,
+    "posture": 42,
     "fire_seconds": 6,
     "effect": "slowness:1",
     "effect_ticks": 30

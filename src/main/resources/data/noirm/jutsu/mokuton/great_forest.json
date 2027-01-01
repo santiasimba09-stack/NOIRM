@@ -1,0 +1,19 @@
+{
+  "nature": "wood",
+  "behavior": "great_forest",
+  "rank": "B",
+  "chakra_cost": 30,
+  "cooldown": 220,
+  "unlock": {
+    "after": "noirm:mokuton/root_snare",
+    "mastery": 2
+  },
+  "params": {
+    "range": 18,
+    "radius": 1.8,
+    "damage": 9,
+    "knockback": 0.8,
+    "posture": 35,
+    "stun": 10
+  }
+}

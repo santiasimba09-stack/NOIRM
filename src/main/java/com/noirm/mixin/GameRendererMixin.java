@@ -21,5 +21,6 @@ public abstract class GameRendererMixin {
     @Inject(method = {"renderItemInHand", "m_109120_"}, at = @At("RETURN"), remap = false, require = 0)
     private void noirm$armsDone(CallbackInfo ci) {
         WhiteSightView.arms(false);
+        com.noirm.client.ink.InkBlades.hands();
     }
 }

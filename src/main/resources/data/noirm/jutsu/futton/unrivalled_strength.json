@@ -1,0 +1,27 @@
+{
+  "nature": "boil",
+  "behavior": "mode",
+  "rank": "A",
+  "chakra_cost": 30,
+  "cooldown": 240,
+  "unlock": {
+    "after": "noirm:futton/vapour_armor",
+    "mastery": 2
+  },
+  "mode": {
+    "moment": "unrivalled_strength",
+    "speed": 0.35,
+    "damage": 1.5,
+    "defense": 0.1,
+    "drain": 3.5,
+    "aura": [
+      "#FFFFFF",
+      "#F6F6F4",
+      "#A8A4A4",
+      "#FFB8A0"
+    ]
+  },
+  "params": {
+    "duration": 0
+  }
+}

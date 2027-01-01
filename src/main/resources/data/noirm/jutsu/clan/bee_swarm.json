@@ -10,6 +10,7 @@
     "damage": 1.5,
     "homing": 0.4,
     "effect": "minecraft:poison:0",
-    "effect_ticks": 80
+    "effect_ticks": 80,
+    "look": "bees"
   }
 }

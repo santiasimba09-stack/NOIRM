@@ -84,6 +84,9 @@ public final class Struggle {
         ).apply(i, Rules::new));
     }
 
+    /** Two jutsu lean against each other for longer. */
+    public static final int JUTSU_TICKS = 64;
+
     private static Rules rules = Rules.DEFAULT;
     private static final List<Struggle> ACTIVE = new ArrayList<>();
     private static final Map<LivingEntity, Struggle> BY_FIGHTER = com.noirm.data.BodyMaps.weak();
@@ -130,6 +133,11 @@ public final class Struggle {
         return of(entity) == null && FREE_AT.getOrDefault(entity, Long.MIN_VALUE) <= entity.level().getGameTime();
     }
 
+    /** How long it can last. */
+    private int total() {
+        return kind == Kind.JUTSU ? Math.max(JUTSU_TICKS, rules.ticks()) : rules.ticks();
+    }
+
     public float meter() {
         return meter;
     }
@@ -159,7 +167,7 @@ public final class Struggle {
         ACTIVE.add(s);
         BY_FIGHTER.put(a, s);
         BY_FIGHTER.put(b, s);
-        int lock = rules.ticks() + 2;
+        int lock = s.total() + 2;
         CombatSystem.stun(a, lock);
         CombatSystem.stun(b, lock);
         CombatEffects.struggleStart(s);
@@ -236,7 +244,7 @@ public final class Struggle {
             finish(Outcome.A_WINS);
         } else if (meter <= -1f) {
             finish(Outcome.B_WINS);
-        } else if (age >= rules.ticks()) {
+        } else if (age >= total()) {
             finish(Math.abs(meter) < rules.tieMargin() ? Outcome.TIE : meter > 0 ? Outcome.A_WINS : Outcome.B_WINS);
         } else if (age % 2 == 0) {
             sync();
@@ -283,7 +291,9 @@ public final class Struggle {
     }
 
     private static void beat(LivingEntity winner, LivingEntity loser, Kind kind) {
-        throwBack(loser, winner, rules.winKnockback());
+        if (kind != Kind.JUTSU) { // the jutsu that wins does that itself
+            throwBack(loser, winner, rules.winKnockback());
+        }
         CombatSystem.addPostureDamage(loser, kind == Kind.GIANT ? 0 : rules.winPosture()); // a giant's clash costs the giant
         if (!CombatSystem.isStaggered(loser)) {
             CombatSystem.stun(loser, rules.winStun());
@@ -307,9 +317,9 @@ public final class Struggle {
 
     /** The bar for the players in it. */
     private void sync() {
-        int left = outcome == null ? Math.max(0, rules.ticks() - age) : 0;
+        int left = outcome == null ? Math.max(0, total() - age) : 0;
         CombatClientPackets.StruggleSync packet = new CombatClientPackets.StruggleSync(a.getId(), b.getId(), meter, left,
-                rules.ticks(), outcome == null, kind.ordinal());
+                total(), outcome == null, kind.ordinal());
         if (a instanceof ServerPlayer pa) {
             NoirmNetwork.sendToPlayer(pa, packet);
         }

@@ -37,6 +37,9 @@ public final class MasterItems {
     public static final RegistryObject<Item> MASTER_LETTER = ITEMS.register("master_letter",
             () -> new Described(new Item.Properties().stacksTo(1).rarity(Rarity.RARE), "item.noirm.master_letter.desc"));
 
+    /** What a messenger hawk brings (living/news). */
+    public static final RegistryObject<Item> LETTER = ITEMS.register("letter", () -> new com.noirm.living.news.LetterItem(new Item.Properties().stacksTo(1)));
+
     private MasterItems() {}
 
     public static void register(IEventBus modBus) {

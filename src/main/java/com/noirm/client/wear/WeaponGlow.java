@@ -84,10 +84,10 @@ public final class WeaponGlow {
         double beat = 0.85 + 0.15 * Math.sin(net.minecraft.Util.getMillis() / 180.0);
         if (poured > 0) {
             int colour = stack.getTag().contains("NoirmPourColour") ? stack.getTag().getInt("NoirmPourColour") : 0x7FD0FF;
-            out = add(out, colour, (float) (poured * 0.85 * beat));
+            out = add(out, colour, (float) (poured * (WeaponCare.pouredNature(stack) == null ? 0.25 : 0.4) * beat));
         } else if (NinjaBladeItem.isFlowing(stack) && stack.getItem() instanceof NinjaBladeItem blade) {
             BladeStats.Flow flow = blade.stats().flow();
-            out = add(out, flow == null ? 0x7FD0FF : WeaponCare.colour(flow.nature()), (float) (0.4 * beat));
+            out = add(out, flow == null ? 0x7FD0FF : WeaponCare.colour(flow.nature()), (float) (0.25 * beat));
         }
         return out;
     }
@@ -104,6 +104,15 @@ public final class WeaponGlow {
     public static void draw(ItemStack stack, ItemDisplayContext how, PoseStack pose, MultiBufferSource buffers, BakedModel model) {
         if (stack.getTag() == null || how == ItemDisplayContext.GUI || !WeaponCare.isWeapon(stack) || model.isCustomRenderer()) {
             return;
+        }
+        float poured = WeaponCare.poured(stack);
+        com.noirm.clan.Nature nature = poured > 0 ? WeaponCare.pouredNature(stack) : null;
+        if (nature == null && NinjaBladeItem.isFlowing(stack) && stack.getItem() instanceof NinjaBladeItem blade && blade.stats().flow() != null) {
+            nature = blade.stats().flow().nature();
+            poured = 0.3f;
+        }
+        if (nature != null) {
+            com.noirm.client.ink.InkBlades.hold(stack, how, pose, model, nature, poured);
         }
         int light = light(stack);
         if (light == 0) {

@@ -1,0 +1,20 @@
+{
+  "behavior": "chain_lances",
+  "rank": "A",
+  "chakra_cost": 38,
+  "cooldown": 240,
+  "unlock": {
+    "after": "noirm:clan/adamantine_sealing_chains",
+    "mastery": 2
+  },
+  "params": {
+    "range": 16,
+    "count": 5,
+    "damage": 5,
+    "knockback": 0.3,
+    "posture": 14,
+    "stun": 10,
+    "effect": "noirm:chakra_seal",
+    "effect_ticks": 40
+  }
+}

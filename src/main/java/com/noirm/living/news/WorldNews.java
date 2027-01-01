@@ -48,14 +48,22 @@ public final class WorldNews {
         }
         NewsPacket packet = new NewsPacket(tier, title, text);
         for (ServerPlayer p : new ArrayList<>(players)) {
-            p.sendSystemMessage(Component.literal("✦ ").append(title).append(": ").append(text.copy()).withStyle(colour));
-            NoirmNetwork.sendToPlayer(p, packet);
+            if (tier == NewsTier.REGIONAL) {
+                LetterPost.send(p, title, text);
+            } else {
+                say(p, title, text, colour);
+                NoirmNetwork.sendToPlayer(p, packet);
+            }
             List<NewsPacket> list = SENT.computeIfAbsent(p.getUUID(), u -> new ArrayList<>());
             list.add(packet);
             if (list.size() > 20) {
                 list.remove(0);
             }
         }
+    }
+
+    static void say(ServerPlayer player, Component title, Component text, ChatFormatting colour) {
+        player.sendSystemMessage(Component.literal("✦ ").append(title.copy()).append(": ").append(text.copy()).withStyle(colour));
     }
 
     /** The posts sent to {@code player} this session, oldest first (tests). */

@@ -1,0 +1,25 @@
+{
+  "nature": "wind",
+  "cast": "charge",
+  "behavior": "rasenshuriken",
+  "rank": "S",
+  "chakra_cost": 110,
+  "cooldown": 1100,
+  "min_charge": 20,
+  "max_charge": 60,
+  "unlock": {
+    "after": "noirm:universal/rasengan",
+    "mastery": 5
+  },
+  "params": {
+    "range": 44,
+    "radius": 5.5,
+    "speed": 1.7,
+    "homing": 0.12,
+    "duration": 46,
+    "damage": 34,
+    "charge_damage": 14,
+    "knockback": 2,
+    "posture": 90
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "nature": "water",
+  "behavior": "hidden_mist",
+  "rank": "C",
+  "chakra_cost": 30,
+  "cooldown": 800,
+  "unlock": {
+    "after": "noirm:suiton/water_whip",
+    "mastery": 2
+  },
+  "params": {}
+}

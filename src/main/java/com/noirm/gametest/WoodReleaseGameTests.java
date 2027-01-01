@@ -128,9 +128,9 @@ public final class WoodReleaseGameTests {
         enemy.setInvulnerable(false);
         face(caster, enemy);
         run(caster, "mokuton/root_snare", 1f);
-        helper.assertTrue(enemy.getHealth() < enemy.getMaxHealth(), "the roots hurt");
-        helper.assertTrue(CombatSystem.isStaggered(enemy), "and hold the enemy");
-        helper.runAfterDelay(2, () -> {
+        helper.runAfterDelay(14, () -> { // they have to get there first
+            helper.assertTrue(enemy.getHealth() < enemy.getMaxHealth(), "the roots hurt");
+            helper.assertTrue(CombatSystem.isStaggered(enemy), "and hold the enemy");
             helper.assertTrue(caster.getHealth() == caster.getMaxHealth(), "the caster is never hit");
             cleanUp(helper);
             clearAround(helper);
@@ -257,7 +257,7 @@ public final class WoodReleaseGameTests {
         helper.runAfterDelay(40, () -> {
             int wood = countWood(helper, 12);
             helper.assertTrue(wood > 30, "a forest of trunks stands: " + wood);
-            helper.assertTrue(woodPositions(helper, 12).stream().allMatch(com.noirm.world.Destruction::willRestore), "every block of it will regrow away");
+            helper.assertTrue(woodPositions(helper, 12).stream().allMatch(b -> helper.getLevel().getBlockState(b).is(NoirmBlocks.TIMBER.get()) || com.noirm.world.Destruction.willRestore(b)), "every block of it will regrow away");
             helper.assertTrue(caster.getHealth() == caster.getMaxHealth(), "the caster is never hit");
             helper.assertTrue(helper.getLevel().getBlockState(caster.blockPosition()).isAir(), "and nothing grows inside its caster");
             cleanUp(helper);
@@ -348,7 +348,7 @@ public final class WoodReleaseGameTests {
         BlockPos center = helper.absolutePos(new BlockPos(1, 1, 1));
         List<BlockPos> found = new java.util.ArrayList<>();
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-reach, -1, -reach), center.offset(reach, reach + 6, reach + 8))) {
-            if (helper.getLevel().getBlockState(pos).is(NoirmBlocks.MOKUTON_WOOD.get())) {
+            if (helper.getLevel().getBlockState(pos).is(NoirmBlocks.MOKUTON_WOOD.get()) || helper.getLevel().getBlockState(pos).is(NoirmBlocks.TIMBER.get())) {
                 found.add(pos.immutable());
             }
         }

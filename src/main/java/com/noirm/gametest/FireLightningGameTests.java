@@ -155,12 +155,17 @@ public final class FireLightningGameTests {
         floor(helper);
         SparringNinja caster = ninja(helper, 1.5f, 0.5f, TestClans.FIRE);
         facePoint(caster, caster.position().add(0, 0, 5));
+        SparringNinja prey = ninja(helper, 1.5f, 6.5f, TestClans.PLAIN);
+        prey.setInvulnerable(false);
         run(caster, "katon/dragon_flame_caterwaul", 1f);
-        List<JutsuProjectile> shots = helper.getLevel().getEntitiesOfClass(JutsuProjectile.class, new AABB(caster.blockPosition()).inflate(4));
-        helper.assertTrue(shots.size() == 3, "three dragons: " + shots.size());
-        helper.assertTrue(shots.stream().allMatch(s -> s.look() == JutsuProjectile.Look.DRAGON), "each drawn as a dragon");
-        discardProjectiles(helper);
-        clearAround(helper);
+        boolean[] burnt = {false};
+        helper.onEachTick(() -> burnt[0] |= prey.getHealth() < prey.getMaxHealth());
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(burnt[0], "the dragons find who stands before them");
+            helper.assertTrue(caster.getHealth() == caster.getMaxHealth(), "and never their caster");
+            discardProjectiles(helper);
+            clearAround(helper);
+        });
     }
 
     @GameTest(template = "empty", batch = "noirm_phoenix")
@@ -169,11 +174,15 @@ public final class FireLightningGameTests {
         SparringNinja caster = ninja(helper, 1.5f, 0.5f, TestClans.FIRE);
         facePoint(caster, caster.position().add(0, 0, 5));
         run(caster, "katon/phoenix_flower", 1f);
-        List<JutsuProjectile> shots = helper.getLevel().getEntitiesOfClass(JutsuProjectile.class, new AABB(caster.blockPosition()).inflate(4));
-        helper.assertTrue(shots.size() == 8, "eight fire bullets: " + shots.size());
-        helper.assertTrue(shots.stream().allMatch(s -> s.look() == JutsuProjectile.Look.BULLET), "each with its tail");
-        discardProjectiles(helper);
-        clearAround(helper);
+        java.util.Set<Integer> shots = new java.util.HashSet<>();
+        helper.onEachTick(() -> helper.getLevel().getEntitiesOfClass(JutsuProjectile.class, new AABB(caster.blockPosition()).inflate(4),
+                s -> s.getOwner() == caster && s.look() == JutsuProjectile.Look.BULLET).forEach(s -> shots.add(s.getId())));
+        int count = JutsuData.get(Noirm.id("katon/phoenix_flower")).params().count();
+        helper.runAfterDelay(count * 2 + 6, () -> {
+            helper.assertTrue(shots.size() == count, count + " fire bullets, one after the other: " + shots.size());
+            discardProjectiles(helper);
+            clearAround(helper);
+        });
     }
 
     /** The bolt jumps from enemy to enemy, skipping the crew mate standing among them. */

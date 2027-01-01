@@ -1,0 +1,18 @@
+{
+  "nature": "earth",
+  "behavior": "opening_earth",
+  "rank": "B",
+  "chakra_cost": 34,
+  "cooldown": 320,
+  "unlock": {
+    "after": "noirm:doton/earth_spikes",
+    "mastery": 2
+  },
+  "params": {
+    "range": 15,
+    "radius": 2.6,
+    "duration": 44,
+    "damage": 10,
+    "posture": 40
+  }
+}

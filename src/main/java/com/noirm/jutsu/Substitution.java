@@ -33,6 +33,24 @@ public final class Substitution {
         return until != null && entity.level().getGameTime() <= until;
     }
 
+    public static final net.minecraft.resources.ResourceLocation ID = com.noirm.Noirm.id("universal/substitution");
+    /** Further off than this there is nobody to appear behind. */
+    private static final double ESCAPE_REACH = 24.0;
+
+    /**
+     * The dodge key right after a blow landed: the body they hit was a log all along. Costs the jutsu's chakra and starts its rest. False if it can't be
+     * done now.
+     */
+    public static boolean escape(LivingEntity entity) {
+        LivingEntity attacker = entity.getLastHurtByMob();
+        if (attacker == null || !attacker.isAlive() || attacker.distanceTo(entity) > ESCAPE_REACH || com.noirm.rinnegan.RinneArts.drawn(entity)
+                || !JutsuCaster.castAsEvasion(entity, ID, false)) {
+            return false;
+        }
+        arm(entity, 2);
+        return trySubstitute(entity, attacker);
+    }
+
     /** If armed, dodges this hit by swapping with a log. Returns true if the hit is avoided. */
     public static boolean trySubstitute(LivingEntity target, Entity attacker) {
         if (com.noirm.rinnegan.RinneArts.drawn(target)) {
@@ -55,14 +73,14 @@ public final class Substitution {
         com.noirm.clanlife.NightVisits.slipped(target, attacker);
         boolean crows = stand == null && com.noirm.clanlife.NightVisits.knows(target, com.noirm.clanlife.NightVisits.Lesson.CROW_STEP);
         if (!crows) {
-            level.sendParticles(ParticleTypes.POOF, from.x, from.y + 1, from.z, 20, 0.3, 0.5, 0.3, 0.02);
+            com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.PUFF, com.noirm.vfx.ink.InkLook.STEAM).at(from.add(0, 0.9, 0)).size(1.15).life(26).send(level);
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.OAK_LOG.defaultBlockState()),
                     from.x, from.y + 1, from.z, 25, 0.3, 0.5, 0.3, 0.1);
             level.playSound(null, from.x, from.y, from.z, com.noirm.sound.NoirmSounds.WOOD_BURST.get(), SoundSource.PLAYERS, 1f, 0.89f);
         }
         target.teleportTo(destination.x, destination.y, destination.z);
         target.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, attacker.getEyePosition());
-        level.sendParticles(ParticleTypes.POOF, destination.x, destination.y + 1, destination.z, 12, 0.3, 0.5, 0.3, 0.02);
+        com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.PUFF, com.noirm.vfx.ink.InkLook.STEAM).at(destination.add(0, 0.6, 0)).size(0.55).life(16).send(level);
         if (stand != null) {
             stand.standIn(from, attacker);
         }

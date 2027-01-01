@@ -33,7 +33,7 @@ public final class PowerMoments {
     public enum Form {
         GATES(0, false), SAGE(0xE0B030, true), CLOAK(0xA01010, true), CURSE_MARK(0x6A0A1E, true), JUGO(0, true),
         KAMA(0, true), LAST_STAND(0, true), LIGHTNING_ARMOR(0, true), LAVA_ARMOR(0, true), AKIMICHI(0, true),
-        SURGE(0, true), MONSTER(0x2A0006, true);
+        SURGE(0, true), MONSTER(0x2A0006, true), UNRIVALLED_STRENGTH(0, true);
 
         private final int sky;
         private final boolean shake;
@@ -146,8 +146,17 @@ public final class PowerMoments {
             Vfx.shockwave(level, feet.add(0, 0.3, 0), palette, 2f * size);
             Vfx.flash(level, chest, palette, 1.8f * size);
         }
-        Vfx.radial(level, Vfx.spark(palette.accent(), 0.22f, 16), chest, 28, 0.55 * size);
-        Vfx.burst(level, Vfx.smoke(palette.edge(), 0.9f, 30), feet.add(0, 0.3, 0), 14, 1.4 * size, 0.08);
+        var line = com.noirm.vfx.ink.InkLook.of(palette);
+        if (form == Form.LIGHTNING_ARMOR) { // it strikes out of them
+            for (int i = 0; i < 6; i++) {
+                double g = i * 1.05 + level.random.nextDouble();
+                Vec3 out = new Vec3(Math.cos(g) * 1.6, 0.6 + level.random.nextDouble() * 2.4, Math.sin(g) * 1.6);
+                com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.BOLT, line).at(chest).to(chest.add(out)).size(0.13).wide(0.9).power(1).life(13).send(level);
+            }
+            com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.FORKS, line).at(feet).size(4 * size).wide(9).life(14).send(level);
+        }
+        com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.LINES_UP, line).at(feet).size(3.4 * size).wide(1.5 * size).edge(palette.mid()).life(26).send(level);
+        com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.SKIRT, com.noirm.vfx.ink.InkLook.SMOKE).at(feet).size(2.6 * size).wide(1).life(32).send(level);
         var ground = level.getBlockState(entity.blockPosition().below());
         if (!ground.isAir()) { // the ground kicked up around the feet
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), feet.x, feet.y + 0.2, feet.z,
@@ -191,6 +200,7 @@ public final class PowerMoments {
             case LAVA_ARMOR -> Vfx.palette(com.noirm.clan.Nature.LAVA);
             case AKIMICHI -> new Vfx.Palette(0xFFE0D0, 0xE03020, 0x5A1008, 0xFF8060);
             case MONSTER -> com.noirm.combat.GarouStyle.PALETTE;
+            case UNRIVALLED_STRENGTH -> com.noirm.vfx.Vfx.palette(com.noirm.clan.Nature.BOIL);
         };
     }
 

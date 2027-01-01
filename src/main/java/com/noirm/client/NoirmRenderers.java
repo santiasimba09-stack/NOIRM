@@ -28,6 +28,7 @@ public final class NoirmRenderers {
         event.registerEntityRenderer(NoirmEntities.MASTER.get(), SparringNinjaRenderer::new);
         event.registerEntityRenderer(NoirmEntities.TRAINING_DUMMY.get(), TrainingDummyRenderer::new);
         event.registerEntityRenderer(NoirmEntities.EYE_CROW.get(), com.noirm.client.eyes.EyeCrowRenderer::new);
+        event.registerEntityRenderer(NoirmEntities.LETTER_HAWK.get(), LetterHawkRenderer::new);
         event.registerEntityRenderer(com.noirm.regent.Ash.FALLING_STAR.get(), com.noirm.client.eyes.FallingStarRenderer::new);
         event.registerEntityRenderer(com.noirm.rinnegan.RinneThings.LITTLE_MOON.get(), com.noirm.client.rinnegan.LittleMoonRenderer::new);
         event.registerEntityRenderer(com.noirm.rinnegan.RinneThings.BEAST.get(), com.noirm.client.rinnegan.WheelBeastRenderer::new);
@@ -42,8 +43,7 @@ public final class NoirmRenderers {
         event.registerEntityRenderer(NoirmEntities.VILLAGE_MERCHANT.get(), VillageMerchantRenderer::new);
         event.registerEntityRenderer(NoirmEntities.MYOBOKU_TOAD.get(), com.noirm.client.toad.ToadRenderer::new);
         event.registerEntityRenderer(NoirmEntities.SNAKE.get(), com.noirm.client.snake.SnakeRenderer::new);
-        // Jutsu projectiles are drawn entirely with particles (see JutsuProjectile#trail).
-        event.registerEntityRenderer(NoirmEntities.JUTSU_PROJECTILE.get(), NoopRenderer::new);
+        event.registerEntityRenderer(NoirmEntities.JUTSU_PROJECTILE.get(), com.noirm.client.ink.JutsuBallRenderer::new);
         // Seats are invisible: villagers sitting are all you see.
         event.registerEntityRenderer(NoirmEntities.SEAT.get(), NoopRenderer::new);
         // Kunai, shuriken, senbon, explosive tags in flight or stuck in a wall.

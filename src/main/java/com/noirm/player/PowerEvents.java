@@ -87,6 +87,7 @@ public final class PowerEvents {
             Byakugan.tick(player, data);
             ThreatSense.tick(player);
             AwakeningSystem.tick(player, data);
+            com.noirm.chakra.Depletion.tick(player, data);
             BijuSystem.tick(player, data);
             if (player.tickCount % 20 == 0) {
                 com.noirm.biju.BeastBond.tickSecond(player, data);
@@ -108,6 +109,8 @@ public final class PowerEvents {
     public static void livingTick(LivingEvent.LivingTickEvent event) {
         if (!event.getEntity().level().isClientSide()) {
             JutsuCaster.tick(event.getEntity());
+            com.noirm.chakra.Charging.tick(event.getEntity());
+            com.noirm.chakra.Aura.tick(event.getEntity());
             HyugaTechniques.tick(event.getEntity());
             com.noirm.jutsu.ModeSystem.tick(event.getEntity());
             com.noirm.jutsu.CanonTechniques.tick(event.getEntity());
@@ -141,6 +144,12 @@ public final class PowerEvents {
         }
         if (victim instanceof Player downed && com.noirm.downed.Downed.isDowned(downed)) {
             return; // the finishing blow builds nothing (v0.35.1)
+        }
+        if (event.getSource().getEntity() instanceof LivingEntity from && from != victim) {
+            com.noirm.chakra.Aura.blow(victim, from, event.getAmount());
+            if (event.getSource().is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC)) {
+                com.noirm.jutsu.Mastery.landed(from, victim, event.getAmount() >= victim.getHealth());
+            }
         }
         if (victim instanceof ServerPlayer player && event.getSource().getEntity() instanceof LivingEntity foe && foe != player) {
             com.noirm.dojutsu.SunsEye.onHurt(player, victim.getHealth() - event.getAmount());

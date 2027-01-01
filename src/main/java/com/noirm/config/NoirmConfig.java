@@ -134,7 +134,7 @@ public final class NoirmConfig {
     public static final Value<Boolean> TERRAIN_DESTRUCTION = value("world.terrainDestruction", true);
     public static final Value<Double> TERRAIN_REGEN_SCALE = value("world.terrainRegenScale", 1.0);
     public static final Value<Boolean> SCARS_STAY = value("world.scarsStay", true);
-    public static final Value<Integer> SCAR_GRASS_DAYS = value("world.scarGrassDays", 6);
+    public static final Value<Integer> SCAR_GRASS_DAYS = value("world.scarGrassDays", 3);
     public static final Value<Integer> SCAR_SOFT_DAYS = value("world.scarSoftDays", 24);
     public static final Value<Boolean> GREAT_SCARS_HEAL = value("world.greatScarsHeal", false);
     public static final Value<Boolean> NOIRM_WORLD_DEFAULT = value("world.noirmWorldDefault", true);
@@ -301,8 +301,8 @@ public final class NoirmConfig {
                 .defineInRange("ninjaRunSpeed", 1.0, 0.3, 2.0);
         SCARS_STAY.spec = b.comment("Do craters, cracks and broken walls stay? true = the world keeps its scars, and very slowly grass covers them; false = the ground closes again after noirmTerrainRegen seconds.")
                 .define("scarsStay", true);
-        SCAR_GRASS_DAYS.spec = b.comment("Game days (20 minutes each) after the last fight there until grass creeps over a scar. It only happens where no player is near.")
-                .defineInRange("scarGrassDays", 6, 0, 10000);
+        SCAR_GRASS_DAYS.spec = b.comment("Game days (20 minutes each) after the last fight there until grass creeps into a scar from its edges; after as long again it is grown over, and after as long once more flowers stand in it. It only happens where no player is near.")
+                .defineInRange("scarGrassDays", 3, 0, 10000);
         SCAR_SOFT_DAYS.spec = b.comment("Game days until a scar's edges round off. Its shape stays.")
                 .defineInRange("scarSoftDays", 24, 0, 10000);
         GREAT_SCARS_HEAL.spec = b.comment("Does the ground grow back after the greatest arts too (the Rinnegan's great push and little moon)? false = what they did to the land stays.")

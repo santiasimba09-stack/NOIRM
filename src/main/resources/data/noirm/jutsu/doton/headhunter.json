@@ -6,7 +6,7 @@
   "cooldown": 120,
   "unlock": {
     "after": "noirm:doton/earth_wall",
-    "mastery": 1
+    "mastery": 2
   },
   "params": {
     "range": 8,

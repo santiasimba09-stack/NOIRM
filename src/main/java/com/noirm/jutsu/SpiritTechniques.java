@@ -311,7 +311,6 @@ public final class SpiritTechniques {
             side = side.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : side.normalize();
             decoy = caster.position().add(side.scale(caster.getRandom().nextBoolean() ? 3 : -3));
             // Where you stood, the ink slides off you to become the image.
-            Vfx.burst(level, SpiritVfx.ink(0.4f, 14), caster.position().add(0, 1, 0), 8, 0.3, 0.02);
             SpiritVfx.shadowPath(level, caster.position().add(0, 0.05, 0), decoy.add(0, 0.05, 0), 0.35f);
             JutsuBehaviors.sound(target, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1f, 0.7f);
         } else {
@@ -439,7 +438,7 @@ public final class SpiritTechniques {
                 choke.tip = target.position();
             }
             if (tick % 2 == 0) {
-                SpiritVfx.shadowPath(level, caster.position().add(0, 0.05, 0), choke.tip.add(0, 0.05, 0), 0.38f);
+                SpiritVfx.shadow(level, caster, 0, caster.position(), choke.tip, 0.38f);
             }
             if (choke.caughtAt < 0) {
                 return;
@@ -455,9 +454,7 @@ public final class SpiritTechniques {
                 // The hands close on the throat.
                 JutsuEffects.hit(caster, target, ctx.params().damage() * ctx.power(), 0, ctx.params().posture() * ctx.power(), 0, Vec3.ZERO);
                 Vec3 neck = target.position().add(0, target.getBbHeight() * 0.82, 0);
-                Vfx.burst(level, new com.noirm.vfx.VfxOptions(com.noirm.vfx.VfxKind.RING, SpiritVfx.YIN.mid(), SpiritVfx.YIN.edge(), 0.9f, 0.3f, 8, 0f, 1f),
-                        neck, 1, 0, 0);
-                Vfx.burst(level, SpiritVfx.ink(0.2f, 10), neck, 6, 0.15, 0.01);
+                Arts.show(com.noirm.vfx.ink.InkKind.LINES_IN, com.noirm.vfx.ink.InkLook.SHADOW, neck).size(0.8).life(9).send(level);
                 JutsuBehaviors.sound(target, SoundEvents.PLAYER_HURT_DROWN, 0.7f, 0.7f);
             }
         }
@@ -484,40 +481,33 @@ public final class SpiritTechniques {
                 .sorted(Comparator.comparingDouble(caster::distanceTo)).limit(Math.max(1, p.count())).toList();
         Vec3 origin = caster.position().add(0, 0.05, 0);
         JutsuBehaviors.sound(caster, SoundEvents.SCULK_CLICKING, 1.2f, 0.4f);
-        Vfx.burst(level, SpiritVfx.ink(0.6f, 14), origin, 6, 0.4, 0.02);
         if (targets.isEmpty()) {
             // Nothing to pierce: the tendrils lash out in a fan and spike where they end.
             Vec3 look = ctx.flatLook();
             for (int i = 0; i < Math.max(1, p.count()); i++) {
                 float angle = (i - (p.count() - 1) / 2f) * 12f;
                 Vec3 end = origin.add(look.yRot(angle * Mth.DEG_TO_RAD).scale(reach * 0.7));
-                tendril(caster, level, origin, null, end, p, ctx.power());
+                tendril(caster, level, origin, i, null, end, p, ctx.power());
             }
             return;
         }
-        for (LivingEntity target : targets) {
-            tendril(caster, level, origin, target, target.position(), p, ctx.power());
+        for (int i = 0; i < targets.size(); i++) {
+            tendril(caster, level, origin, i, targets.get(i), targets.get(i).position(), p, ctx.power());
         }
     }
 
     /** One tendril racing over the ground to {@code end}; it bursts up as a spike under {@code target} (if any). */
-    private static void tendril(LivingEntity caster, ServerLevel level, Vec3 origin, LivingEntity target, Vec3 end, JutsuDefinition.Params p, float power) {
+    private static void tendril(LivingEntity caster, ServerLevel level, Vec3 origin, int which, LivingEntity target, Vec3 end, JutsuDefinition.Params p, float power) {
         Vec3[] tip = {origin};
         GreatTechniques.later(now -> {
             Vec3 goal = target != null && target.isAlive() ? target.position().add(0, 0.05, 0) : end;
             Vec3 step = goal.subtract(tip[0]);
             tip[0] = step.length() <= 1.6 ? goal : tip[0].add(step.normalize().scale(1.6));
-            SpiritVfx.shadowPath(level, origin, tip[0], 0.28f);
+            SpiritVfx.shadow(level, caster, which, origin, tip[0], 0.26f);
             if (tip[0].distanceTo(goal) > 0.3) {
                 return false;
             }
-            float height = target != null ? target.getBbHeight() + 0.6f : 1.6f;
-            SpiritVfx.inkSpike(level, goal, height);
-            for (int k = 0; k < 3; k++) {
-                double a = k * Math.PI * 2 / 3 + level.random.nextDouble();
-                SpiritVfx.inkSpike(level, goal.add(Math.cos(a) * 0.55, 0, Math.sin(a) * 0.55), height * 0.6f);
-            }
-            Vfx.flash(level, goal.add(0, height * 0.6, 0), SpiritVfx.YIN, 0.9f);
+            SpiritVfx.inkSpike(level, goal, target != null ? target.getBbHeight() + 0.5f : 2f);
             level.playSound(null, goal.x, goal.y, goal.z, SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 1f, 0.6f);
             if (target != null && target.isAlive()) {
                 JutsuEffects.hit(caster, target, p.damage() * power, 0, p.posture() * power, 0, Vec3.ZERO);
@@ -711,9 +701,9 @@ public final class SpiritTechniques {
                 if (caster.isAlive() && age[0] % 2 == 0) {
                     Vfx.line(level, caster.position().add(0, caster.getBbHeight() * 0.6, 0), spot.add(0, 1, 0), SpiritVfx.YANG, 0.14f);
                 }
-                Vfx.gather(level, spot.add(0, 1, 0), SpiritVfx.YANG, 2.5f, 8);
-                for (int y = 0; y < 8; y++) {
-                    Vfx.one(level, Vfx.glow(SpiritVfx.YANG.core(), SpiritVfx.YANG.mid(), 0.5f, 0.2f, 4), spot.add(0, y * 1.2, 0), Vec3.ZERO);
+                if (age[0] % 3 == 1) {
+                    Arts.show(com.noirm.vfx.ink.InkKind.LINES_UP, com.noirm.vfx.ink.InkLook.YANG, spot).size(5).wide(1.1).life(16).send(level);
+                    Arts.show(com.noirm.vfx.ink.InkKind.AURA, com.noirm.vfx.ink.InkLook.YANG, spot).size(0.3 + age[0] / 34.0).wide(0.7).power(0.3).life(6).near().send(level);
                 }
                 return false;
             }
@@ -794,11 +784,10 @@ public final class SpiritTechniques {
         target.hurtMarked = true;
         CombatSystem.stun(target, p.stun());
         SpiritVfx.implode(level, from, 2.2f, 16);
-        // White and black chakra streaming from the target into the caster's palm.
-        for (double d = 0; d < from.distanceTo(hands); d += 0.5) {
-            Vec3 at = from.add(hands.subtract(from).normalize().scale(d));
-            Vec3 pull = hands.subtract(at).normalize().scale(0.25);
-            Vfx.one(level, ((int) (d * 2)) % 2 == 0 ? Vfx.glow(0xFFFFFF, 0xD8D4FF, 0.2f, 0.05f, 6) : SpiritVfx.ink(0.2f, 6), at, pull);
+        // The air between them is drawn in: strokes and rings running to the palm.
+        Arts.show(com.noirm.vfx.ink.InkKind.STREAK, com.noirm.vfx.ink.InkLook.WHITE, from).to(hands).size(0.9).life(14).send(level);
+        for (int i = 1; i <= 3; i++) {
+            Arts.show(com.noirm.vfx.ink.InkKind.RINGS, com.noirm.vfx.ink.InkLook.WIND, from.lerp(hands, i * 0.25)).to(hands).size(0.35).wide(1.5 - i * 0.25).life(9 + i * 3).send(level);
         }
         SpiritVfx.taiji(level, hands, 0.5f);
         JutsuBehaviors.sound(target, SoundEvents.ENDER_EYE_DEATH, 1f, 0.6f);
@@ -824,10 +813,7 @@ public final class SpiritTechniques {
             projectile.setDeltaMovement(away.lengthSqr() < 1e-6 ? projectile.getDeltaMovement().scale(-1) : away.normalize().scale(1.2));
             projectile.setOwner(caster);
         }
-        SpiritVfx.explode(level, chest, radius * 0.6f);
-        Vfx.shockwave(level, caster.position().add(0, 0.05, 0), SpiritVfx.YIN_YANG, radius);
-        Vfx.burst(level, new com.noirm.vfx.VfxOptions(com.noirm.vfx.VfxKind.RING, SpiritVfx.INK, 0x000000, 0.4f, radius * 1.2f, 12, 0f, 1f),
-                caster.position().add(0, 0.1, 0), 1, 0, 0);
+        SpiritVfx.push(level, chest, radius);
         Vfx.quake(level, caster.position(), 0.6f, radius * 3);
         Destruction.shatterFragile(level, caster.blockPosition().above(), 2);
         hitstop(caster, 3);
@@ -923,8 +909,7 @@ public final class SpiritTechniques {
         if (hawk.target != null && hawk.rest == 0
                 && hawk.pos.distanceTo(hawk.target.position().add(0, hawk.target.getBbHeight() * 0.6, 0)) < 0.6 + hawk.target.getBbWidth() * 0.5) {
             JutsuEffects.hit(caster, hawk.target, damage, 0.2f, p.posture(), 0, hawk.vel);
-            Vfx.radial(level, Vfx.shard(0xF4F2FF, 0.14f, 12), hawk.pos, 5, 0.25);
-            Vfx.radial(level, Vfx.shard(SpiritVfx.INK, 0.14f, 12), hawk.pos, 5, 0.25);
+            Arts.show(com.noirm.vfx.ink.InkKind.CUT, com.noirm.vfx.ink.InkLook.YIN_YANG, hawk.pos).along(hawk.vel).size(0.9).life(8).send(level);
             level.playSound(null, hawk.pos.x, hawk.pos.y, hawk.pos.z, SoundEvents.PHANTOM_BITE, SoundSource.PLAYERS, 0.8f, 1.3f);
             hawk.rest = 14;
             hawk.vel = hawk.vel.scale(-0.6).add(0, 0.45, 0);
@@ -932,8 +917,7 @@ public final class SpiritTechniques {
     }
 
     private static void dissolve(ServerLevel level, Vec3 at) {
-        Vfx.radial(level, Vfx.glow(0xFFFFFF, 0xD8D4FF, 0.18f, 0.04f, 14), at, 6, 0.15);
-        Vfx.burst(level, SpiritVfx.ink(0.25f, 14), at, 5, 0.2, 0.02);
+        Arts.show(com.noirm.vfx.ink.InkKind.SLIVERS, com.noirm.vfx.ink.InkLook.YIN_YANG, at).size(0.5).life(14).send(level);
     }
 
     // ---------------------------------------------------------------- Equilibrium Collapse (S)

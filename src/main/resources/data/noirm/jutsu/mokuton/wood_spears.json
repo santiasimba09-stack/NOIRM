@@ -1,6 +1,6 @@
 {
   "nature": "wood",
-  "behavior": "pillar",
+  "behavior": "wood_spears",
   "rank": "A",
   "starter": true,
   "chakra_cost": 35,
@@ -10,7 +10,6 @@
     "radius": 2.4,
     "damage": 9,
     "knockback": 1.0,
-    "posture": 40,
-    "block": "noirm:mokuton_wood"
+    "posture": 40
   }
 }

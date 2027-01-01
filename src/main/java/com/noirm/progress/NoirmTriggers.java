@@ -21,7 +21,7 @@ import java.util.List;
  *       scroll, a master, a mastery chain, a command.</li>
  * </ul>
  * The game only asks a trigger about advancements the player hasn't finished yet, so firing is
- * cheap. Workshop placeholders: {@link CreateJutsuTrigger}, {@link FuseNaturesTrigger}.
+ * cheap. {@link FuseNaturesTrigger}: fusing alone.
  */
 public final class NoirmTriggers {
     private NoirmTriggers() {}
@@ -31,7 +31,7 @@ public final class NoirmTriggers {
             BeginningsTrigger.INSTANCE, StatTrigger.INSTANCE, JutsuTrigger.INSTANCE, NatureTrigger.INSTANCE,
             RankTrigger.INSTANCE, MissionTrigger.INSTANCE, RyoTrigger.INSTANCE, DefeatTrigger.INSTANCE,
             CombatFeatTrigger.INSTANCE, CrewTrigger.INSTANCE, MasterTrigger.INSTANCE, EyesTrigger.INSTANCE,
-            SageTrigger.INSTANCE, BeastTrigger.INSTANCE, CreateJutsuTrigger.INSTANCE, FuseNaturesTrigger.INSTANCE,
+            SageTrigger.INSTANCE, BeastTrigger.INSTANCE, FuseNaturesTrigger.INSTANCE,
             PillTrigger.INSTANCE);
 
     /** Called from common setup (on the main thread: the game's trigger list is a plain map). */

@@ -38,6 +38,7 @@ import java.util.Map;
 public final class JutsuBehaviors {
     private static final Map<String, JutsuBehavior> BEHAVIORS = Map.ofEntries(
             Map.entry("projectile", JutsuBehaviors::projectile),
+            Map.entry("beast", BeastTechniques::beast),
             Map.entry("burst", JutsuBehaviors::burst),
             Map.entry("wall", JutsuBehaviors::wall),
             Map.entry("dash_strike", JutsuBehaviors::dashStrike),
@@ -83,12 +84,18 @@ public final class JutsuBehaviors {
             Map.entry("high_sun", com.noirm.dojutsu.SunsEye::cast),
             Map.entry("caged_bird", com.noirm.clanlife.CagedSeal::cast),
             Map.entry("bind", ElementalBehaviors::bind),
+            Map.entry("chains", SealArts::chains),
+            Map.entry("chain_lances", SealArts::chainLances),
+            Map.entry("chain_cage", SealArts::chainCage),
+            Map.entry("great_barrier", SealArts::barrier),
+            Map.entry("truth_orbs", TruthOrbs::cast),
             Map.entry("pillar", ElementalBehaviors::pillar),
             Map.entry("cloud", ElementalBehaviors::cloud),
             Map.entry("rain", ElementalBehaviors::rain),
             Map.entry("beam", ElementalBehaviors::beam),
             Map.entry("buff", ElementalBehaviors::buff),
             Map.entry("mode", ModeSystem::toggle),
+            Map.entry("cover", Cover::cast),
             Map.entry("dome", CanonTechniques::dome),
             Map.entry("heal", CanonTechniques.HEAL),
             Map.entry("rasengan", CanonTechniques::rasengan),
@@ -116,11 +123,11 @@ public final class JutsuBehaviors {
             Map.entry("clay_bomb", KekkeiTechniquesAStormBlast::clayBomb),
             Map.entry("mega_blast", KekkeiTechniquesAStormBlast::megaBlast),
             // Wood Release (WoodTechniques)
-            Map.entry("wood_roots", WoodTechniques::roots),
+            Map.entry("wood_roots", WoodArts::snare),
             Map.entry("wood_clone", WoodTechniques::clones),
-            Map.entry("wood_dome", WoodTechniques::dome),
+            Map.entry("wood_dome", WoodArts::house),
             Map.entry("wood_dragon", WoodTechniques::dragon),
-            Map.entry("deep_forest", WoodTechniques::forest),
+            Map.entry("deep_forest", WoodArts::forest),
             Map.entry("wood_colossus", WoodTechniques::colossus),
             // Water Release's own S-rank (WaterTechniques): the Leviathan Maelstrom
             Map.entry("maelstrom", WaterTechniques::maelstrom),
@@ -198,13 +205,67 @@ public final class JutsuBehaviors {
     /** The Aburame's insect techniques (aburame.AburameBehaviors). */
     private static final Map<String, JutsuBehavior> ABURAME = com.noirm.aburame.AburameBehaviors.all();
 
+    /** The five natures' own ways (the chakra wave): FireArts, LightningArts, WaterArts, WindArts, EarthArts. */
+    private static final Map<String, JutsuBehavior> ARTS = Map.ofEntries(
+            Map.entry("phoenix", FireArts::phoenix),
+            Map.entry("net", FireArts::net),
+            Map.entry("running_fire", FireArts::running),
+            Map.entry("encampment", FireArts::encampment),
+            Map.entry("spiral", FireArts::spiral),
+            Map.entry("rolling_blast", FireArts::rolling),
+            Map.entry("water_prison", WaterArts::prison),
+            Map.entry("water_whip", WaterArts::whip),
+            Map.entry("water_clone", WaterArts::clones),
+            Map.entry("hidden_mist", WaterArts::mist),
+            Map.entry("wave_ride", WaterArts::ride),
+            Map.entry("pressure", WindArts::pressure),
+            Map.entry("dust_cloud", WindArts::dust),
+            Map.entry("air_drill", WindArts::drill),
+            Map.entry("sickle_weasel", WindArts::weasel),
+            Map.entry("rasenshuriken", WindArts::rasenshuriken),
+            Map.entry("murder", LightningArts::murder),
+            Map.entry("four_pillars", LightningArts::pillars),
+            Map.entry("lightning_beast", LightningArts::beast),
+            Map.entry("kirin", LightningArts::kirin),
+            Map.entry("false_darkness", LightningArts::darkness),
+            Map.entry("earth_fist", EarthArts::fist),
+            Map.entry("mud_swamp", EarthArts::swamp),
+            Map.entry("prison_dome", EarthArts::dome),
+            Map.entry("opening_earth", EarthArts::open),
+            Map.entry("sandwich", EarthArts::sandwich),
+            Map.entry("light_rock", LightRock::cast),
+            // Wood
+            Map.entry("wood_binding", WoodArts::binding),
+            Map.entry("wood_spears", WoodArts::spears),
+            Map.entry("great_forest", WoodArts::arm),
+            Map.entry("wooden_hands", WoodArts::hands),
+            Map.entry("pillar_prison", WoodArts::prison),
+            Map.entry("flowering_trees", WoodArts::flowers),
+            // Ice, lava, storm, explosion, scorch, dust, iron sand
+            Map.entry("ice_lance", KekkeiArts::iceLance),
+            Map.entry("ice_prison", KekkeiArts::icePrison),
+            Map.entry("ice_wall", KekkeiArts::iceWall),
+            Map.entry("ice_whale", KekkeiArts::whale),
+            Map.entry("magma_wall", KekkeiArts::magmaWall),
+            Map.entry("molten_fists", KekkeiArts::moltenFists),
+            Map.entry("laser_circus", KekkeiTechniquesAStormBlast::laserCircus),
+            Map.entry("storm_hounds", KekkeiArts::stormHounds),
+            Map.entry("landmine", KekkeiArts::landmine),
+            Map.entry("clay_spiders", KekkeiArts::spiders),
+            Map.entry("great_sun", KekkeiArts::greatSun),
+            Map.entry("dust_cube", KekkeiArts::dustCube),
+            Map.entry("dust_ray", KekkeiArts::dustRay),
+            Map.entry("dust_grains", KekkeiArts::dustGrains),
+            Map.entry("sand_bind", KekkeiArts::sandBind),
+            Map.entry("iron_gathering", KekkeiArts::gathering));
+
     public static JutsuBehavior get(String name) {
         JutsuBehavior b = BEHAVIORS.get(name);
-        return b != null ? b : ABURAME.get(name);
+        return b != null ? b : ARTS.getOrDefault(name, ABURAME.get(name));
     }
 
     public static boolean exists(String name) {
-        return BEHAVIORS.containsKey(name) || ABURAME.containsKey(name);
+        return BEHAVIORS.containsKey(name) || ARTS.containsKey(name) || ABURAME.containsKey(name);
     }
 
     // ------------------------------------------------------------ projectile: fireball, water bullet…
@@ -221,7 +282,14 @@ public final class JutsuBehaviors {
         // More chakra and mastery: a bigger ball and a bigger blast (√power, so it grows without exploding).
         float grow = (float) Math.sqrt(Math.max(0.3f, ctx.power()));
         float blast = p.radius() * (0.6f + 0.4f * charge) * grow;
-        float size = (0.35f + 0.3f * blast) * (p.radius() >= 3f ? 1.4f : 1f);
+        float size = (0.35f + 0.3f * blast) * ("fireball".equals(p.look()) ? 2.1f : p.radius() >= 3f ? 1.4f : switch (nature(ctx) == null ? Nature.YIN : nature(ctx)) {
+            case WATER -> "needle".equals(p.look()) ? 1.5f : 2.3f;
+            case WIND -> "needle".equals(p.look()) ? 2f : 1.8f;
+            case LIGHTNING -> "needle".equals(p.look()) ? 1.5f : 1.7f;
+            case LAVA, SCORCH -> 1.8f;
+            case BOIL, ICE, MAGNET -> 1.3f;
+            default -> 1f;
+        });
         float damage = (p.damage() + p.chargeDamage() * charge) * ctx.power();
         int count = Math.max(1, p.count());
         for (int i = 0; i < count; i++) {
@@ -275,19 +343,33 @@ public final class JutsuBehaviors {
             projectile.setDeltaMovement(projectile.getDeltaMovement().scale(-1.2));
             projectile.setOwner(caster);
         }
-        ParticleOptions particle = JutsuProjectile.particle(nature(ctx));
-        Vec3 eye = caster.getEyePosition().add(0, -0.3, 0);
-        com.noirm.vfx.Vfx.Palette palette = com.noirm.vfx.Vfx.palette(nature(ctx));
-        com.noirm.vfx.Vfx.cone(ctx.level(), eye, look, p.range(), palette, 2.2f);
-        com.noirm.vfx.Vfx.quake(ctx.level(), caster.position(), 0.35f, p.range() + 4);
+        Vec3 eye = caster.getEyePosition().add(0, -0.3, 0), from = eye.add(look.scale(0.5));
+        com.noirm.vfx.ink.InkLook what = com.noirm.vfx.ink.InkLook.of(nature(ctx));
+        float grow = Arts.grow(ctx), wide = (0.7f + p.range() * 0.2f) * grow;
+        double far = Arts.free(caster, from, ctx.look(), p.range());
+        boolean great = p.range() > 8;
+        Arts.show(com.noirm.vfx.ink.InkKind.JET, what, from).to(from.add(ctx.look().scale(far))).size(wide).life(great ? 18 : 8).send(ctx.level());
+        for (int i = 0; i < (great ? 4 : 2); i++) { // rings of pressure standing in its way, one after the other
+            int late = i * 3;
+            double k = far * (0.25 + 0.22 * i);
+            float r = wide * (0.7f + 0.35f * i);
+            Arts.goesOn(caster, t -> {
+                if (t > late) {
+                    Arts.show(com.noirm.vfx.ink.InkKind.RINGS, what, from.add(ctx.look().scale(k))).along(ctx.look()).size(r * 1.5).wide(r * 0.5).life(9).send(ctx.level());
+                    Arts.show(com.noirm.vfx.ink.InkKind.SKIRT, com.noirm.vfx.ink.InkLook.SMOKE, Arts.ground(ctx.level(), from.add(look.scale(k)))).size(r).wide(0.8).life(18).send(ctx.level());
+                }
+                return t > late;
+            });
+        }
+        Arts.show(com.noirm.vfx.ink.InkKind.FLASH, what, from).size(great ? 1.4 : 0.8).life(6).send(ctx.level());
+        com.noirm.vfx.Vfx.quake(ctx.level(), caster.position(), great ? 0.7f : 0.35f, p.range() + 4);
         for (double d = 1; d <= p.range(); d += 0.75) {
             Vec3 at = eye.add(look.scale(d));
-            JutsuEffects.particlesAt(ctx.level(), at, particle, 3, d * 0.15, 0.05);
             // The blast tears up what's in its way: leaves, glass, plants (and fire scorches).
             if (nature(ctx) == Nature.FIRE || nature(ctx) == Nature.SCORCH) {
                 com.noirm.world.Destruction.scorch(ctx.level(), at, (float) (0.8 + d * 0.15));
             } else {
-                com.noirm.world.Destruction.shatterFragile(ctx.level(), BlockPos.containing(at), 1);
+                com.noirm.world.Destruction.shatterFragile(ctx.level(), BlockPos.containing(at), great ? 2 : 1);
             }
         }
         sound(caster, com.noirm.sound.NoirmSounds.WIND_GUST.get(), 1f, 1.22f);
@@ -305,21 +387,19 @@ public final class JutsuBehaviors {
         BlockPos center = caster.blockPosition().relative(facing, 2);
         int half = Math.max(0, Math.round(p.radius()));
         BlockState wall = NoirmBlocks.EARTH_WALL.get().defaultBlockState();
-        int placed = 0;
+        java.util.List<BlockPos> stands = new java.util.ArrayList<>();
         for (int w = -half; w <= half; w++) {
             for (int h = 0; h < Math.max(3, p.count()); h++) {
                 BlockPos pos = center.relative(side, w).above(h);
                 if (level.getBlockState(pos).canBeReplaced() && level.getEntities(null, new AABB(pos)).isEmpty()) {
                     level.setBlock(pos, wall, 3);
                     level.scheduleTick(pos, wall.getBlock(), p.duration() + level.random.nextInt(10));
-                    placed++;
+                    stands.add(pos);
                 }
             }
         }
-        JutsuEffects.particlesAt(level, Vec3.atCenterOf(center).add(0, 1, 0), JutsuProjectile.particle(Nature.EARTH), 30 + placed * 4, 1.5, 0.1);
-        com.noirm.vfx.Vfx.Palette earth = com.noirm.vfx.Vfx.palette(Nature.EARTH);
-        com.noirm.vfx.Vfx.burst(level, com.noirm.vfx.Vfx.smoke(earth.edge(), 1.0f, 40), Vec3.atCenterOf(center).add(0, 0.5, 0), 10, 1.2, 0.04);
-        com.noirm.vfx.Vfx.radial(level, com.noirm.vfx.Vfx.shard(earth.mid(), 0.25f, 30), Vec3.atCenterOf(center).add(0, 1, 0), 14, 0.5);
+        EarthArts.slabs(caster, Vec3.atBottomCenterOf(center), Vec3.atLowerCornerOf(facing.getNormal()), half * 2 + 1.6f, Math.max(3, p.count()) + 0.7f, stands, p.duration());
+        Arts.show(com.noirm.vfx.ink.InkKind.STONES, com.noirm.vfx.ink.InkLook.EARTH, Vec3.atBottomCenterOf(center)).size(half * 0.8 + 1).life(26).send(level);
         com.noirm.vfx.Vfx.quake(level, caster.position(), 0.4f, 12);
         sound(caster, com.noirm.sound.NoirmSounds.EARTH_CRACK.get(), 1.2f, 0.71f);
     }
@@ -330,6 +410,11 @@ public final class JutsuBehaviors {
      * Charges forward up to {@code range} (scaled by charge) and strikes the first enemy in the
      * way: damage, {@code stun} ticks, posture damage. Stops at walls.
      */
+    /** Something that plays out tick by tick until {@code step} (it gets the game time) says it is done. */
+    public static void goOn(java.util.function.LongPredicate step) {
+        GreatTechniques.later(step);
+    }
+
     private static void dashStrike(JutsuContext ctx) {
         JutsuDefinition.Params p = ctx.params();
         LivingEntity caster = ctx.caster();
@@ -352,15 +437,12 @@ public final class JutsuBehaviors {
                 break;
             }
         }
-        for (double d = 0; d <= start.distanceTo(end); d += 0.8) {
-            JutsuEffects.particlesAt(level, start.add(direction.scale(d)).add(0, 1, 0), ParticleTypes.ELECTRIC_SPARK, 2, 0.2, 0.05);
-        }
         caster.teleportTo(end.x, end.y, end.z);
-        com.noirm.vfx.Vfx.line(level, start.add(0, 1, 0), end.add(0, 1, 0), com.noirm.vfx.Vfx.palette(Nature.LIGHTNING), 0.18f);
-        com.noirm.vfx.LightningVfx.forked(level, start.add(0, 1, 0), end.add(0, 1, 0), 0.1f, 8);
-        // The hand drags lightning along the ground behind the charge: a forking furrow.
-        com.noirm.vfx.LightningVfx.bolt(level, start.add(0, 0.1, 0), end.add(0, 0.1, 0), com.noirm.vfx.LightningVfx.BLUE_WHITE, 0.07f, 10, 4,
-                com.noirm.vfx.LightningVfx.GROUND | com.noirm.vfx.LightningVfx.FORKY);
+        // Nothing but the strokes of the run, and the furrow the hand drags behind it.
+        Arts.show(com.noirm.vfx.ink.InkKind.STREAK, com.noirm.vfx.ink.InkLook.LIGHTNING, start.add(0, 0.9, 0)).to(end.add(0, 0.9, 0)).size(0.95).life(12).send(level);
+        if (start.distanceTo(end) > 2) {
+            Arts.show(com.noirm.vfx.ink.InkKind.CRACK, com.noirm.vfx.ink.InkLook.EARTH, start).to(end).wide(0.42).size(0.4).life(30).send(level);
+        }
         for (double d = 0; d <= start.distanceTo(end); d += 1) {
             com.noirm.world.Destruction.shatterFragile(level, BlockPos.containing(start.add(direction.scale(d))), 1);
         }
@@ -383,8 +465,11 @@ public final class JutsuBehaviors {
             JutsuEffects.hit(caster, victim, (p.damage() + p.chargeDamage() * ctx.charge()) * ctx.power(), p.knockback(),
                     p.posture() * ctx.power(), p.fireSeconds(), direction);
             CombatSystem.stun(victim, p.stun());
-            JutsuEffects.particles(victim, ParticleTypes.ELECTRIC_SPARK, 20, 0.5, 0.3);
             Vec3 contact = victim.position().add(0, victim.getBbHeight() * 0.6, 0);
+            if (!victim.isAlive()) { // through the chest and out of the back
+                Arts.show(com.noirm.vfx.ink.InkKind.DRILL, com.noirm.vfx.ink.InkLook.LIGHTNING, contact).along(direction).size(1.1).life(20).send(level);
+                Arts.show(com.noirm.vfx.ink.InkKind.SPLASH, com.noirm.vfx.ink.InkLook.BLOOD, contact.add(direction.scale(0.6))).size(0.7).life(16).send(level);
+            }
             com.noirm.vfx.LightningVfx.contact(level, contact, 1.4f);
             com.noirm.vfx.Vfx.discharge(level, contact, 3.5f, 4, com.noirm.vfx.Vfx.LIGHTNING);
             com.noirm.vfx.LightningVfx.groundForks(level, victim.position(), 3.5f, 5);
@@ -405,8 +490,6 @@ public final class JutsuBehaviors {
 
     private static void substitution(JutsuContext ctx) {
         Substitution.arm(ctx.caster(), ctx.params().duration());
-        JutsuEffects.particles(ctx.caster(), ParticleTypes.POOF, 6, 0.3, 0.01);
-        com.noirm.vfx.Vfx.burst(ctx.level(), com.noirm.vfx.Vfx.smoke(0xE8E8E8, 0.7f, 22), ctx.caster().position().add(0, 1, 0), 6, 0.35, 0.03);
         sound(ctx.caster(), SoundEvents.ARMOR_EQUIP_LEATHER, 1f, 1.6f);
     }
 
@@ -480,9 +563,8 @@ public final class JutsuBehaviors {
         float chance = eyes && tomoe(caster, com.noirm.dojutsu.EyeSkill.NO_ESCAPE) && SpiritTechniques.mind(target) < SpiritTechniques.mind(caster) ? 1f
                 : SpiritTechniques.genjutsuChance(caster, target, ctx.power());
         chance = master ? Math.max(chance, 0.65f) : chance;
-        DustParticleOptions red = new DustParticleOptions(new Vector3f(0.85f, 0.05f, 0.05f), 1.5f);
         if (caster.getRandom().nextFloat() >= chance) {
-            JutsuEffects.particles(target, ParticleTypes.SMOKE, 15, 0.4, 0.02);
+            com.noirm.vfx.SpiritVfx.shatter(ctx.level(), target.position().add(0, target.getBbHeight() * 0.85, 0));
             message(caster, Component.translatable("message.noirm.genjutsu.resisted", target.getDisplayName()));
             return;
         }
@@ -498,12 +580,11 @@ public final class JutsuBehaviors {
             target.addEffect(new MobEffectInstance(MobEffects.CONFUSION, duration, 0, false, false));
             target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, stun, 0, false, false));
         }
-        JutsuEffects.particles(target, red, 40, 0.5, 0.05);
         // The illusion takes hold: crimson and black spirals closing in on the mind.
         com.noirm.vfx.Vfx.Palette illusion = nature(ctx) == Nature.YIN ? com.noirm.vfx.Vfx.palette(Nature.YIN)
                 : new com.noirm.vfx.Vfx.Palette(0xFFE0E0, 0xE00010, 0x080000, 0x200000);
         com.noirm.vfx.Vfx.spiral(ctx.level(), target.position(), illusion, target.getBbWidth() + 0.4f, target.getBbHeight() + 0.4f, 3f);
-        com.noirm.vfx.Vfx.burst(ctx.level(), com.noirm.vfx.Vfx.ring(illusion.mid(), 2.2f, 14), target.position().add(0, target.getBbHeight() * 0.8, 0), 1, 0, 0);
+        Arts.show(com.noirm.vfx.ink.InkKind.SLIVERS, eyes ? com.noirm.vfx.ink.InkLook.BLOOD : com.noirm.vfx.ink.InkLook.LEAVES, target.position().add(0, target.getBbHeight() * 0.8, 0)).size(0.7).life(24).send(ctx.level());
         sound(target, com.noirm.sound.NoirmSounds.GENJUTSU.get(), 1f, 0.89f);
         message(caster, Component.translatable("message.noirm.genjutsu.caught", target.getDisplayName()));
     }
@@ -524,11 +605,15 @@ public final class JutsuBehaviors {
             Vec3 look = ctx.look();
             Vec3 eye = caster.getEyePosition().add(0, -0.25, 0);
             ParticleOptions particle = JutsuProjectile.particle(nature(ctx));
+            double far = Arts.free(caster, eye, look, p.range());
+            if (far < p.range() - 1.5 && tick % 7 == 3) {
+                Arts.parts(ctx.level(), eye.add(look.scale(far)), look, com.noirm.vfx.ink.InkLook.of(nature(ctx)), 0.6);
+            }
             if (nature(ctx) == Nature.FIRE) {
-                com.noirm.vfx.FireVfx.stream(ctx.level(), eye, look, p.range());
+                com.noirm.vfx.FireVfx.stream(ctx.level(), eye, look, (float) far);
             } else {
-                com.noirm.vfx.Vfx.cone(ctx.level(), eye, look, p.range(), com.noirm.vfx.Vfx.palette(nature(ctx)), 0.7f);
-                for (double d = 0.8; d <= p.range(); d += 1.2) {
+                com.noirm.vfx.Vfx.cone(ctx.level(), eye, look, (float) far, com.noirm.vfx.Vfx.palette(nature(ctx)), 0.7f);
+                for (double d = 0.8; d <= far; d += 1.2) {
                     JutsuEffects.particlesAt(ctx.level(), eye.add(look.scale(d)), particle, 2, d * 0.12, 0.02);
                 }
             }
@@ -537,6 +622,9 @@ public final class JutsuBehaviors {
             }
             if (tick % 4 == 0) {
                 for (LivingEntity target : inCone(caster, p.range(), 30)) {
+                    if (!target.hasLineOfSight(caster)) {
+                        continue; // behind something it cannot go through
+                    }
                     JutsuEffects.hit(caster, target, p.damage() * ctx.power(), p.knockback(), p.posture() * ctx.power(),
                             p.fireSeconds(), target.position().subtract(caster.position()));
                 }

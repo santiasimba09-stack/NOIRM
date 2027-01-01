@@ -1,6 +1,6 @@
 {
   "nature": "fire",
-  "behavior": "projectile",
+  "behavior": "phoenix",
   "rank": "C",
   "chakra_cost": 20,
   "cooldown": 120,
@@ -9,13 +9,15 @@
     "mastery": 2
   },
   "params": {
-    "count": 8,
-    "spread": 50,
-    "speed": 1.2,
+    "count": 9,
+    "spread": 70,
+    "speed": 1.0,
     "damage": 2.6,
+    "radius": 0,
+    "knockback": 0.3,
     "fire_seconds": 3,
     "posture": 8,
-    "homing": 0.1,
+    "homing": 0.16,
     "look": "bullet"
   }
 }

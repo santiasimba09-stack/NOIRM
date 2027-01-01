@@ -124,7 +124,7 @@ public final class Weights {
         Vec3 at = player.position();
         level.playSound(null, player.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, Mth.clamp(0.4f + heavy, 0.4f, 1.6f), 0.5f);
         level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, Mth.clamp(heavy, 0.15f, 1f), 0.6f);
-        com.noirm.vfx.Vfx.quake(level, at, Mth.clamp(0.25f + 0.6f * heavy, 0.2f, 0.9f), 24);
+        com.noirm.vfx.Vfx.quake(level, at, Mth.clamp(0.2f + 0.5f * heavy, 0.2f, 0.7f), 7);
         var ground = level.getBlockState(player.getOnPos());
         if (player.onGround() && !ground.isAir()) {
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y + 0.1, at.z, 60, 0.7, 0.1, 0.7, 0.35);

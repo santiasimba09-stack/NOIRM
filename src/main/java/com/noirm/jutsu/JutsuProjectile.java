@@ -40,7 +40,13 @@ public class JutsuProjectile extends Projectile {
      * lightning needle.
      */
     public enum Look {
-        ORB, FIREBALL, BULLET, DRAGON, OIL, NEEDLE;
+        ORB, FIREBALL, BULLET, DRAGON, OIL, NEEDLE,
+        /** A shuriken in a flame: it goes on through whoever it hits. */ NAILS,
+        /** A great lance (ice, iron sand, wood). */ LANCE,
+        /** A little bird of it. */ SWALLOW,
+        /** The Daytime Tiger. */ TIGER,
+        /** A handful of bees. */ BEES,
+        /** The bones of the fingers. */ BONE;
 
         public static Look of(String name) {
             for (Look look : values()) {
@@ -60,6 +66,8 @@ public class JutsuProjectile extends Projectile {
     private static final net.minecraft.core.particles.DustParticleOptions BEAST_RED =
             new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.9f, 0.1f, 0.1f), 1.5f);
 
+    /** Whom a NAILS shot already went through. */
+    private final java.util.Set<Integer> pierced = new java.util.HashSet<>();
     private float damage;
     private float knockback;
     private float posture;
@@ -128,13 +136,6 @@ public class JutsuProjectile extends Projectile {
 
     public boolean isBeastChakra() {
         return entityData.get(NATURE) == BEAST_CHAKRA;
-    }
-
-    private ParticleOptions trailParticle() {
-        if (isBeastChakra()) {
-            return random.nextInt(3) == 0 ? BEAST_RED : BEAST_DARK;
-        }
-        return particle(nature());
     }
 
     public Nature nature() {
@@ -292,6 +293,9 @@ public class JutsuProjectile extends Projectile {
         if (owner != null && (entity == owner || com.noirm.jutsu.JutsuEffects.isFriendly(owner, entity))) {
             return false;
         }
+        if (pierced.contains(entity.getId())) {
+            return false;
+        }
         return super.canHitEntity(entity);
     }
 
@@ -302,6 +306,12 @@ public class JutsuProjectile extends Projectile {
             JutsuEffects.hit(this, target, damage, knockback, posture, fireSeconds, getDeltaMovement());
             if (target instanceof LivingEntity living) {
                 JutsuEffects.applyEffects(living, effect, effectTicks);
+            }
+            if (look() == Look.NAILS && pierced.add(target.getId())) {
+                if (level() instanceof ServerLevel serverLevel) {
+                    JutsuImpacts.burst(serverLevel, nature(), position(), size() * 0.7f);
+                }
+                return;
             }
         }
         burst();
@@ -328,36 +338,23 @@ public class JutsuProjectile extends Projectile {
                     JutsuEffects.hit(this, victim, damage * (0.5f + 0.5f * falloff), knockback, posture, fireSeconds, push);
                     JutsuEffects.applyEffects(victim, effect, effectTicks);
                 }
-                if (nature() == Nature.FIRE && !isBeastChakra()) {
-                    com.noirm.vfx.FireVfx.blast(serverLevel, position(), blastRadius);
-                } else if (isBeastChakra() || !com.noirm.vfx.KekkeiVfxA.impact(serverLevel, nature(), position(), blastRadius)) {
-                    com.noirm.vfx.Vfx.explosion(serverLevel, position(), palette(), blastRadius);
-                }
-                if (nature() == Nature.LIGHTNING || nature() == Nature.STORM) {
-                    com.noirm.vfx.LightningVfx.groundForks(serverLevel, position(), blastRadius * 1.3f, 6);
-                    com.noirm.vfx.LightningVfx.contact(serverLevel, position(), 1f);
-                }
-                float destruction = Math.max(0.5f, damage / 8f);
                 if (isBeastChakra()) {
+                    com.noirm.vfx.Vfx.explosion(serverLevel, position(), palette(), blastRadius);
+                    float destruction = Math.max(0.5f, damage / 8f);
                     if (blastRadius >= BEAST_PIT) { // a full tailed beast bomb: a pit that stays
                         com.noirm.world.Destruction.great(serverLevel, position(), blastRadius * 0.7f, destruction * 1.5f);
                     } else {
                         com.noirm.world.Destruction.crater(serverLevel, position(), blastRadius * 0.7f, destruction * 1.5f);
                     }
+                    serverLevel.playSound(null, getX(), getY(), getZ(), com.noirm.sound.NoirmSounds.forNature(Nature.EXPLOSION, com.noirm.sound.NoirmSounds.Kind.IMPACT),
+                            SoundSource.PLAYERS, 0.8f + blastRadius * 0.1f, 1.15f - Math.min(0.3f, blastRadius * 0.04f));
                 } else {
-                    com.noirm.world.Destruction.natureImpact(serverLevel, position(), getDeltaMovement(), nature(), blastRadius, destruction);
+                    if (!JutsuImpacts.own(serverLevel, look(), position(), getDeltaMovement()))
+                    JutsuImpacts.land(serverLevel, nature(), position(), getDeltaMovement(), blastRadius, damage);
                 }
-                serverLevel.playSound(null, getX(), getY(), getZ(), com.noirm.sound.NoirmSounds.forNature(isBeastChakra() ? Nature.EXPLOSION : nature(), com.noirm.sound.NoirmSounds.Kind.IMPACT),
-                        SoundSource.PLAYERS, 0.8f + blastRadius * 0.1f, 1.15f - Math.min(0.3f, blastRadius * 0.04f));
             } else {
-                if (nature() == Nature.FIRE) {
-                    com.noirm.vfx.FireVfx.blast(serverLevel, position(), Math.max(0.6f, size()));
-                } else if (nature() == Nature.LIGHTNING || nature() == Nature.STORM) {
-                    com.noirm.vfx.LightningVfx.contact(serverLevel, position(), 0.7f + size());
-                    com.noirm.vfx.Vfx.hit(serverLevel, position(), palette(), false);
-                } else if (!com.noirm.vfx.KekkeiVfxA.impact(serverLevel, nature(), position(), Math.max(0.5f, size()) * 0.9f)) {
-                    com.noirm.vfx.Vfx.hit(serverLevel, position(), palette(), size() > 0.6f);
-                }
+                if (!JutsuImpacts.own(serverLevel, look(), position(), getDeltaMovement()))
+                JutsuImpacts.burst(serverLevel, nature(), position(), Math.max(0.5f, size()) * 0.9f);
                 com.noirm.world.Destruction.shatterFragile(serverLevel, blockPosition(), 1);
                 serverLevel.playSound(null, getX(), getY(), getZ(), com.noirm.sound.NoirmSounds.forNature(nature(), com.noirm.sound.NoirmSounds.Kind.IMPACT),
                         SoundSource.PLAYERS, 0.5f + size() * 0.3f, 1.2f);
@@ -370,9 +367,6 @@ public class JutsuProjectile extends Projectile {
                         serverLevel.getGameTime() + lingerTicks, 10, lingerDamage * 0.5f, effect, 30, 0, ParticleTypes.FLAME));
                 com.noirm.world.Destruction.scorch(serverLevel, ground, lingerRadius);
             }
-            if (nature() != Nature.FIRE) {
-                serverLevel.sendParticles(trailParticle(), getX(), getY(), getZ(), 12, size() * 0.6, size() * 0.6, size() * 0.6, 0.05);
-            }
         }
         discard();
     }
@@ -382,44 +376,20 @@ public class JutsuProjectile extends Projectile {
         return isBeastChakra() ? new com.noirm.vfx.Vfx.Palette(0xFF6060, 0x3A0A40, 0x0A0008) : com.noirm.vfx.Vfx.palette(nature());
     }
 
-    /** Client side: a glowing orb with a hot core and a smoky tail, plus a touch of its nature. */
+    /** Where it was, newest first, a place a tick: its tail is laid along them when it is drawn ({@code client/ink/JutsuBallRenderer}). */
+    public final java.util.ArrayDeque<Vec3> past = new java.util.ArrayDeque<>();
+    private static final int REMEMBERED = 26;
+
+    /** Client side: it is drawn whole by its renderer; here only what it leaves in the air. */
     private void trail() {
-        Look look = look();
-        if (nature() == Nature.FIRE && !isBeastChakra()) {
-            switch (look) {
-                case BULLET -> com.noirm.vfx.FireVfx.bullet(level(), position(), getDeltaMovement(), size());
-                case DRAGON -> com.noirm.vfx.FireVfx.dragon(level(), position(), getDeltaMovement(), size() * 0.75f, tickCount);
-                case OIL -> com.noirm.vfx.FireVfx.oilGlob(level(), position(), getDeltaMovement(), size());
-                default -> com.noirm.vfx.FireVfx.fireball(level(), position(), getDeltaMovement(), size() * 0.55f);
-            }
-            return;
+        past.addFirst(position());
+        if (past.size() > REMEMBERED) {
+            past.removeLast();
         }
-        if (!isBeastChakra() && com.noirm.vfx.KekkeiVfxA.trail(level(), nature(), look.name().toLowerCase(java.util.Locale.ROOT), position(),
-                getDeltaMovement(), size(), tickCount)) {
-            return; // Ice, Lava, Boil, Storm and Explosion draw their own (vfx/KekkeiVfxA)
-        }
-        if (!isBeastChakra() && com.noirm.vfx.ScorchDustMagnetVfx.projectileTrail(level(), nature(), position(), getDeltaMovement(), size(), tickCount)) {
-            return; // Scorch suns, iron sand needles, compressed air, rock
-        }
-        if (look == Look.NEEDLE) {
-            // A lightning needle: a thin white-hot streak and a few sparks.
-            Vec3 motion = getDeltaMovement();
-            for (int i = 0; i < 3; i++) {
-                com.noirm.vfx.Vfx.one(level(), com.noirm.vfx.Vfx.glow(0xFFFFFF, 0x5FB4FF, 0.14f, 0.04f, 3), position().subtract(motion.scale(i * 0.3)), Vec3.ZERO);
-            }
-            if (random.nextInt(2) == 0) {
-                com.noirm.vfx.Vfx.one(level(), com.noirm.vfx.Vfx.spark(0x9FD4FF, 0.1f, 5), position(), motion.scale(-0.1));
-            }
-            return;
-        }
-        com.noirm.vfx.Vfx.orb(level(), position(), getDeltaMovement(), palette(), size());
-        if (random.nextInt(2) == 0) {
-            float r = size() * 0.5f;
-            level().addParticle(trailParticle(), getX() + random.nextGaussian() * r, getY() + random.nextGaussian() * r,
-                    getZ() + random.nextGaussian() * r, 0, 0, 0);
-        }
-        if (nature() == Nature.FIRE && random.nextInt(3) == 0) {
-            level().addParticle(ParticleTypes.LAVA, getX(), getY(), getZ(), 0, 0, 0);
+        com.noirm.vfx.ink.InkLook smoke = nature() == Nature.FIRE && !isBeastChakra() || nature() == Nature.LAVA || nature() == Nature.EXPLOSION ? com.noirm.vfx.ink.InkLook.SMOKE
+                : nature() == Nature.BOIL ? com.noirm.vfx.ink.InkLook.STEAM : null;
+        if (smoke != null && tickCount % 3 == 0 && size() > 0.4f) {
+            com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.PUFF, smoke).at(position().subtract(getDeltaMovement().scale(1.5))).size(size() * 0.42f).life(16 + Math.round(size() * 5)).send(level());
         }
     }
 

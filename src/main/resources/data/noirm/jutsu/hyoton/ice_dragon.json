@@ -1,6 +1,6 @@
 {
   "nature": "ice",
-  "behavior": "projectile",
+  "behavior": "beast",
   "rank": "A",
   "chakra_cost": 40,
   "cooldown": 300,
@@ -17,6 +17,7 @@
     "homing": 0.12,
     "effect": "slowness:2",
     "effect_ticks": 80,
-    "look": "dragon"
+    "look": "dragon",
+    "range": 34
   }
 }

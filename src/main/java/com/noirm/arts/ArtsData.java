@@ -38,6 +38,13 @@ public final class ArtsData {
     /** Seconds into the trial's current stage (or weaves made, in the proof). */
     private float trialProgress;
     private int trialFails;
+    /** Game time the chakra has settled again; when the session going on began (or -1). */
+    private long trialRest;
+    private long trialPlaying = -1;
+    /** All scores together, how many, and the last. */
+    private float trialScores;
+    private int trialSessions;
+    private float trialLast;
 
     // ---------------------------------------------------------------- live state (not saved)
     /** Game time of the last cast of a jutsu of each nature (the fusion trial's proof). */
@@ -169,7 +176,53 @@ public final class ArtsData {
         return trialFails;
     }
 
+    public long trialRest() {
+        return trialRest;
+    }
+
+    public void setTrialRest(long until) {
+        trialRest = until;
+        dirty = true;
+    }
+
+    public long trialPlaying() {
+        return trialPlaying;
+    }
+
+    public void setTrialPlaying(long since) {
+        trialPlaying = since;
+    }
+
+    public float trialLast() {
+        return trialLast;
+    }
+
+    public int trialSessions() {
+        return trialSessions;
+    }
+
+    /** The average score so far. */
+    public float trialQuality() {
+        return trialSessions == 0 ? 0f : trialScores / trialSessions;
+    }
+
+    public void noteTrialScore(float score) {
+        trialScores += score;
+        trialSessions++;
+        trialLast = score;
+        dirty = true;
+    }
+
+    private void freshTrial() {
+        trialRest = 0;
+        trialPlaying = -1;
+        trialScores = 0f;
+        trialSessions = 0;
+        trialLast = 0f;
+    }
+
     public void startTrial(Nature nature) {
+        freshTrial();
         trialNature = nature;
         trialStage = 0;
         trialProgress = 0f;
@@ -283,6 +336,10 @@ public final class ArtsData {
             trial.putInt("Stage", trialStage);
             trial.putFloat("Progress", trialProgress);
             trial.putInt("Fails", trialFails);
+            trial.putLong("Rest", trialRest);
+            trial.putFloat("Scores", trialScores);
+            trial.putInt("Sessions", trialSessions);
+            trial.putFloat("Last", trialLast);
             tag.put("Trial", trial);
         }
         return tag;
@@ -329,12 +386,17 @@ public final class ArtsData {
         trialStage = 0;
         trialProgress = 0f;
         trialFails = 0;
+        freshTrial();
         if (tag.contains("Trial", Tag.TAG_COMPOUND)) {
             CompoundTag trial = tag.getCompound("Trial");
             trialNature = NatureTraining.byName(trial.getString("Nature"));
             trialStage = trial.getInt("Stage");
             trialProgress = trial.getFloat("Progress");
             trialFails = trial.getInt("Fails");
+            trialRest = trial.getLong("Rest");
+            trialScores = trial.getFloat("Scores");
+            trialSessions = trial.getInt("Sessions");
+            trialLast = trial.getFloat("Last");
         }
         movingShape = -1;
         movingPair = -1;

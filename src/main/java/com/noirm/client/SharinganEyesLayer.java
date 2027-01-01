@@ -58,6 +58,7 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
         if (entity.isInvisible() || (GoreClient.severed(entity.getId()) & 1) != 0) { // invisible, or the head is gone
             return;
         }
+        com.noirm.client.eyes.ChakraFeet.mark(entity, getParentModel(), poseStack, partialTick);
         if (com.noirm.client.speed.Drawing.simple() && !EyesNow.of(entity).any()) {
             return; // too far for a face to move: the painted one does (open eyes still shine)
         }

@@ -1,5 +1,8 @@
 package com.noirm.vfx;
 
+import com.noirm.vfx.ink.Ink;
+import com.noirm.vfx.ink.InkKind;
+import com.noirm.vfx.ink.InkLook;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -39,9 +42,8 @@ public final class LightningVfx {
 
     /** A sharp spark burst at a contact point: shards of light and sparks flying. */
     public static void contact(Level level, Vec3 at, float size) {
-        Vfx.burst(level, new VfxOptions(VfxKind.ZAP, 0xFFFFFF, BLUE_WHITE, size, size * 1.3f, 5, 0f, 1f), at, 1, 0, 0);
-        Vfx.burst(level, new VfxOptions(VfxKind.ZAP, BLUE_WHITE, 0x1A3A8A, size * 1.7f, size * 0.5f, 4, 0f, 1f), at, 1, size * 0.15, 0);
-        Vfx.burst(level, new VfxOptions(VfxKind.SPARK, 0xFFFFFF, BLUE_WHITE, 0.13f, 0.03f, 8, 0.04f, 0.86f), at, 6 + (int) (size * 4), size * 0.2, 0.25);
+        Ink.of(InkKind.FLASH, InkLook.LIGHTNING).at(at).size(size * 0.9).life(6).near().send(level);
+        Vfx.burst(level, new VfxOptions(VfxKind.SPARK, 0xFFFFFF, BLUE_WHITE, 0.13f, 0.03f, 8, 0.04f, 0.86f), at, 5 + (int) (size * 4), size * 0.1, 0.3);
     }
 
     /** A pool of pale blue light on the ground (the glow lightning throws on its surroundings). */
@@ -55,40 +57,15 @@ public final class LightningVfx {
      * heights, one crawling from the feet up, a flickering blue-white shell of light, a pool of light
      * underfoot, and sparks snapping off the feet while moving.
      */
-    public static void armor(Level level, Entity body, int tick) {
-        RandomSource random = level.random;
-        Vec3 feet = body.position();
-        float w = body.getBbWidth();
-        float h = body.getBbHeight();
-        double reach = w * 0.9 + 0.25;
-        for (int i = 0; i < 3; i++) {
-            double a = random.nextDouble() * Math.PI * 2;
-            double y0 = random.nextDouble() * h;
-            double y1 = Math.max(0, Math.min(h * 1.1, y0 + (random.nextDouble() - 0.5) * h * 0.8));
-            Vec3 from = feet.add(Math.cos(a) * reach, y0, Math.sin(a) * reach);
-            double b = a + Math.PI * (0.7 + 0.6 * random.nextDouble());
-            Vec3 to = feet.add(Math.cos(b) * reach, y1, Math.sin(b) * reach);
-            bolt(level, from, to, BLUE_WHITE, 0.05f + random.nextFloat() * 0.03f, 4, 1, ARC);
+    public static void armor(Level level, Entity body, int tick, boolean full) {
+        Ink.of(InkKind.AURA, InkLook.LIGHTNING).on(body).size(full ? 1 : 0.55).wide(full ? 1.15 : 0.8).power(full ? 0.9 : 0.35).life(6).key(body, 11).send(level);
+        if (full && tick % 10 == 0) { // at its fullest the ground under it can't hold it
+            Ink.of(InkKind.FORKS, InkLook.LIGHTNING).at(body.position()).size(2.4).wide(5).life(6).send(level);
         }
-        if (tick % 6 == 0) {
-            // A long arc climbing the body from the ground: the reference's big swirl.
-            double a = random.nextDouble() * Math.PI * 2;
-            Vec3 from = feet.add(Math.cos(a) * (reach + 0.4), 0.05, Math.sin(a) * (reach + 0.4));
-            Vec3 to = feet.add(-Math.cos(a) * reach, h * (0.8 + 0.4 * random.nextDouble()), -Math.sin(a) * reach);
-            bolt(level, from, to, BLUE_WHITE, 0.08f, 4, 2, ARC);
-        }
-        // The shell: soft blue-white glows hugging the body, flickering.
-        Vfx.burst(level, new VfxOptions(VfxKind.GLOW, 0xDDF2FF, 0x2A6AD0, 0.7f + random.nextFloat() * 0.35f, 0.3f, 5, -0.01f, 0.9f),
-                feet.add(0, h * 0.55, 0), 5, w * 0.5, 0.01);
-        Vfx.burst(level, new VfxOptions(VfxKind.GLOW, 0x6AA8FF, 0x0A1A50, 1.6f, 1.9f, 5, 0f, 0.9f), feet.add(0, h * 0.5, 0), 1, 0.05, 0);
-        if (tick % 4 == 0) {
-            pool(level, feet, 1.6f + random.nextFloat() * 0.5f, 6);
-        }
+        Ink.of(InkKind.ARCS, InkLook.LIGHTNING).on(body).size(body.getBbWidth() * 0.75 + 0.15).wide(full ? 7 : 4).power(body.getBbHeight()).life(8).key(body, 7).send(level);
         Vec3 motion = body.getDeltaMovement();
-        if (motion.x * motion.x + motion.z * motion.z > 0.004 || random.nextInt(4) == 0) {
-            Vec3 foot = feet.add((random.nextDouble() - 0.5) * w, 0.05, (random.nextDouble() - 0.5) * w);
-            Vfx.burst(level, new VfxOptions(VfxKind.ZAP, 0xFFFFFF, BLUE_WHITE, 0.35f, 0.5f, 3, 0f, 1f), foot, 1, 0, 0);
-            Vfx.burst(level, new VfxOptions(VfxKind.SPARK, 0xFFFFFF, BLUE_WHITE, 0.1f, 0.02f, 6, 0.05f, 0.85f), foot, 3, 0.1, 0.18);
+        if (tick % 6 == 0 && motion.x * motion.x + motion.z * motion.z > 0.004) {
+            Ink.of(InkKind.FORKS, InkLook.LIGHTNING).at(body.position()).size(1.6).wide(3).life(5).send(level);
         }
     }
 
@@ -97,15 +74,9 @@ public final class LightningVfx {
      * in a spark burst (Chidori Current, Kirin's landing, lightning blasts).
      */
     public static void groundForks(Level level, Vec3 center, float radius, int count) {
-        RandomSource random = level.random;
         Vec3 ground = new Vec3(center.x, Math.floor(center.y) + 0.1, center.z);
-        for (int i = 0; i < count; i++) {
-            double a = (i + random.nextDouble() * 0.6) / count * Math.PI * 2;
-            double d = radius * (0.6 + 0.4 * random.nextDouble());
-            Vec3 end = ground.add(Math.cos(a) * d, 0, Math.sin(a) * d);
-            bolt(level, ground, end, BLUE_WHITE, 0.07f, 7, 3, GROUND | FORKY | (i % 2 == 0 ? IMPACT : 0));
-        }
-        pool(level, ground, radius * 1.1f, 10);
+        Ink.of(InkKind.FORKS, InkLook.LIGHTNING).at(ground).size(radius).wide(count).life(12).near().send(level);
+        Ink.of(InkKind.SKIRT, InkLook.SMOKE).at(ground).size(radius * 0.6).wide(0.6).life(18).near().send(level);
     }
 
     /**
@@ -114,38 +85,12 @@ public final class LightningVfx {
      * {@code tick} staggers the rings so they crawl.
      */
     public static void shackle(Level level, Entity body, int tick) {
-        RandomSource random = level.random;
-        Vec3 feet = body.position();
-        float w = body.getBbWidth();
-        float h = body.getBbHeight();
-        double reach = w * 0.7 + 0.2;
-        double[] heights = {0.15, 0.5, 0.8};
-        for (int ring = 0; ring < heights.length; ring++) {
-            double y = h * heights[ring];
-            double start = (tick * 0.7 + ring * 2.1) % (Math.PI * 2);
-            int segments = 3;
-            for (int k = 0; k < segments; k++) {
-                double a = start + k * Math.PI * 2 / segments;
-                double b = a + Math.PI * 2 / segments;
-                Vec3 from = feet.add(Math.cos(a) * reach, y, Math.sin(a) * reach);
-                Vec3 to = feet.add(Math.cos(b) * reach, y + (random.nextDouble() - 0.5) * 0.15, Math.sin(b) * reach);
-                bolt(level, from, to, k % 2 == 0 ? BLUE_WHITE : BLUE, 0.05f, 4, 1, ARC);
-            }
-        }
-        // An arc tying the rings together, from the ankles up.
-        double a = random.nextDouble() * Math.PI * 2;
-        bolt(level, feet.add(Math.cos(a) * reach, h * 0.1, Math.sin(a) * reach),
-                feet.add(-Math.cos(a) * reach, h * 0.85, -Math.sin(a) * reach), BLUE_WHITE, 0.06f, 4, 2, ARC);
-        Vfx.burst(level, new VfxOptions(VfxKind.SPARK, 0xFFFFFF, BLUE_WHITE, 0.1f, 0.02f, 6, 0.04f, 0.85f),
-                feet.add(0, h * 0.5, 0), 3, w * 0.5, 0.12);
-        if (tick % 6 == 0) {
-            pool(level, feet, 1.2f, 6);
-        }
+        Ink.of(InkKind.ARCS, InkLook.LIGHTNING).on(body).size(body.getBbWidth() * 0.7 + 0.15).wide(5).power(body.getBbHeight()).life(8).key(body, 8).send(level);
+        Ink.of(InkKind.HOOP, InkLook.LIGHTNING).on(body).at(new Vec3(0, body.getBbHeight() * 0.5, 0)).size(body.getBbWidth() * 0.8 + 0.2).wide(0.07).life(8).key(body, 9).send(level);
     }
 
     /** A forking bolt between two points with a spark burst at the far end (chains, beams, strikes). */
     public static void forked(Level level, Vec3 from, Vec3 to, float width, int life) {
         bolt(level, from, to, BLUE_WHITE, width, life, 4, FORKY | IMPACT);
-        bolt(level, from, to, BLUE, width * 0.6f, Math.max(2, life - 2), 2, 0);
     }
 }

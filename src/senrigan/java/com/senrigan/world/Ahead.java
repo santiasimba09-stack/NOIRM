@@ -101,6 +101,28 @@ public final class Ahead {
 
     private Ahead() {}
 
+    /**
+     * How much of the land asked for may be made at once with the memory there is. Land on its way in and out weighs a lot: on 4 GB with a hundred other mods it
+     * once filled everything, and the game froze (2026-12-31). Above {@link #TIGHT} it slows down, above {@link #FULL} it waits for room.
+     */
+    private static final double TIGHT = 0.72, FULL = 0.84;
+    private static final int ROOMY_MB = 5000;
+    private static long waiting;
+    private static int held;
+
+    public static int fits(int most, double full, long maxMb) {
+        int n = maxMb < ROOMY_MB ? most / 2 : most;
+        return full > FULL ? 0 : full > TIGHT ? Math.max(QUIET, n / 4) : n;
+    }
+
+    private static int fits(int most) {
+        Runtime r = Runtime.getRuntime();
+        int n = fits(most, (r.totalMemory() - r.freeMemory()) / (double) r.maxMemory(), r.maxMemory() >> 20);
+        held = n == 0 ? held + 1 : 0;
+        waiting += n == 0 ? 1 : 0;
+        return held > 200 ? QUIET : n; // (never stuck for good)
+    }
+
     /** Whether this level's land is ours. */
     public static boolean ours(ServerLevel l) {
         return l != null && l.getChunkSource().getGenerator() instanceof SenriganGenerator;
@@ -166,6 +188,7 @@ public final class Ahead {
         askedKm = km;
         askedSince = System.nanoTime();
         askedMade = 0;
+        waiting = 0;
         if (km <= 0) {
             return;
         }
@@ -251,9 +274,9 @@ public final class Ahead {
         }
         if (asked != null) {
             if (now % 1200 == 0) {
-                Senrigan.LOG.info("Preparing: {} of {} chunks left, {} a second, {} ms a tick", asked.left.size(), asked.all, Math.round(progress().speed), Math.round(ms));
+                Senrigan.LOG.info("Preparing: {} of {} chunks left, {} a second, {} ms a tick, waited {} ticks for memory", asked.left.size(), asked.all, Math.round(progress().speed), Math.round(ms), waiting);
             }
-            feed(asked, ms < 45 ? ASKED : ms < 90 ? ASKED / 3 : QUIET, now);
+            feed(asked, fits(ms < 45 ? ASKED : ms < 90 ? ASKED / 3 : QUIET), now);
             if (asked.done()) {
                 Senrigan.LOG.info("Prepared {} km: {} chunks in {} s", askedKm, askedMade, (System.nanoTime() - askedSince) / 1_000_000_000L);
                 if (askedMade > 0) {
@@ -275,7 +298,8 @@ public final class Ahead {
                 }
             }
         }
-        QUIETS.values().forEach(job -> feed(job, QUIET, now));
+        int quiet = fits(QUIET);
+        QUIETS.values().forEach(job -> feed(job, quiet, now));
     }
 
     /** Where a player goes, a strip of land as wide as their view; where they stay, rings beyond it. */

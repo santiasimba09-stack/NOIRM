@@ -156,15 +156,17 @@ public class NinjaFightGoal extends Goal {
     /** Jutsu behaviors by when they're used. */
     private static final Set<String> RANGED = union(Set.of("projectile", "genjutsu", "beam", "bind", "pillar", "rain", "cloud", "strike", "wave", "ash_cloud", "chain",
             "mirage", "tree_bind", "shadow_stitch", "attraction", "equilibrium", "poison_mist",
-            "wood_roots", "wood_dragon", "deep_forest", "wood_colossus", "maelstrom"),
+            "wood_roots", "wood_dragon", "deep_forest", "wood_colossus", "maelstrom",
+            "phoenix", "net", "running_fire", "spiral", "rolling_blast", "water_prison", "water_whip", "pressure", "dust_cloud", "air_drill", "sickle_weasel", "rasenshuriken", "murder", "four_pillars", "lightning_beast", "kirin", "false_darkness", "earth_fist", "mud_swamp", "prison_dome", "opening_earth", "sandwich", "beast",
+            "wood_binding", "wood_spears", "great_forest", "wooden_hands", "pillar_prison", "flowering_trees", "ice_lance", "ice_prison", "ice_whale", "molten_fists", "laser_circus", "storm_hounds", "landmine", "clay_spiders", "great_sun", "dust_cube", "dust_ray", "dust_grains", "sand_bind", "iron_gathering", "chains", "chain_lances", "chain_cage", "air_palm", "stream"),
             com.noirm.jutsu.KekkeiTechniquesA.NPC_RANGED, com.noirm.jutsu.KekkeiTechniquesB.NPC_RANGED);
     private static final Set<String> CLOSE = union(Set.of("burst", "nova", "rasengan", "palms", "susanoo",
-            "giant_fist", "repulsion", "derangement", "scalpel_strike"),
+            "giant_fist", "repulsion", "derangement", "scalpel_strike", "encampment"),
             com.noirm.jutsu.KekkeiTechniquesA.NPC_CLOSE);
     private static final Set<String> DASH = Set.of("dash_strike");
     private static final Set<String> FLICKER = Set.of("flicker");
     private static final Set<String> OPENERS = Set.of("mode", "shadow_clone", "wood_clone", "buff", "susanoo", "hawks", "hundred_healings");
-    private static final Set<String> DEFENSIVE = union(Set.of("dome", "wall", "wood_dome", "susanoo", "regen_burst", "renewal", "healing_field"),
+    private static final Set<String> DEFENSIVE = union(Set.of("dome", "wall", "wood_dome", "ice_wall", "magma_wall", "susanoo", "regen_burst", "renewal", "healing_field", "great_barrier"),
             com.noirm.jutsu.KekkeiTechniquesB.NPC_DEFENSIVE);
 
     /** Two behaviour sets as one (each nature family lists its own, see e.g. KekkeiTechniquesA). */
@@ -279,6 +281,9 @@ public class NinjaFightGoal extends Goal {
         ninja.getLookControl().setLookAt(target, 60f, 60f);
         double distance = ninja.distanceTo(target);
         payForMode();
+        if (ninja.tickCount % 160 == 40 && distance > 2.5 && ninja.getMaxHealth() >= 40 && ninja.getRandom().nextInt(3) == 0 && !(ninja instanceof ShadowClone)) {
+            com.noirm.weapon.WeaponCare.imbue(ninja, 0.6f + 0.4f * ninja.getRandom().nextFloat()); // a strong one fills the blade with their nature
+        }
 
         if (self.phase() == CombatPhase.STAGGER) {
             combo.clear();
@@ -509,8 +514,40 @@ public class NinjaFightGoal extends Goal {
                 ? Math.max(CHAKRA_RESERVE, ninja.maxChakra() * com.noirm.ally.Tactics.CONSERVE_RESERVE) : CHAKRA_RESERVE;
     }
 
+    private boolean answered;
+
+    /** Somebody lets a great jutsu go at this one: answer it with one of their own, so that they meet. The better the ninja, the more often. */
+    private boolean answerJutsu(LivingEntity target, double distance) {
+        JutsuDefinition coming = com.noirm.jutsu.JutsuMeeting.coming(target, ninja);
+        if (coming == null) {
+            answered = false;
+            return false;
+        }
+        if (answered || distance < 4 || distance > 26 || !CombatSystem.canAct(ninja)) {
+            return false;
+        }
+        answered = true;
+        if (ninja.getRandom().nextFloat() > Math.min(0.75f, 0.25f + com.noirm.bounty.NinjaClass.power(ninja) * 0.004f)) {
+            return false;
+        }
+        List<ResourceLocation> options = new java.util.ArrayList<>(ninja.castableJutsu().stream().filter(id -> {
+            JutsuDefinition def = JutsuData.get(id);
+            return def != null && com.noirm.jutsu.JutsuMeeting.front(def) && def.cast() != CastType.CHANNEL && JutsuCaster.npcReady(ninja, id) && JutsuCaster.checkRequirements(ninja, id, def) == JutsuCaster.Result.OK
+                    && ninja.chakra() - JutsuCaster.cost(ninja, id, def) >= chakraReserve();
+        }).toList());
+        if (options.isEmpty()) {
+            return false;
+        }
+        options.sort(java.util.Comparator.comparingInt(id -> com.noirm.jutsu.JutsuClash.beats(JutsuData.get(id).nature().orElse(null), coming.nature().orElse(null)) ? 0 : 1)); // what beats it, if they have it
+        return cast(options.get(0), target, 1f, false);
+    }
+
     /** Every few ticks, between combos: maybe use a jutsu that suits the range. */
     private void thinkJutsu(LivingEntity target, double distance, boolean retreating) {
+        if (com.noirm.ally.Tactics.jutsuUse(ninja) != com.noirm.ally.Tactics.JutsuUse.NONE && answerJutsu(target, distance)) {
+            jutsuRest = JUTSU_REST_MIN;
+            return;
+        }
         if (com.noirm.ally.Tactics.jutsuUse(ninja) == com.noirm.ally.Tactics.JutsuUse.NONE) {
             return; // told to fight without jutsu
         }

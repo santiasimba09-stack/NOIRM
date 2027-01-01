@@ -37,10 +37,13 @@ public final class EyeTrails {
     private static final class Trail {
         final ArrayDeque<Point> points = new ArrayDeque<>();
         int color;
+        /** How wide and how bright against an eye's line. */
+        float wide = 1, bright = 1;
     }
 
     private static final Map<Long, Trail> TRAILS = new HashMap<>();
     private static final Matrix4f BACK = new Matrix4f();
+    private static final Matrix4f VIEW = new Matrix4f(), LENS = new Matrix4f();
     private static Vec3 camera = Vec3.ZERO;
 
     private EyeTrails() {}
@@ -52,53 +55,75 @@ public final class EyeTrails {
 
     /** {@code pose} is the head's; {@code x, y}: one eye's middle in the head's own pixels (the other is mirrored). */
     public static void mark(LivingEntity body, Matrix4f pose, float x, float y, int color, boolean both, float partial) {
-        if (!Chakra.inWorld() || body.isInvisible()) {
+        if (!Chakra.inWorld() || body.isInvisible() || com.noirm.client.speed.Speed.inShadowPass()) {
             return;
         }
-        float time = now(partial);
         for (int side = both ? -1 : 1; side <= 1; side += 2) {
-            Vector3f p = pose.transformPosition(new Vector3f(side * x / 16f, y / 16f, -4.1f / 16f));
-            BACK.transformPosition(p);
-            Vec3 at = camera.add(p.x, p.y, p.z);
-            Trail trail = TRAILS.computeIfAbsent((long) body.getId() << 1 | (side > 0 ? 1 : 0), k -> new Trail());
-            trail.color = color;
-            Point last = trail.points.peekLast();
-            if (last != null) {
-                double far = last.at.distanceTo(at);
-                float went = time - last.when;
-                if (went <= 0.02f || far < 0.03) {
-                    continue;
-                }
-                if (far > 6 || went > 6 || went < 0) { // it jumped: a new line
-                    trail.points.clear();
-                    trail.points.add(new Point(at, time, 0f));
-                    continue;
-                }
-                trail.points.add(new Point(at, time, Mth.clamp(((float) far / went - FROM) / (WHOLE - FROM), 0f, 1f)));
-                while (trail.points.size() > MOST) {
-                    trail.points.poll();
-                }
-            } else {
-                trail.points.add(new Point(at, time, 0f));
-            }
+            go((long) body.getId() << 3 | (side > 0 ? 1 : 0), inWorld(pose, side * x / 16f, y / 16f, -4.1f / 16f), color, FROM, WHOLE, 1, 1, now(partial));
+        }
+    }
+
+    /** Where a point of a part being drawn stands in the world. */
+    static Vec3 inWorld(Matrix4f pose, float x, float y, float z) {
+        Vector3f p = BACK.transformPosition(pose.transformPosition(new Vector3f(x, y, z)));
+        return camera.add(p.x, p.y, p.z);
+    }
+
+    /** The line {@code key} goes on to {@code at}. It begins at speed {@code from} and is whole at {@code whole} (blocks a tick). */
+    static void go(long key, Vec3 at, int color, float from, float whole, float wide, float bright, float time) {
+        Trail trail = TRAILS.computeIfAbsent(key, k -> new Trail());
+        trail.color = color;
+        trail.wide = wide;
+        trail.bright = bright;
+        Point last = trail.points.peekLast();
+        if (last == null) {
+            trail.points.add(new Point(at, time, 0f));
+            return;
+        }
+        double far = last.at.distanceTo(at);
+        float went = time - last.when;
+        if (went <= 0.02f || far < 0.03) {
+            return;
+        }
+        if (far > 6 || went > 6 || went < 0) { // it jumped: a new line
+            trail.points.clear();
+            trail.points.add(new Point(at, time, 0f));
+            return;
+        }
+        trail.points.add(new Point(at, time, Mth.clamp(((float) far / went - from) / (whole - from), 0f, 1f)));
+        while (trail.points.size() > MOST) {
+            trail.points.poll();
         }
     }
 
     @SubscribeEvent
     public static void trailDraw(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
-            BACK.set(event.getPoseStack().last().pose()).invert();
+            VIEW.set(event.getPoseStack().last().pose());
+            LENS.set(event.getProjectionMatrix());
+            BACK.set(VIEW).invert();
             camera = event.getCamera().getPosition();
             return;
         }
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER || TRAILS.isEmpty()) {
+        // (a shader pack makes wires or nothing of them: over its finished picture, then)
+        boolean pack = com.noirm.client.speed.Speed.shaderPack();
+        if (event.getStage() != (pack ? RenderLevelStageEvent.Stage.AFTER_LEVEL : RenderLevelStageEvent.Stage.AFTER_WEATHER) || TRAILS.isEmpty() && !ChakraFeet.any()) {
             return;
+        }
+        // here the camera's turn is on the model view already, and our points carry it themselves (as in HyugaView)
+        com.mojang.blaze3d.vertex.PoseStack view = com.mojang.blaze3d.systems.RenderSystem.getModelViewStack();
+        view.pushPose();
+        view.setIdentity();
+        com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
+        if (pack) {
+            com.mojang.blaze3d.systems.RenderSystem.backupProjectionMatrix();
+            com.mojang.blaze3d.systems.RenderSystem.setProjectionMatrix(LENS, com.mojang.blaze3d.vertex.VertexSorting.DISTANCE_TO_ORIGIN);
         }
         float time = now(event.getPartialTick());
         Vec3 eye = event.getCamera().getPosition();
         MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
         VertexConsumer out = buffers.getBuffer(RenderType.lightning());
-        Matrix4f pose = event.getPoseStack().last().pose();
+        Matrix4f pose = VIEW;
         for (Iterator<Trail> it = TRAILS.values().iterator(); it.hasNext(); ) {
             Trail trail = it.next();
             trail.points.removeIf(p -> time - p.when > LASTS || time < p.when - 1);
@@ -106,34 +131,48 @@ public final class EyeTrails {
                 it.remove();
                 continue;
             }
-            line(out, pose, trail, eye, time, WIDE * 3.6f, 0.20f, trail.color);
-            line(out, pose, trail, eye, time, WIDE, 0.95f, Chakra.lerp(trail.color, 0xFFFFFF, 0.35f));
+            // no hard edge anywhere: shader packs turn every one of them into a glowing wire
+            line(out, pose, trail, eye, time, WIDE * 5.5f * trail.wide, 0.15f * trail.bright, trail.color);
+            line(out, pose, trail, eye, time, WIDE * 1.7f * trail.wide, 0.62f * trail.bright, Chakra.lerp(trail.color, 0xFFFFFF, 0.25f));
         }
+        ChakraFeet.draw(out, pose, eye);
         buffers.endBatch(RenderType.lightning());
+        if (pack) {
+            com.mojang.blaze3d.systems.RenderSystem.restoreProjectionMatrix();
+        }
+        view.popPose();
+        com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
     }
 
     private static void line(VertexConsumer out, Matrix4f pose, Trail trail, Vec3 eye, float time, float wide, float bright, int color) {
-        Point before = null;
+        Point before = null, first = null;
+        Vec3 was = null;
         for (Point p : trail.points) {
             if (before != null && (p.bright > 0.01f || before.bright > 0.01f)) {
-                Vec3 a = before.at.subtract(eye), b = p.at.subtract(eye);
-                Vec3 side = b.subtract(a).cross(a.add(b)).normalize();
+                Vec3 a = before.at.subtract(eye), b = p.at.subtract(eye), way = b.subtract(a);
+                Vec3 to = way.cross(a.add(b)).normalize(), from = was != null && first != null && was.dot(to) > 0 ? was : to;
                 float la = 1 - (time - before.when) / LASTS, lb = 1 - (time - p.when) / LASTS;
-                point(out, pose, a, side, -wide * la, color, bright * before.bright * la);
-                point(out, pose, a, side, wide * la, color, bright * before.bright * la);
-                point(out, pose, b, side, wide * lb, color, bright * p.bright * lb);
-                point(out, pose, b, side, -wide * lb, color, bright * p.bright * lb);
-                // (lightning is one-sided)
-                point(out, pose, b, side, -wide * lb, color, bright * p.bright * lb);
-                point(out, pose, b, side, wide * lb, color, bright * p.bright * lb);
-                point(out, pose, a, side, wide * la, color, bright * before.bright * la);
-                point(out, pose, a, side, -wide * la, color, bright * before.bright * la);
+                float ba = bright * before.bright * la * la * (3 - 2 * la), bb = bright * p.bright * lb * lb * (3 - 2 * lb);
+                for (int s = -1; s <= 1; s += 2) { // bright in the middle, nothing at the edge (lightning is one-sided: both ways round)
+                    point(out, pose, a, from, 0, color, ba);
+                    point(out, pose, a, from, s * wide * la, color, 0);
+                    point(out, pose, b, to, s * wide * lb, color, 0);
+                    point(out, pose, b, to, 0, color, bb);
+                    point(out, pose, b, to, 0, color, bb);
+                    point(out, pose, b, to, s * wide * lb, color, 0);
+                    point(out, pose, a, from, s * wide * la, color, 0);
+                    point(out, pose, a, from, 0, color, ba);
+                }
+                was = to;
+                first = p;
+            } else {
+                was = null;
             }
             before = p;
         }
     }
 
-    private static void point(VertexConsumer out, Matrix4f pose, Vec3 at, Vec3 side, float off, int color, float alpha) {
+    static void point(VertexConsumer out, Matrix4f pose, Vec3 at, Vec3 side, float off, int color, float alpha) {
         out.vertex(pose, (float) (at.x + side.x * off), (float) (at.y + side.y * off), (float) (at.z + side.z * off))
                 .color(color >> 16 & 255, color >> 8 & 255, color & 255, (int) (Mth.clamp(alpha, 0f, 1f) * 255)).endVertex();
     }

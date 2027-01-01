@@ -10,7 +10,6 @@ import com.noirm.network.MistPackets;
 import com.noirm.network.NoirmNetwork;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.sound.NoirmSounds;
-import com.noirm.vfx.Vfx;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -120,7 +119,6 @@ public final class HiddenMist {
         MISTS.add(mist);
         sync(mist);
         level.playSound(null, owner.blockPosition(), NoirmSounds.WIND_GUST.get(), SoundSource.PLAYERS, 0.9f, 0.6f);
-        Vfx.burst(level, Vfx.smoke(0xC8D0DC, 1.6f, 40), owner.position().add(0, 0.6, 0), 24, 1.2, 0.06);
         return true;
     }
 
@@ -138,7 +136,7 @@ public final class HiddenMist {
             Mist mist = new Mist(owner, level, at, true);
             MISTS.add(mist);
             sync(mist);
-            Vfx.burst(level, Vfx.smoke(0x9AA0AC, 1.4f, 34), at.add(0, 1, 0), 20, 1.0, 0.08);
+            com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.PUFF, com.noirm.vfx.ink.InkLook.SMOKE).at(at.add(0, 0.8, 0)).size(SMOKE_RADIUS * 0.6).life(30).send(level);
             level.playSound(null, at.x, at.y, at.z, NoirmSounds.WIND_GUST.get(), SoundSource.PLAYERS, 0.8f, 1.3f);
         }
     }

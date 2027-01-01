@@ -469,7 +469,9 @@ public final class CurseMark {
             player.removeEffect(e);
         }
         ServerLevel level = player.serverLevel();
-        level.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.4, player.getZ(), 80, 0.6, 0.6, 0.6, 0.5);
+        com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.SCRIPT, com.noirm.vfx.ink.InkLook.WRITING).at(player.position()).along(new net.minecraft.world.phys.Vec3(5, 0, 0)).size(0.36).wide(-1).power(8).life(70).send(level);
+        com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.LINES_IN, com.noirm.vfx.ink.InkLook.WRITING).at(player.position().add(0, 1.4, 0)).size(1.4).life(20).send(level);
+        com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.MARK, com.noirm.vfx.ink.InkLook.VIOLET).at(new net.minecraft.world.phys.Vec3(0, 1.45, 0).subtract(player.getLookAngle().multiply(0.36, 0, 0.36))).along(player.getLookAngle().multiply(-1, 0, -1)).on(player).size(0.34).life(60).send(level);
         level.playSound(null, player.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1f, 1.2f);
         player.sendSystemMessage(Component.translatable("message.noirm.orochimaru.sealed", SEAL_DAYS).withStyle(ChatFormatting.AQUA));
         Orochimaru.dirty(player);

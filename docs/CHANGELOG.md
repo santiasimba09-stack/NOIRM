@@ -2,6 +2,56 @@
 
 Newest first. One entry per working session or PR.
 
+## 2027-01-01 — Chakra and jutsu, drawn again (= v0.67.0) (branch `claude/project-thread-5to2jb`, PR 71; protocol 81)
+
+From the owner's 198 answers. Brief and as built: `WAVE_CHAKRA_LOOKS.md`.
+
+**How jutsu look**
+- **Every jutsu is drawn again.** Solid shapes with an ink line that move like a cartoon and break apart at the end, instead of clouds of bubbles. Small ones stay
+  small, middle ones are half as big again, the greatest are two to three times bigger.
+- **Fire rolls, lightning branches, water has a body, wind cuts, earth tears out of the ground.** Falling Mountain is now a whole mountain. Kirin looks out of the clouds first.
+- **All combined natures too:** ice, wood, lava, storm, scorch, magnet, explosion, dust and the rest.
+- **Minecraft's own fire, water and smoke** are drawn to match.
+- **Fire, lightning and chakra light up the dark.** `/noirm vfx jutsu_glow 0` turns it off.
+- Made to work under shader packs (looked at with Complementary and MakeUp).
+
+**Chakra**
+- **Your aura** stands round you only in a fight: flames in your own colour and way, wilder the harder it gets, wildest when you are close to death.
+- **Hold N to gather chakra** in the middle of a fight: a calm glow, flames, then it bursts out of you and your jutsu are stronger for 20 seconds. You can't block or dodge
+  meanwhile. Do it at a friend's back and it goes into them.
+- **Empty chakra can kill you.** Ask twice for a jutsu you can't pay for and it comes out anyway.
+- **Water and walls** show a small glow under the foot or hand that holds, with a thin soft line behind. The eyes' lines are softer too.
+
+**Casting**
+- **The body shows what is coming:** fire fills the chest, earth lifts both hands. No signs in the air, no names on the screen.
+- **Hold the great ones** to pour more chakra in, up to twice as big. A hit while you make seals costs you half of it.
+- **Mastery has names and gives clear things:** quicker seals, steadier hands, more chakra, and your own colour on the edges for a master.
+- **Two jutsu that meet push against each other.** Water on fire makes steam, wind feeds fire, earth dams water.
+- **Other ninjas jump out of the way** of great jutsu. Villagers don't know how.
+- **Burned and broken ground stays,** and plants grow back over it.
+
+**New jutsu:** four to six more for each of the five natures, from Running Fire to the wave you ride, Earth Spear, Light Rock (you fly) and the Rasenshuriken. And the hiding of the
+second Tsuchikage, that not even a Byakugan sees through. The strongest ones are harder to earn now.
+
+**Screens and keys**
+- **The J screen is new:** you stand on a stage and cast whatever you point at, your natures hang in the air round you, and there is a page for training and one for you.
+  Every jutsu has its own picture.
+- **Sixteen jutsu in reach.** Tap TAB to turn the page, hold it for the wheel with all sixteen.
+
+**Combined natures by skill, not by level:** a jutsu of both parts at two stars, then three small games: feel the rhythm, keep the balance, press the ball. The better you play, the
+less you need. Play it perfectly and you get the nature as if you were born with it. Control level 40 is no longer asked for.
+
+**Weapons:** pour your nature into the blade and it shows: lightning runs up it, fire licks along it, wind makes it longer.
+
+**News comes with a real hawk** that lands by you with a real letter you can open, keep or burn.
+
+**Gone for now:** the jutsu workshop (making your own). It comes back later. No jutsu was removed.
+
+**Fixed**
+- **The world could freeze for good,** for example on coming out of a trial of the mind, after "prepare this world" had filled the game's memory. Preparing now slows down and
+  waits when memory runs short, and the world's light takes its work up again if memory ever runs out.
+- The Yin and Yang jutsu could never be learned by anybody, because each asked for another one first.
+
 ## 2026-12-31 — The creative inventory opens again (= v0.66.1) (branch `claude/project-thread-5to2jb`; protocol 80)
 
 - **Fixed: the game crashed when you opened your own inventory page in creative mode** (the chest tab). The clothes window beside it looked up its places by the wrong number.

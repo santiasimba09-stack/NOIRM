@@ -10,7 +10,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -48,12 +47,8 @@ public final class WaterTechniques {
     /** The prison crushes every this many ticks, for this share. */
     public static final int CRUSH_PULSE = 8;
     public static final float CRUSH_SHARE = 0.2f;
-    /** How high the leviathan coils before it dives. */
-    public static final double HEIGHT = 14;
     /** The prison's radius (blocks). */
     public static final float PRISON_RADIUS = 2.6f;
-    /** The leviathan's body: this many head positions long. */
-    private static final int BODY = 30;
 
     private WaterTechniques() {}
 
@@ -68,9 +63,7 @@ public final class WaterTechniques {
         float radius = Mth.clamp(p.radius() * (0.75f + 0.25f * charge) * (float) Math.sqrt(Math.max(0.6f, Math.min(2.5f, power))), 3f, 10f);
         Vec3 eye = center.add(0, PRISON_RADIUS * 0.75, 0);
         Set<LivingEntity> held = new HashSet<>();
-        List<Vec3> body = new ArrayList<>();
         int[] age = {0};
-        Vec3[] dive = new Vec3[1];
         level.playSound(null, center.x, center.y, center.z, com.noirm.sound.NoirmSounds.WATER_SURGE.get(), SoundSource.PLAYERS, 2.2f, 0.55f);
         com.noirm.vfx.Vfx.quake(level, center, 0.4f, radius * 3);
         GreatTechniques.later(now -> {
@@ -124,7 +117,6 @@ public final class WaterTechniques {
                     CombatSystem.stun(victim, Math.max(4, p.stun()));
                     if ((t - prisonStart) % CRUSH_PULSE == 0) {
                         JutsuEffects.hit(caster, victim, p.damage() * power * CRUSH_SHARE, 0, p.posture() * power * 0.4f, 0, Vec3.ZERO);
-                        level.sendParticles(net.minecraft.core.particles.ParticleTypes.BUBBLE, victim.getX(), victim.getEyeY(), victim.getZ(), 10, 0.2, 0.2, 0.2, 0.1);
                     }
                 }
                 if ((t - prisonStart) % CRUSH_PULSE == 0) {
@@ -136,14 +128,9 @@ public final class WaterTechniques {
             if (t <= diveStart) {
                 // 3a. The leviathan bursts out and coils up round the column.
                 double k = (t - riseStart) / (double) RISE_TICKS;
-                double a = k * Math.PI * 2.2;
-                double r = PRISON_RADIUS + 0.8 + k * 1.2;
-                Vec3 head = eye.add(Math.cos(a) * r, k * HEIGHT, Math.sin(a) * r);
-                body.add(0, head);
-                if (body.size() > BODY) {
-                    body.remove(body.size() - 1);
+                if (t == riseStart + 1) {
+                    WaterVfx.leviathan(level, center, 2.1f * scale, RISE_TICKS + DIVE_TICKS);
                 }
-                WaterVfx.leviathan(level, body, scale);
                 WaterVfx.prison(level, eye, PRISON_RADIUS * (float) (1 - k * 0.7), t);
                 for (LivingEntity victim : held) {
                     if (victim.isAlive()) {
@@ -159,16 +146,6 @@ public final class WaterTechniques {
             }
             if (t < end) {
                 // 3b. It turns over and dives on the eye.
-                if (dive[0] == null) {
-                    dive[0] = body.get(0);
-                }
-                double k = (t - diveStart) / (double) DIVE_TICKS;
-                Vec3 head = dive[0].add(center.add(0, 0.5, 0).subtract(dive[0]).scale(k * k));
-                body.add(0, head);
-                if (body.size() > BODY) {
-                    body.remove(body.size() - 1);
-                }
-                WaterVfx.leviathan(level, body, scale * 1.1f);
                 return false;
             }
             // The crash.

@@ -1,6 +1,6 @@
 {
   "nature": "dust",
-  "behavior": "beam",
+  "behavior": "dust_ray",
   "rank": "D",
   "starter": true,
   "chakra_cost": 15,

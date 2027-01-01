@@ -54,7 +54,8 @@ public final class GroundMemory extends SavedData {
         final byte[] top = new byte[256];
         final List<BlockState> tops = new ArrayList<>();
         long since;
-        boolean green;
+        /** How far the green has come: 0 bare, 1 creeping in from the edges, 2 grown over, 3 in flower. */
+        int green;
 
         Scarred() {
             Arrays.fill(ground, NONE);
@@ -80,7 +81,7 @@ public final class GroundMemory extends SavedData {
         Scarred chunk = chunks.computeIfAbsent(ChunkPos.asLong(x >> 4, z >> 4), k -> new Scarred());
         int i = index(x, z);
         chunk.since = level.getGameTime();
-        chunk.green = false;
+        chunk.green = 0;
         setDirty();
         if (chunk.ground[i] != NONE && Math.abs(chunk.ground[i] - now) <= SAME_FLOOR) {
             return chunk.ground[i];
@@ -150,16 +151,20 @@ public final class GroundMemory extends SavedData {
             return false;
         }
         long age = now - chunk.since;
-        boolean green = !chunk.green && age >= NoirmConfig.SCAR_GRASS_DAYS.get() * DAY;
+        long step = Math.max(1, NoirmConfig.SCAR_GRASS_DAYS.get() * DAY);
+        int green = (int) Math.min(3, age / step);
         boolean soft = age >= NoirmConfig.SCAR_SOFT_DAYS.get() * DAY;
-        if (!green && !soft) {
+        if (green <= chunk.green && !soft) {
             return false;
         }
         if (soft) {
             soften(level, pos, chunk);
+            green = 3;
         }
-        grass(level, pos, chunk);
-        chunk.green = true;
+        for (int stage = chunk.green + 1; stage <= green; stage++) {
+            grass(level, pos, chunk, stage);
+        }
+        chunk.green = green;
         if (soft) { // what it looks like now is how this land is
             chunks.remove(pos.toLong());
         }
@@ -202,8 +207,13 @@ public final class GroundMemory extends SavedData {
         }
     }
 
-    /** Grass comes back over bare earth where grass grew. */
-    private static void grass(ServerLevel level, ChunkPos pos, Scarred chunk) {
+    /**
+     * Green comes back where grass grew: first it creeps in from the edges, then it covers the earth and tall grass stands in it, and in the
+     * end what flowers here flowers in the scar too; bare rock gets moss. The shape of the ground stays.
+     */
+    private static void grass(ServerLevel level, ChunkPos pos, Scarred chunk, int stage) {
+        List<BlockPos> turned = new ArrayList<>();
+        List<BlockState> into = new ArrayList<>();
         for (int i = 0; i < 256; i++) {
             int kind = chunk.top[i];
             if (chunk.ground[i] == NONE || kind < 0 || kind >= chunk.tops.size()) {
@@ -216,14 +226,59 @@ public final class GroundMemory extends SavedData {
             int x = pos.getMinBlockX() + (i >> 4), z = pos.getMinBlockZ() + (i & 15);
             int top = Craters.top(level, x, chunk.ground[i], z, 2, SAME_FLOOR + 2);
             BlockPos at = new BlockPos(x, top, z);
-            if (top != Craters.NOTHING && (level.getBlockState(at).is(Blocks.DIRT) || level.getBlockState(at).is(Blocks.COARSE_DIRT))
-                    && level.getFluidState(at.above()).isEmpty() && !level.getBlockState(at.above()).canOcclude()) {
-                level.setBlock(at, was, Block.UPDATE_CLIENTS);
-                if (level.random.nextInt(5) == 0 && level.getBlockState(at.above()).isAir() && was.is(Blocks.GRASS_BLOCK)) {
-                    level.setBlock(at.above(), Blocks.GRASS.defaultBlockState(), Block.UPDATE_CLIENTS);
+            if (top == Craters.NOTHING || !level.getFluidState(at.above()).isEmpty() || level.getBlockState(at.above()).canOcclude()) {
+                continue;
+            }
+            BlockState now = level.getBlockState(at);
+            if (now.is(Blocks.DIRT) || now.is(Blocks.COARSE_DIRT) || now.getBlock() instanceof TornEarthBlock && now.isCollisionShapeFullBlock(level, at)) {
+                if (stage >= 2 || level.random.nextInt(3) > 0 && besideGreen(level, at)) {
+                    turned.add(at);
+                    into.add(was);
+                }
+            } else if (stage == 2 && level.random.nextInt(4) == 0 && level.getBlockState(at.above()).isAir() && now.is(BlockTags.BASE_STONE_OVERWORLD)) {
+                turned.add(at.above());
+                into.add(Blocks.MOSS_CARPET.defaultBlockState());
+            }
+            if (stage >= 2 && was.is(Blocks.GRASS_BLOCK) && level.getBlockState(at.above()).isAir()) {
+                int n = level.random.nextInt(stage == 2 ? 6 : 9);
+                if (n == 0 || n == 1 && stage == 2) {
+                    turned.add(at.above());
+                    into.add(level.random.nextInt(7) == 0 ? Blocks.FERN.defaultBlockState() : Blocks.GRASS.defaultBlockState());
+                } else if (n == 1) {
+                    turned.add(at.above());
+                    into.add(flower(level, at.above()));
                 }
             }
         }
+        for (int i = 0; i < turned.size(); i++) {
+            BlockState state = into.get(i);
+            if (state.canSurvive(level, turned.get(i))) {
+                level.setBlock(turned.get(i), state, Block.UPDATE_CLIENTS);
+            }
+        }
+    }
+
+    private static boolean besideGreen(ServerLevel level, BlockPos at) {
+        for (BlockPos near : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 2, 1))) {
+            BlockState state = level.getBlockState(near);
+            if (state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.PODZOL) || state.is(Blocks.MYCELIUM) || state.is(Blocks.MOSS_BLOCK)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** One that grows wild here (as bone meal would bring it up), else a dandelion. */
+    private static BlockState flower(ServerLevel level, BlockPos at) {
+        var wild = level.getBiome(at).value().getGenerationSettings().getFlowerFeatures();
+        if (!wild.isEmpty() && wild.get(level.random.nextInt(wild.size())).config() instanceof net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration patch
+                && patch.feature().value().feature().value().config() instanceof net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration simple) {
+            BlockState state = simple.toPlace().getState(level.random, at);
+            if (!(state.getBlock() instanceof net.minecraft.world.level.block.DoublePlantBlock)) {
+                return state;
+            }
+        }
+        return Blocks.DANDELION.defaultBlockState();
     }
 
     // ---------------------------------------------------------------- saving
@@ -241,7 +296,7 @@ public final class GroundMemory extends SavedData {
             }
             saved.getList("tops", Tag.TAG_COMPOUND).forEach(t -> chunk.tops.add(NbtUtils.readBlockState(blocks, (CompoundTag) t)));
             chunk.since = saved.getLong("since");
-            chunk.green = saved.getBoolean("green");
+            chunk.green = saved.getInt("green");
             memory.chunks.put(saved.getLong("at"), chunk);
         }
         return memory;
@@ -263,7 +318,7 @@ public final class GroundMemory extends SavedData {
             saved.putByteArray("top", chunk.top.clone());
             saved.put("tops", tops);
             saved.putLong("since", chunk.since);
-            saved.putBoolean("green", chunk.green);
+            saved.putInt("green", chunk.green);
             list.add(saved);
         });
         tag.put("chunks", list);

@@ -35,7 +35,9 @@
     "xp_vitality": 0.3
   },
   "clan_jutsu": [
-    "noirm:clan/adamantine_sealing_chains"
+    "noirm:clan/adamantine_sealing_chains",
+    "noirm:clan/adamantine_lances",
+    "noirm:clan/adamantine_cage"
   ],
   "look": {
     "hair": [

@@ -15,10 +15,15 @@ import java.util.Set;
 
 /**
  * The jutsu a player knows, how well (mastery XP), which ones were copied with the Sharingan,
- * and the 4-slot loadout cast with keys 1–4 in combat mode.
+ * and the loadout: {@link #PAGES} pages of {@link #PAGE} slots. Keys 1–4 cast the page on top in combat mode, the wheel
+ * ({@code client/jutsu/JutsuWheel}) reaches all of them.
  */
 public final class JutsuBook {
-    public static final int SLOTS = 4;
+    /** Slots on one page (keys 1–4), and how many pages there are. */
+    public static final int PAGE = 4, PAGES = 4;
+    public static final int SLOTS = PAGE * PAGES;
+    /** Jutsu that live in the dodge key instead of a slot. */
+    public static final Set<ResourceLocation> DODGES = Set.of(com.noirm.Noirm.id("universal/substitution"));
     /**
      * Mastery XP (casts) needed for levels 1–10. Levels 1–5 are unchanged from before wave "Hyūga", so old saves keep
      * their ★; levels 6–10 exist only for jutsu with a higher {@code max_mastery} (the Hyūga techniques) and need far
@@ -85,6 +90,11 @@ public final class JutsuBook {
         mastery.computeIfPresent(id, (k, v) -> v + amount);
     }
 
+    /** Brings a known jutsu up to this many ★ (never down). */
+    public void raiseMastery(ResourceLocation id, int level) {
+        mastery.computeIfPresent(id, (k, v) -> Math.max(v, LEVEL_XP[Math.min(level, LEVEL_XP.length) - 1]));
+    }
+
     /** 0 (new) to the jutsu's own ceiling ({@link #maxMastery}). */
     public int masteryLevel(ResourceLocation id) {
         return levelFor(xp(id), maxMastery(id));
@@ -120,15 +130,15 @@ public final class JutsuBook {
         return slot >= 0 && slot < SLOTS ? loadout[slot] : null;
     }
 
-    /** Puts a known jutsu (or nothing, if null) in a slot. A jutsu can only be in one slot. */
+    /** Puts a known jutsu (or nothing, if null) in a slot. A jutsu can only be in one slot: one that sat elsewhere trades places with what was here. */
     public boolean equip(int slot, ResourceLocation id) {
-        if (slot < 0 || slot >= SLOTS || (id != null && !knows(id))) {
+        if (slot < 0 || slot >= SLOTS || (id != null && (!knows(id) || DODGES.contains(id)))) {
             return false;
         }
         if (id != null) {
             for (int i = 0; i < SLOTS; i++) {
                 if (id.equals(loadout[i])) {
-                    loadout[i] = null;
+                    loadout[i] = loadout[slot];
                 }
             }
         }
@@ -138,6 +148,9 @@ public final class JutsuBook {
 
     /** Puts the jutsu in the first empty slot, if any. */
     public void equipIfRoom(ResourceLocation id) {
+        if (DODGES.contains(id)) {
+            return;
+        }
         for (int i = 0; i < SLOTS; i++) {
             if (id.equals(loadout[i])) {
                 return;
@@ -210,6 +223,9 @@ public final class JutsuBook {
         for (int i = 0; i < SLOTS && i < slots.size(); i++) {
             String value = slots.getString(i);
             loadout[i] = value.isEmpty() ? null : ResourceLocation.tryParse(value);
+            if (loadout[i] != null && DODGES.contains(loadout[i])) {
+                loadout[i] = null; // an old save's
+            }
         }
     }
 }

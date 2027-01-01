@@ -52,6 +52,28 @@ public final class JutsuCaster {
         /** Ticks the seals are held up by a light hit, and how many have been added so far. */
         int pauseTicks;
         int pausedTotal;
+        /** Held after its seals: ticks of chakra gone in on top, and how big it can get (1: not this one). */
+        int pour, full;
+        float limit = 1f;
+        boolean drawn;
+
+        /** How big it comes out now, 1-2. */
+        public float grown() {
+            return limit <= 1f ? 1f : 1f + Math.min(limit - 1f, pour / (float) Mastery.POUR_TICKS);
+        }
+
+        public boolean pouring() {
+            return pour > 0;
+        }
+
+        private int pourMax() {
+            return Math.max(1, Math.round((limit - 1f) * Mastery.POUR_TICKS));
+        }
+
+        /** What the HUD's bar shows. */
+        public int barTicks() {
+            return pour > 0 ? Math.min(pour, pourMax()) : ticks;
+        }
 
         Casting(ResourceLocation id, JutsuDefinition def, int slot, float paid, boolean firesAfterSeals, float charge, int sealTicks) {
             this.id = id;
@@ -71,7 +93,7 @@ public final class JutsuCaster {
 
         /** The full length of the HUD bar: the seals for a TAP jutsu, the charge or the channel otherwise. */
         public int barMax() {
-            return firesAfterSeals ? sealTotal : def.cast() == CastType.CHARGE ? def.maxCharge() : def.maxDuration();
+            return pour > 0 ? pourMax() : firesAfterSeals ? sealTotal : def.cast() == CastType.CHARGE ? def.maxCharge() : def.maxDuration();
         }
 
         public ResourceLocation id() {
@@ -114,7 +136,7 @@ public final class JutsuCaster {
     public static final int MEDIUM_SLOW_TICKS = 20;
     public static final int MEDIUM_SLOW_LEVEL = 3;
     /** Broken seals: this fraction of the jutsu's chakra cost is lost (the rest of what was paid comes back). */
-    public static final float FIZZLE_BACKLASH = 0.3f;
+    public static final float FIZZLE_BACKLASH = 0.5f;
     /** Broken seals start no cooldown for players; NPCs wait this long before they try again. */
     public static final int FIZZLE_NPC_COOLDOWN = 20;
 
@@ -137,6 +159,12 @@ public final class JutsuCaster {
 
     public static Casting casting(LivingEntity entity) {
         return entity == null ? null : CASTING.get(entity);
+    }
+
+    /** What this one is casting or holding right now, or null. */
+    public static ResourceLocation castingId(LivingEntity entity) {
+        Casting casting = CASTING.get(entity);
+        return casting == null ? null : casting.id;
     }
 
     /** How long this jutsu's seals take before it fires: 2 ticks a seal, at most 12; 0 if it has none or is quick. */
@@ -180,6 +208,20 @@ public final class JutsuCaster {
         end(entity);
     }
 
+    /** What {@code casting} would be if {@code caster} let it go this moment ({@link JutsuMeeting}: it is needed now). */
+    static JutsuContext now(LivingEntity caster, Casting casting) {
+        float charge = casting.def.cast() == CastType.CHARGE ? net.minecraft.util.Mth.clamp(casting.ticks / (float) Math.max(1, casting.def.maxCharge()), 0.3f, 1f) : casting.charge;
+        return new JutsuContext(caster, casting.id, casting.def, power(caster, casting.id, casting.def), charge, Math.min(2f, casting.grown()));
+    }
+
+    /** What {@code entity} is casting is out, in another way than by itself: it counts as cast. */
+    static void spend(LivingEntity entity) {
+        Casting casting = CASTING.get(entity);
+        if (casting != null) {
+            stop(entity, casting, true);
+        }
+    }
+
     /** Forgets a casting and drops the weaving slow. Every way a cast ends goes through here. */
     private static void end(LivingEntity entity) {
         Casting casting = CASTING.remove(entity);
@@ -207,10 +249,13 @@ public final class JutsuCaster {
      */
     public static void onHurt(LivingEntity entity, float amount) {
         Casting casting = CASTING.get(entity);
-        if (casting == null || casting.sealTicks <= 0 || amount <= 0) {
+        if (casting == null || casting.sealTicks <= 0 && casting.pour == 0 || amount <= 0) {
             return;
         }
         float scale = amount / Math.max(1f, entity.getMaxHealth());
+        if (scale < LIGHT_HIT && Mastery.level(entity, casting.id) >= Mastery.STEADY) {
+            return; // hands that know it don't stop for a scratch
+        }
         if (scale >= HEAVY_HIT) {
             fizzle(entity, casting);
         } else if (scale >= LIGHT_HIT) {
@@ -314,7 +359,7 @@ public final class JutsuCaster {
             HELD.put(player, id);
         }
         Result result = tryStart(player, data, id, slot);
-        if (result != Result.OK) {
+        if (result != Result.OK && !(result == Result.NO_CHAKRA && com.noirm.chakra.Depletion.warned(player))) {
             player.displayClientMessage(Component.translatable("message.noirm.jutsu." + result.name().toLowerCase(java.util.Locale.ROOT)), true);
         }
         return result;
@@ -366,7 +411,8 @@ public final class JutsuCaster {
             return Result.COOLDOWN;
         }
         float cost = cost(player, id, def) * (def.cast() == CastType.CHANNEL ? 1f / 20f : 1f);
-        if (!player.getAbilities().instabuild && !data.tryConsumeChakra(cost)) {
+        if (!player.getAbilities().instabuild && !data.tryConsumeChakra(cost)
+                && (def.cast() == CastType.CHANNEL || !com.noirm.chakra.Depletion.overdraw(player, data, id, cost))) {
             return Result.NO_CHAKRA;
         }
         JutsuSeals.Sequence named = JutsuSeals.get(id);
@@ -377,11 +423,12 @@ public final class JutsuCaster {
         com.noirm.rinnegan.Rinnegan.makeWay(player, data, id); // a Mangekyō's art needs its eye back from the rings
         if (def.cast() == CastType.TAP) {
             int seals = com.noirm.run.RunRules.sealless(player) || com.noirm.dojutsu.EyeFight.sameSeals(player, id) ? 0 // the Sealless gift: no seals at all
-                    : com.noirm.jutsu.FreeHands.ticks(player, def, com.noirm.master.MasterPerks.sealTicks(player, sealPhaseTicks(id, def))); // Swift Seals: faster hands
+                    : Mastery.seals(player, id, FreeHands.ticks(player, def, com.noirm.master.MasterPerks.sealTicks(player, sealPhaseTicks(id, def)))); // Swift Seals: faster hands
             if (seals == 0) {
                 execute(player, id, def, 1f); // no seals, or a reflex jutsu: at once
             } else {
                 Casting casting = new Casting(id, def, slot, paid, true, 1f, seals);
+                casting.limit = Mastery.pours(def) ? Mastery.limit(player, data.jutsu().masteryLevel(id)) : 1f;
                 CASTING.put(player, casting);
                 startSeals(player, id, casting, seals); // the seals, sped up; it fires when they're done
                 data.markPowersDirty();
@@ -389,7 +436,7 @@ public final class JutsuCaster {
         } else {
             JutsuSeals.Sequence seals = def.quick() || def.isAburame() ? null : JutsuSeals.get(id);
             // Charged and channelled jutsu keep their flow: the seals they form while charging are the seal phase.
-            int sealTicks = seals == null ? 0 : FreeHands.ticks(player, def, com.noirm.master.MasterPerks.sealTicks(player, seals.ticks()));
+            int sealTicks = seals == null ? 0 : Mastery.seals(player, id, FreeHands.ticks(player, def, com.noirm.master.MasterPerks.sealTicks(player, seals.ticks())));
             Casting casting = new Casting(id, def, slot, paid, false, 1f, sealTicks);
             CASTING.put(player, casting);
             com.noirm.dojutsu.Izanagi.warn(player, def.behavior());
@@ -420,7 +467,7 @@ public final class JutsuCaster {
             return;
         }
         if (CombatSystem.isStaggered(entity) && !casting.def.isAburame()) { // a stagger doesn't stop insects
-            if (casting.sealTicks > 0) {
+            if (casting.sealTicks > 0 || casting.pour > 0) {
                 fizzle(entity, casting); // staggered or knocked down mid-seal: the seals break
             } else {
                 stop(entity, casting, false);
@@ -436,15 +483,26 @@ public final class JutsuCaster {
                 JutsuSounds.sealClap(entity); // one soft clap per seal
             }
             if (--casting.sealTicks == 0) {
-                stopWeaving(entity);
+                if (!casting.firesAfterSeals || casting.limit <= 1f) {
+                    stopWeaving(entity);
+                }
                 JutsuSounds.sealsComplete(entity);
             }
+        }
+        if (!casting.drawn && casting.sealTicks <= CastPoses.DRAW && casting.def.cast() != CastType.CHANNEL) {
+            casting.drawn = true;
+            CastPoses.draw(entity, casting.def);
         }
         if (casting.firesAfterSeals) {
             casting.ticks++;
             if (casting.sealTicks == 0) {
+                if (pour(entity, casting)) {
+                    return; // the key is still down: more goes in
+                }
                 end(entity);
+                GROWN.put(entity, casting.grown());
                 execute(entity, casting.id, casting.def, casting.charge);
+                GROWN.remove(entity);
                 if (entity instanceof Player player) {
                     ShinobiCapability.get(player).ifPresent(ShinobiData::markPowersDirty);
                 } else {
@@ -488,15 +546,10 @@ public final class JutsuCaster {
                 net.minecraft.world.phys.Vec3 hand = entity.getEyePosition().add(entity.getViewVector(1f).scale(0.8)).add(0, -0.35, 0);
                 com.noirm.vfx.Vfx.Palette palette = com.noirm.vfx.Vfx.tint(entity, com.noirm.vfx.Vfx.palette(casting.def.nature().orElse(null))); // the opening in the caster's colour (wave 5)
                 com.noirm.vfx.Vfx.gather(entity.level(), hand, palette, 1.2f - 0.6f * progress, 3 + Math.round(progress * 4));
-                com.noirm.vfx.Vfx.burst(entity.level(), com.noirm.vfx.Vfx.glow(palette.core(), palette.mid(), 0.2f + 0.5f * progress, 0.1f, 4), hand, 1, 0, 0);
-                if (casting.def.nature().orElse(null) == com.noirm.clan.Nature.FIRE) {
-                    // Fire swells at the mouth: flame cells and a tongue, bigger as it fills.
-                    com.noirm.vfx.FireVfx.fireball(entity.level(), hand.add(entity.getViewVector(1f).scale(0.6)), net.minecraft.world.phys.Vec3.ZERO, 0.12f + 0.25f * progress);
-                }
                 KekkeiTechniquesA.charging(entity, casting.def, progress); // Storm, Lava and Explosion gather their own way
                 if (casting.def.behavior().equals("dash_strike")) {
                     // Chidori: "a thousand birds" chirping in the hand.
-                    com.noirm.vfx.Vfx.radial(entity.level(), com.noirm.vfx.Vfx.spark(0x9AD8FF, 0.15f, 5), hand, 3, 0.3);
+                    com.noirm.vfx.Vfx.ink(com.noirm.vfx.ink.InkKind.ARCS, com.noirm.vfx.Vfx.palette(com.noirm.clan.Nature.LIGHTNING)).at(hand).size(0.45 + 0.5 * progress).wide(5).power(0.6).life(4).key(entity, 6).send(entity.level());
                     // Arcs leap from the hand to the ground, longer as it fills.
                     for (int i = 0; i < 1 + Math.round(progress * 2); i++) {
                         net.minecraft.world.phys.Vec3 ground = hand.add((entity.getRandom().nextDouble() - 0.5) * 2.5 * (0.5 + progress),
@@ -523,6 +576,34 @@ public final class JutsuCaster {
         }
     }
 
+    /** How big the jutsu going off right now is (1-2). */
+    private static final Map<LivingEntity, Float> GROWN = com.noirm.data.BodyMaps.weak();
+
+    /** A great jutsu, its seals done and its key still held: one more tick of chakra into it. False: let it go. */
+    private static boolean pour(LivingEntity entity, Casting casting) {
+        if (casting.limit <= 1f || !(entity instanceof Player player) || !keyHeld(player, casting.id)) {
+            return false;
+        }
+        if (casting.pour < casting.pourMax()) {
+            float more = cost(player, casting.id, casting.def) * Mastery.POUR_COST / Mastery.POUR_TICKS;
+            if (!player.getAbilities().instabuild && !ShinobiCapability.get(player).map(d -> d.tryConsumeChakra(more)).orElse(false)) {
+                return false;
+            }
+            if (++casting.pour == casting.pourMax()) {
+                JutsuSounds.sealsComplete(entity); // full: that is all it takes from you
+            }
+        } else if (++casting.full > Mastery.HOLD_TICKS) {
+            return false;
+        }
+        JutsuSounds.held(entity, casting.def, casting.pour);
+        if (entity.tickCount % 3 == 0) {
+            com.noirm.vfx.Vfx.ink(com.noirm.vfx.ink.InkKind.GATHER, com.noirm.vfx.Vfx.palette(casting.def.nature().orElse(null)))
+                    .at(entity.getEyePosition().add(entity.getViewVector(1f).scale(0.7)).add(0, -0.4, 0)).size(0.4 + 0.7 * (casting.grown() - 1)).wide(8).life(6).key(entity, 5).send(entity.level());
+        }
+        com.noirm.chakra.Aura.stir(entity, 0.03f);
+        return true;
+    }
+
     private static void release(LivingEntity entity, Casting casting) {
         if (casting.def.cast() == CastType.CHARGE) {
             if (casting.ticks < casting.def.minCharge()) {
@@ -536,7 +617,9 @@ public final class JutsuCaster {
             int range = Math.max(1, casting.def.maxCharge() - casting.def.minCharge());
             float charge = Math.min(1f, (casting.ticks - casting.def.minCharge()) / (float) range);
             end(entity);
+            GROWN.put(entity, 1f + (Mastery.limit(entity, Mastery.level(entity, casting.id)) - 1f) * charge * (Mastery.great(casting.def) ? 0.8f : 0.4f));
             execute(entity, casting.id, casting.def, charge);
+            GROWN.remove(entity);
         } else {
             stop(entity, casting, true);
         }
@@ -576,6 +659,7 @@ public final class JutsuCaster {
         int seals = com.noirm.run.RunRules.sealless(caster) ? 0 : sealPhaseTicks(id, def);
         if (seals > 0) {
             Casting casting = new Casting(id, def, -1, 0f, true, charge, seals);
+            casting.limit = 1f;
             CASTING.put(caster, casting);
             startSeals(caster, id, casting, seals);
             return true;
@@ -602,7 +686,10 @@ public final class JutsuCaster {
         com.noirm.traits.HitNature.push(def.nature().orElse(null));
         try {
             flourish(caster, id, def);
-            behavior.cast(context);
+            GiveWay.before(context); // ninjas near where it goes spring aside
+            if (!JutsuMeeting.met(context)) {
+                JutsuMeeting.let(caster, () -> behavior.cast(context));
+            }
             com.noirm.aburame.Swarms.onJutsuCast(caster, def, power);
             com.noirm.rinnegan.RinneBell.jutsu(caster, def.chakraCost());
             com.noirm.summon.ToadOil.onJutsuCast(caster, id, def);
@@ -612,8 +699,23 @@ public final class JutsuCaster {
         return true;
     }
 
+    /** Lets {@code caster} hold a channelled jutsu for {@code ticks}, whatever it costs (for the recorder of the J screen's little stage). */
+    public static void show(LivingEntity caster, ResourceLocation id, int ticks) {
+        JutsuDefinition def = JutsuData.get(id);
+        JutsuBehavior behavior = JutsuBehaviors.get(def.behavior());
+        JutsuContext context = new JutsuContext(caster, id, def, 1f, 1f);
+        castAnimation(caster, "cast_seals", ticks);
+        flourish(caster, id, def);
+        behavior.cast(context);
+        int[] tick = {0};
+        GreatTechniques.later(now -> {
+            behavior.channel(context, ++tick[0]);
+            return tick[0] >= ticks || caster.isRemoved();
+        });
+    }
+
     /** An NPC's jutsu went off: its cooldown, training and mastery. */
-    private static void afterNpcCast(LivingEntity caster, ResourceLocation id, JutsuDefinition def) {
+    static void afterNpcCast(LivingEntity caster, ResourceLocation id, JutsuDefinition def) {
         NPC_READY_AT.computeIfAbsent(caster, e -> new HashMap<>()).put(id, caster.level().getGameTime() + cooldown(caster, id, def));
         if (caster instanceof com.noirm.entity.SparringNinja ninja) {
             com.noirm.ally.AllyTraining.onJutsuCast(ninja, def.chakraCost());
@@ -704,7 +806,9 @@ public final class JutsuCaster {
     }
 
     private static void execute(LivingEntity caster, ResourceLocation id, JutsuDefinition def, float charge) {
-        castAnimation(caster, "cast_release", 10);
+        if (!CastPoses.letGo(caster, def)) {
+            castAnimation(caster, "cast_release", 10);
+        }
         if (com.noirm.workshop.Workshop.misfires(caster, id)) {
             // A creation not yet mastered: the chakra is spent, nothing comes out, but it's practice.
             com.noirm.workshop.Workshop.misfire(caster, id, def);
@@ -740,7 +844,11 @@ public final class JutsuCaster {
         }
         // A fresh cast of a minor projectile spammed again and again comes out weaker.
         float power = start ? power(caster, id, def) * spamFactor(caster, id, def) : power(caster, id, def);
-        JutsuContext context = new JutsuContext(caster, id, def, power, charge);
+        float grown = GROWN.getOrDefault(caster, 1f);
+        if (start && !(caster instanceof Player) && Mastery.great(def)) {
+            grown = Math.max(grown, 1f + (Mastery.limit(caster, Mastery.level(caster, id)) - 1f - Mastery.LEAST) * 1.2f); // the strong put more in without thinking
+        }
+        JutsuContext context = new JutsuContext(caster, id, def, power, charge, Math.min(2f, grown));
         FriendlyZones.mark(caster);
         com.noirm.traits.HitNature.push(def.nature().orElse(null)); // the hit's element (clan weaknesses)
         try {
@@ -757,7 +865,18 @@ public final class JutsuCaster {
             if (!"mode".equals(def.behavior()) || !ModeSystem.isActive(caster, id)) {
                 flourish(caster, id, def);
             }
-            behavior.cast(context);
+            if (def.nature().orElse(null) == com.noirm.clan.Nature.FIRE && def.chakraCost() >= 45 && caster.level() instanceof net.minecraft.server.level.ServerLevel level) {
+                LightningArts.heat(level, caster.position()); // the hot air piles up clouds: a sky for Kirin
+            }
+            if (def.chakraCost() > 0) {
+                Mastery.cast(caster, id);
+                com.noirm.chakra.Aura.stir(caster, Mastery.great(def) ? 0.25f * context.grown() : 0.08f);
+            }
+            com.noirm.weapon.WeaponCare.cast(caster, def.nature().orElse(null));
+            Cover.cast(caster, id);
+            if (!JutsuMeeting.met(context)) { // something comes the other way: then they push against each other first
+                JutsuMeeting.let(caster, () -> behavior.cast(context));
+            }
             com.noirm.aburame.Swarms.onJutsuCast(caster, def, power); // fire burns swarms, wind scatters them
             com.noirm.rinnegan.RinneBell.jutsu(caster, def.chakraCost() * context.charge());
             Sharingan.onJutsuCast(caster, id);
@@ -784,10 +903,7 @@ public final class JutsuCaster {
                 float xp = (data.identity().has(ClanTrait.JUTSU_PRODIGY) ? 2 : 1) * com.noirm.traits.Perks.mult(data, com.noirm.traits.Perk.MASTERY);
                 int whole = (int) xp;
                 data.jutsu().addXp(id, whole + (player.getRandom().nextFloat() < xp - whole ? 1 : 0)); // talents (Prodigy), clan
-                if (data.jutsu().masteryLevel(id) > before) {
-                    com.noirm.training.Skills.grant(player, com.noirm.training.Skills.Skill.INTELLIGENCE, 12f);
-                    com.noirm.clan.NatureSystem.checkMasteryUnlocks(player, data, id, true); // Reserves gate (playthrough)
-                }
+                Mastery.grown(player, data, id, before);
                 data.markPowersDirty();
             });
         }
@@ -924,6 +1040,7 @@ public final class JutsuCaster {
         } else if (id.equals(com.noirm.biju.BijuSystem.BEAST_BALL) && caster instanceof com.noirm.entity.SparringNinja ninja) {
             power *= beastBallScale(ninja.tails());
         }
+        power *= com.noirm.chakra.Charging.power(caster); // chakra gathered just before
         power *= com.noirm.senjutsu.SageMode.jutsuPowerMultiplier(caster); // nature energy behind every jutsu
         power *= com.noirm.rinnegan.RinneHunger.strength(caster); // somebody else's chakra, past the brim
         power *= com.noirm.entity.ShadowClone.comboPower(caster, id); // a clone helping shape the Rasengan

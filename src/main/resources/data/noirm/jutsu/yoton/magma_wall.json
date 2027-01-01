@@ -1,0 +1,20 @@
+{
+  "nature": "lava",
+  "behavior": "magma_wall",
+  "rank": "B",
+  "chakra_cost": 26,
+  "cooldown": 280,
+  "unlock": {
+    "after": "noirm:yoton/magma_bullet",
+    "mastery": 1
+  },
+  "params": {
+    "radius": 2.5,
+    "count": 4,
+    "duration": 180,
+    "damage": 3,
+    "knockback": 0.8,
+    "posture": 15,
+    "fire_seconds": 4
+  }
+}

@@ -4,6 +4,8 @@ import com.noirm.Noirm;
 import com.noirm.clan.Nature;
 import com.noirm.combat.CombatSystem;
 import com.noirm.vfx.Vfx;
+import com.noirm.vfx.ink.InkKind;
+import com.noirm.vfx.ink.InkLook;
 import com.noirm.world.Destruction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -50,7 +52,7 @@ public final class GreatTechniques {
 
     /** Plays something out over the next ticks: {@code step} gets the game time and returns true when done. */
     static void later(java.util.function.LongPredicate step) {
-        PENDING.add(step::test);
+        PENDING.add(JutsuMeeting.canBeCut(step)::test);
     }
 
     // ---------------------------------------------------------------- strike (Kirin)
@@ -72,7 +74,7 @@ public final class GreatTechniques {
         int[] countdown = {Math.max(1, p.duration())};
         level.playSound(null, at.x, at.y, at.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 2f, 0.6f);
         Vec3[] spot = {at};
-        PENDING.add(now -> {
+        later(now -> {
             if (target != null && target.isAlive()) {
                 spot[0] = target.position(); // it follows its target, like the dragon it's named for
             }
@@ -137,33 +139,37 @@ public final class GreatTechniques {
         double speed = Math.max(0.2, p.speed());
         Set<LivingEntity> hit = new HashSet<>();
         double[] travelled = {0};
-        Vfx.Palette palette = Vfx.palette(nature);
-        PENDING.add(now -> {
-            travelled[0] += speed;
-            if (travelled[0] > p.range() || !caster.isAlive()) {
+        boolean fire = nature == Nature.FIRE;
+        // Water towers over whoever stands before it: a small tsunami.
+        double height = fire ? 1.5 + halfWidth * 0.5 : nature == Nature.WATER ? 2.2 + halfWidth * 0.75 : 1.2 + halfWidth * 0.55;
+        int life = Math.round((float) (p.range() / speed / com.noirm.vfx.ink.InkPaths.ROLLS)), rolls = Math.round(life * com.noirm.vfx.ink.InkPaths.ROLLS);
+        Vec3 from = ElementalBehaviors.ground(level, origin), goal = ElementalBehaviors.ground(level, origin.add(dir.scale(p.range())));
+        if (!fire) {
+            Arts.show(com.noirm.vfx.ink.InkKind.WAVE, nature == Nature.BOIL ? com.noirm.vfx.ink.InkLook.WATER : com.noirm.vfx.ink.InkLook.of(nature), from).to(goal).size(height).wide(halfWidth * 2.2).life(life).send(level);
+            com.noirm.vfx.Vfx.quake(level, origin, 0.6f, halfWidth * 4);
+        }
+        int[] age = {0};
+        later(now -> {
+            travelled[0] = fire ? travelled[0] + speed : p.range() * com.noirm.vfx.ink.InkPaths.wave(++age[0], life);
+            if ((fire ? travelled[0] > p.range() : age[0] > rolls) || !caster.isAlive()) {
+                if (nature == Nature.WATER && caster.isAlive()) {
+                    WaterArts.flood(caster, goal, halfWidth, 160);
+                }
                 return true;
             }
             Vec3 front = origin.add(dir.scale(travelled[0]));
-            double height = 1.5 + halfWidth * 0.5;
-            // The wall itself: a sheet of the nature's particles, thickest at the base.
-            double step = nature == Nature.FIRE ? Math.max(1.0, halfWidth / 8) : 0.8;
-            for (double s = -halfWidth; s <= halfWidth; s += step) {
-                Vec3 base = front.add(side.scale(s));
-                if (nature == Nature.FIRE) {
-                    // A towering wall of flame cells and tongues (taller in the middle).
-                    double tall = height * (1.0 - 0.35 * Math.abs(s) / Math.max(1, halfWidth));
-                    com.noirm.vfx.FireVfx.wallSlice(level, base, tall, dir, (float) step);
-                    continue;
+            if (fire) { // a towering wall of flame, taller in the middle
+                double step = Math.max(1.0, halfWidth / 8);
+                for (double s = -halfWidth; s <= halfWidth; s += step) {
+                    com.noirm.vfx.FireVfx.wallSlice(level, front.add(side.scale(s)), height * (1.0 - 0.35 * Math.abs(s) / Math.max(1, halfWidth)), dir, (float) step);
                 }
-                Vfx.burst(level, Vfx.glow(palette.core(), palette.mid(), 0.7f, 0.3f, 8), base.add(0, height * level.random.nextDouble(), 0), 1, 0.3, 0.05);
-                Vfx.one(level, Vfx.smoke(palette.edge(), 1.0f, 18), base.add(0, height, 0), dir.scale(0.1).add(0, 0.06, 0));
-                if (nature == Nature.WATER) {
-                    level.sendParticles(ParticleTypes.SPLASH, base.x, base.y + height * 0.5, base.z, 6, 0.3, height * 0.4, 0.3, 0.1);
-                } else if (nature == Nature.FIRE) {
-                    level.sendParticles(ParticleTypes.FLAME, base.x, base.y + height * 0.5, base.z, 4, 0.3, height * 0.4, 0.3, 0.03);
-                } else {
-                    level.sendParticles(ParticleTypes.CLOUD, base.x, base.y + height * 0.5, base.z, 3, 0.3, height * 0.4, 0.3, 0.08);
+            }
+            if (nature == Nature.BOIL && age[0] % 2 == 0) { // it boils as it comes
+                for (int i = -1; i <= 1; i++) {
+                    Arts.show(com.noirm.vfx.ink.InkKind.PUFF, com.noirm.vfx.ink.InkLook.STEAM, front.add(side.scale(i * halfWidth * 0.6 + level.random.nextGaussian())).add(0, height * (0.9 - 0.3 * Math.abs(i)), 0)).size(halfWidth * 0.4).life(20).send(level);
                 }
+            } else if (nature == Nature.LAVA && age[0] % 4 == 0) { // and leaves this behind
+                Arts.show(com.noirm.vfx.ink.InkKind.POOL, com.noirm.vfx.ink.InkLook.LAVA, ElementalBehaviors.ground(level, front)).size(halfWidth * 0.7).life(60).send(level);
             }
             AABB band = new AABB(front.add(side.scale(-halfWidth)).add(0, -1, 0), front.add(side.scale(halfWidth)).add(0, height, 0)).inflate(0.8);
             for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, band, e -> JutsuEffects.isTarget(caster, e) && e.isAlive() && !e.isSpectator())) {
@@ -203,15 +209,27 @@ public final class GreatTechniques {
         Vfx.flash(level, center, palette, radius * 0.8f);
         Vfx.shockwave(level, caster.position().add(0, 0.2, 0), palette, radius);
         if (nature == Nature.LIGHTNING) {
-            Vfx.arcs(level, caster, 6, Vfx.LIGHTNING);
-            com.noirm.vfx.LightningVfx.armor(level, caster, 0);
-            com.noirm.vfx.LightningVfx.groundForks(level, caster.position(), radius * 1.5f, 8);
-            Vfx.discharge(level, center, radius, 4, Vfx.LIGHTNING);
+            Arts.show(InkKind.ARCS, InkLook.LIGHTNING, Vec3.ZERO).on(caster).size(caster.getBbWidth()).wide(7).power(caster.getBbHeight()).life(20).send(level);
+            for (int i = 0; i < 3; i++) { // it runs out over the ground in three beats, thick and long
+                int late = i * 4;
+                float r = radius * (1.1f + 0.35f * i);
+                Arts.goesOn(caster, t -> {
+                    if (t > late) {
+                        Arts.show(InkKind.FORKS, InkLook.LIGHTNING, caster.position()).size(r).wide(11).life(11).send(level);
+                    }
+                    return t > late;
+                });
+            }
+            for (int i = 0; i < 7; i++) {
+                double g = i * 0.9 + level.random.nextDouble();
+                Vec3 out = new Vec3(Math.cos(g), 0.35 + level.random.nextDouble() * 0.6, Math.sin(g)).scale(radius * 0.9);
+                Arts.show(InkKind.BOLT, InkLook.LIGHTNING, center).to(center.add(out)).size(0.12).wide(0.9).power(1).life(12).send(level);
+            }
         }
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(radius),
                 e -> JutsuEffects.isTarget(caster, e) && e.isAlive() && e.distanceTo(caster) <= radius)) {
             if (nature == Nature.LIGHTNING) {
-                com.noirm.vfx.LightningVfx.forked(level, center, victim.position().add(0, victim.getBbHeight() * 0.5, 0), 0.09f, 7);
+                Arts.show(InkKind.BOLT, InkLook.LIGHTNING, center).to(Arts.chest(victim)).size(0.17).wide(0.7).power(1).life(12).send(level);
             }
             JutsuEffects.hit(caster, victim, p.damage() * power, p.knockback(), p.posture() * power, p.fireSeconds(), victim.position().subtract(caster.position()));
             if (p.stun() > 0) {

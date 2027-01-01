@@ -106,9 +106,6 @@ public final class ChakraDrills {
             if (player.tickCount % 20 == 0 && data.getControl() < TrainingSystem.DRILL_CAP) {
                 Supplementary.grant(player, data, Supplementary.Stat.CONTROL, CLIMB_XP);
             }
-            if (player.tickCount % 4 == 0 && player.level() instanceof ServerLevel level) {
-                level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 0.05, player.getZ(), 1, 0.15, 0.02, 0.15, 0.005);
-            }
         }
         tickLeaf(player, data);
     }

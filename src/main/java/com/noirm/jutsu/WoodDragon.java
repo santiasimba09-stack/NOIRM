@@ -104,7 +104,7 @@ public class WoodDragon extends Entity {
 
     /** How big the dragon is for a target this wide: thicker and longer round a tailed beast. */
     public static float scaleFor(float targetWidth) {
-        return Mth.clamp((float) Math.sqrt(Math.max(0.6f, targetWidth) / 0.6f), 1f, 3f);
+        return Mth.clamp((float) Math.sqrt(Math.max(0.6f, targetWidth) / 0.6f) * 1.5f, 1.5f, 3.6f);
     }
 
     // ---------------------------------------------------------------- the path

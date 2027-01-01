@@ -1,6 +1,9 @@
 package com.noirm.summon;
 
 import com.noirm.Noirm;
+import com.noirm.vfx.ink.Ink;
+import com.noirm.vfx.ink.InkKind;
+import com.noirm.vfx.ink.InkLook;
 import com.noirm.clan.Nature;
 import com.noirm.jutsu.JutsuDefinition;
 import com.noirm.world.Land;
@@ -51,7 +54,6 @@ public final class ToadOil {
     public static final float COMBO_BONUS = 1.5f;
     /** A fire jutsu cast within this many blocks of a slick lights it. */
     public static final double FIRE_REACH = 14;
-    private static final DustParticleOptions OIL = new DustParticleOptions(new Vector3f(0.55f, 0.42f, 0.12f), 1.2f);
 
     /** One patch of oil. */
     public static final class Patch {
@@ -98,11 +100,8 @@ public final class ToadOil {
         Vec3 ground = groundAt(level, at);
         // The gob flies: a short arc of particles from the mouth to the ground.
         Vec3 from = shooter.position().add(0, shooter.getBbHeight() * 0.6, 0);
-        for (int i = 0; i <= 10; i++) {
-            double t = i / 10.0;
-            Vec3 p = from.lerp(ground, t).add(0, Math.sin(t * Math.PI) * 1.2, 0);
-            level.sendParticles(OIL, p.x, p.y, p.z, 2, 0.05, 0.05, 0.05, 0);
-        }
+        Ink.of(InkKind.JET, InkLook.OIL).at(from).to(ground.add(0, 0.3, 0)).size(0.75).life(11).send(level);
+        Ink.of(InkKind.SPLASH, InkLook.OIL).at(ground).size(1.2).life(18).send(level);
         level.playSound(null, BlockPos.containing(from), SoundEvents.SLIME_SQUISH, SoundSource.NEUTRAL, 1f, 0.6f);
         Patch patch = new Patch(level, ground, owner, toad, level.getGameTime() + SLICK_TICKS);
         PATCHES.add(patch);
@@ -211,8 +210,7 @@ public final class ToadOil {
         List<LivingEntity> inside = level.getEntitiesOfClass(LivingEntity.class, p.box(),
                 e -> e.isAlive() && e.position().distanceTo(p.centre) <= p.radius + 0.5);
         if (p.burning()) {
-            level.sendParticles(ParticleTypes.FLAME, p.centre.x, p.centre.y + 0.3, p.centre.z, 10, p.radius * 0.45, 0.3, p.radius * 0.45, 0.03);
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, p.centre.x, p.centre.y + 1, p.centre.z, 2, p.radius * 0.3, 0.4, p.radius * 0.3, 0.01);
+            Ink.of(InkKind.FLAMES, InkLook.FIRE).at(p.centre).size(p.radius * 0.9).power(1.5).life(12).near().send(level);
             if (now % 10 == 0) {
                 Entity owner = level.getEntity(p.owner);
                 float damage = BURN_DAMAGE * (p.combo ? COMBO_BONUS : 1f);
@@ -226,7 +224,7 @@ public final class ToadOil {
             }
             return;
         }
-        level.sendParticles(OIL, p.centre.x, p.centre.y + 0.1, p.centre.z, 4, p.radius * 0.45, 0.02, p.radius * 0.45, 0);
+        Ink.of(InkKind.POOL, InkLook.OIL).at(p.centre).size(p.radius).life(12).near().send(level);
         boolean fire = false;
         for (LivingEntity e : inside) {
             if (e.isOnFire()) {

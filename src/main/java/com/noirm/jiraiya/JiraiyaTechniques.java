@@ -1,6 +1,9 @@
 package com.noirm.jiraiya;
 
 import com.noirm.Noirm;
+import com.noirm.vfx.ink.Ink;
+import com.noirm.vfx.ink.InkKind;
+import com.noirm.vfx.ink.InkLook;
 import com.noirm.jutsu.JutsuContext;
 import com.noirm.master.Apprentices;
 import com.noirm.summon.Summons;
@@ -70,9 +73,6 @@ public final class JiraiyaTechniques {
     public static final float MANE_GUARD = 0.55f;
     public static final float MANE_THORNS = 3f;
     public static final int SEAL_TICKS_PLAYER = 20 * 20, SEAL_TICKS_NPC = 20 * 30;
-    private static final DustParticleOptions FLESH = new DustParticleOptions(new Vector3f(0.75f, 0.3f, 0.35f), 1.4f);
-    private static final DustParticleOptions MUD = new DustParticleOptions(new Vector3f(0.3f, 0.22f, 0.12f), 1.4f);
-    private static final DustParticleOptions BARRIER = new DustParticleOptions(new Vector3f(0.85f, 0.75f, 0.4f), 1f);
 
     /** Lion's Mane: guarded until this game time. */
     private static final Map<UUID, Long> MANE = new HashMap<>();
@@ -186,10 +186,12 @@ public final class JiraiyaTechniques {
         }
         List<ToadOil.Patch> patches = ToadOil.stream(combo ? toad : caster, dir, ctx.params().range(), combo);
         // the flame rides the oil out: a burst of fire along the line, then every patch goes up
-        for (double d = 1; d <= ctx.params().range(); d += 0.8) {
-            Vec3 p = caster.position().add(dir.scale(d)).add(0, 1.2, 0);
-            level.sendParticles(ParticleTypes.FLAME, p.x, p.y, p.z, 4, 0.3, 0.3, 0.3, 0.02);
-        }
+        Vec3 mouth = caster.getEyePosition().add(dir.scale(0.5)).add(0, -0.15, 0), far = caster.position().add(dir.scale(ctx.params().range())).add(0, 0.8, 0);
+        int[] age = {0};
+        com.noirm.jutsu.JutsuBehaviors.goOn(t -> {
+            Ink.of(InkKind.JET, InkLook.FIRE).at(mouth).to(far).size(combo ? 2.6 : 1.9).life(5).key(caster, 9).send(level);
+            return ++age[0] > 14;
+        });
         level.playSound(null, caster.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.2f, 0.7f);
         for (ToadOil.Patch p : patches) {
             ToadOil.ignite(level, p.centre, 0.5, caster);
@@ -208,7 +210,16 @@ public final class JiraiyaTechniques {
         LivingEntity caster = ctx.caster();
         int ticks = ctx.params().duration();
         MANE.put(caster.getUUID(), caster.level().getGameTime() + ticks);
-        ctx.level().sendParticles(ParticleTypes.WHITE_ASH, caster.getX(), caster.getY() + 1.4, caster.getZ(), 60, 0.5, 0.6, 0.5, 0.02);
+        long until = caster.level().getGameTime() + ticks;
+        com.noirm.jutsu.JutsuBehaviors.goOn(t -> { // the hair grows, winds round its owner and stands on end
+            if (!caster.isAlive() || caster.level() != ctx.level() || caster.level().getGameTime() >= until) {
+                return true;
+            }
+            if (caster.level().getGameTime() % 3 == 0) {
+                Ink.of(InkKind.COIL, InkLook.HAIR).at(Vec3.ZERO).on(caster).size(caster.getBbWidth() * 0.85).wide(caster.getBbHeight() * 1.02).power(0.17).life(6).key(caster, 9).send(caster.level());
+            }
+            return false;
+        });
         ctx.level().playSound(null, caster.blockPosition(), SoundEvents.ARMOR_EQUIP_CHAIN, SoundSource.PLAYERS, 1f, 0.6f);
         if (caster instanceof Player p) {
             p.displayClientMessage(Component.translatable("message.noirm.jiraiya.mane_on", ticks / 20).withStyle(ChatFormatting.GRAY), true);
@@ -232,7 +243,7 @@ public final class JiraiyaTechniques {
             hitter.hurt(victim.damageSources().thorns(victim), MANE_THORNS);
             Vec3 away = hitter.position().subtract(victim.position()).normalize().scale(0.6);
             hitter.push(away.x, 0.2, away.z);
-            ((ServerLevel) victim.level()).sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY() + 1.4, victim.getZ(), 12, 0.4, 0.4, 0.4, 0.2);
+            Ink.of(InkKind.SPIKE_RING, InkLook.HAIR).at(victim.position()).size(1.5).wide(1.1).life(14).send(victim.level());
             if (victim instanceof Player p) {
                 Apprentices.progress(p, "lion_mane", 1f);
             }
@@ -257,6 +268,7 @@ public final class JiraiyaTechniques {
     public static void barrier(JutsuContext ctx) {
         Zone z = zone("barrier", ctx, ctx.caster().position(), ctx.params().radius(), ctx.params().duration());
         z.caught.add(ctx.caster().getUUID());
+        Ink.of(InkKind.SCRIPT, InkLook.WRITING).at(ctx.caster().position()).along(new Vec3(4, 0, 0)).size(0.36).power(8).life(44).send(ctx.level());
         ctx.level().playSound(null, ctx.caster().blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1f, 1.4f);
     }
 
@@ -309,7 +321,7 @@ public final class JiraiyaTechniques {
                 e -> e.isAlive() && e.position().distanceTo(z.centre) <= z.radius && (owner == null ? !e.getUUID().equals(z.owner) : !friendly(owner, e)));
         switch (z.kind) {
             case "toad_mouth" -> {
-                level.sendParticles(FLESH, z.centre.x, z.centre.y + 0.1, z.centre.z, 14, z.radius * 0.5, 0.05, z.radius * 0.5, 0);
+                Ink.of(InkKind.GULLET, InkLook.FLESH).at(z.centre).size(z.radius).wide(z.radius * 0.72).life(9).near().send(level);
                 for (LivingEntity e : inside) {
                     e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 4, false, false));
                     Vec3 m = e.getDeltaMovement();
@@ -326,9 +338,7 @@ public final class JiraiyaTechniques {
                 }
             }
             case "swamp" -> {
-                level.sendParticles(MUD, z.centre.x, z.centre.y + 0.1, z.centre.z, 16, z.radius * 0.5, 0.05, z.radius * 0.5, 0);
-                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MUD.defaultBlockState()), z.centre.x, z.centre.y + 0.2,
-                        z.centre.z, 6, z.radius * 0.4, 0.1, z.radius * 0.4, 0.05);
+                Ink.of(InkKind.MIRE, InkLook.MUD).at(z.centre).size(z.radius).life(9).near().send(level);
                 for (LivingEntity e : inside) {
                     e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 3, false, false));
                     e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 20, 0, false, false));
@@ -341,13 +351,6 @@ public final class JiraiyaTechniques {
                 }
             }
             case "barrier" -> {
-                if (now % 20 == 0) {
-                    for (int i = 0; i < 24; i++) {
-                        double a = Math.PI * 2 * i / 24;
-                        level.sendParticles(BARRIER, z.centre.x + Math.cos(a) * z.radius, z.centre.y + 0.5, z.centre.z + Math.sin(a) * z.radius,
-                                1, 0, 0.3, 0, 0);
-                    }
-                }
                 for (LivingEntity e : inside) {
                     e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 30, 0, false, false));
                     if (z.caught.add(e.getUUID()) && owner instanceof Player p && e instanceof Mob mob && (mob.getTarget() == p || e instanceof net.minecraft.world.entity.monster.Enemy
@@ -382,7 +385,17 @@ public final class JiraiyaTechniques {
         target.addEffect(new MobEffectInstance(PerkEffects.CHAKRA_SEAL.get(), ticks, 0));
         com.noirm.jutsu.JutsuCaster.cancel(target);
         ServerLevel level = (ServerLevel) target.level();
-        level.sendParticles(ParticleTypes.ENCHANT, target.getX(), target.getY() + 1, target.getZ(), 40, 0.3, 0.5, 0.3, 0.5);
+        Vec3 way = by == null ? target.getLookAngle() : by.position().subtract(target.position());
+        way = way.multiply(1, 0, 1).lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : way.multiply(1, 0, 1).normalize();
+        Vec3 belly = new Vec3(0, target.getBbHeight() * 0.5, 0).add(way.scale(target.getBbWidth() * 0.5 + 0.1));
+        Ink.of(InkKind.MARK, InkLook.VIOLET).at(belly).along(way).on(target).size(0.62).power(1).life(50).send(level);
+        Ink.of(InkKind.FLASH, InkLook.VIOLET).at(target.position().add(belly)).size(1).life(7).send(level);
+        Ink.of(InkKind.RINGS, InkLook.VIOLET).at(target.position().add(belly)).along(way).size(1.5).wide(0.3).life(12).send(level);
+        for (int i = 0; i < 5; i++) { // a flame at each of the five fingertips
+            double g = i * Math.PI * 2 / 5;
+            Vec3 side = new Vec3(-way.z, 0, way.x);
+            Ink.of(InkKind.FLAMES, InkLook.VIOLET).at(target.position().add(belly).add(way.scale(0.1)).add(side.scale(Math.cos(g) * 0.34)).add(0, Math.sin(g) * 0.34, 0)).size(0.07).power(0.3).life(14).send(level);
+        }
         level.playSound(null, target.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1f, 0.6f);
         if (by instanceof Player p) {
             Apprentices.progress(p, "seal", 1f);
@@ -403,7 +416,9 @@ public final class JiraiyaTechniques {
                 freed++;
             }
         }
-        ctx.level().sendParticles(ParticleTypes.END_ROD, caster.getX(), caster.getY() + 1, caster.getZ(), 20, 0.5, 0.6, 0.5, 0.05);
+        Vec3 way = ctx.flatLook();
+        Ink.of(InkKind.MARK, InkLook.HEAL).at(new Vec3(0, caster.getBbHeight() * 0.5, 0).add(way.scale(0.45))).along(way).on(caster).size(0.6).power(1).life(16).send(ctx.level());
+        Ink.of(InkKind.SLIVERS, InkLook.WRITING).at(caster.position().add(0, 1, 0).add(way.scale(0.45))).size(0.6).life(20).send(ctx.level());
         if (caster instanceof Player p) {
             Apprentices.progress(p, "unseal", 1f);
             p.displayClientMessage(Component.translatable("message.noirm.jiraiya.unsealed", freed).withStyle(ChatFormatting.AQUA), true);

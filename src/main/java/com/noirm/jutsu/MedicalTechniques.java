@@ -112,8 +112,7 @@ public final class MedicalTechniques {
             LivingEntity patient = friend != null ? friend : caster;
             patient.heal(ctx.params().damage() * ctx.power() / 20f);
             if (tick % 20 == 0 && drawOutOne(patient)) {
-                Vfx.burst(caster.level(), Vfx.glow(SpiritVfx.POISON.mid(), SpiritVfx.POISON.edge(), 0.25f, 0.05f, 12),
-                        patient.position().add(0, patient.getBbHeight() * 0.6, 0), 4, 0.2, 0.03);
+                Arts.show(com.noirm.vfx.ink.InkKind.PUFF, com.noirm.vfx.ink.InkLook.POISON, Arts.chest(patient)).size(0.45).life(18).send(caster.level());
             }
             if (tick % 2 == 0) {
                 SpiritVfx.mend(caster.level(), patient, hands(caster), 2);
@@ -148,14 +147,9 @@ public final class MedicalTechniques {
             end = next;
         }
         caster.teleportTo(end.x, end.y, end.z);
-        Vfx.streak(level, start, end, SpiritVfx.MEDICAL);
+        Arts.show(com.noirm.vfx.ink.InkKind.STREAK, com.noirm.vfx.ink.InkLook.HEAL, start.add(0, 0.9, 0)).to(end.add(0, 0.9, 0)).size(0.6).life(9).send(level);
         // The cut: a thin, clean arc of chakra across the front.
-        Vec3 side = new Vec3(-dir.z, 0, dir.x);
-        Vec3 front = end.add(0, caster.getBbHeight() * 0.6, 0).add(dir.scale(0.9));
-        for (int i = -5; i <= 5; i++) {
-            Vec3 at = front.add(side.scale(i * 0.12)).add(0, -i * 0.06, 0).subtract(dir.scale(Math.abs(i) * 0.04));
-            Vfx.one(level, Vfx.glow(SpiritVfx.MEDICAL.core(), SpiritVfx.MEDICAL.mid(), 0.12f, 0.02f, 5), at, side.scale(0.02));
-        }
+        Arts.show(com.noirm.vfx.ink.InkKind.CUT, com.noirm.vfx.ink.InkLook.HEAL, end.add(0, caster.getBbHeight() * 0.6, 0).add(dir.scale(0.9))).along(dir).size(1.9).life(9).send(level);
         JutsuBehaviors.sound(caster, com.noirm.sound.NoirmSounds.SWING_LIGHT.get(), 1f, 1.38f);
         if (victim == null) {
             return;
@@ -164,8 +158,8 @@ public final class MedicalTechniques {
         JutsuEffects.applyEffects(victim, p.effect(), p.effectTicks());
         CombatSystem.stun(victim, p.stun());
         Vec3 contact = victim.position().add(0, victim.getBbHeight() * 0.6, 0);
-        Vfx.radial(level, Vfx.shard(SpiritVfx.MEDICAL.mid(), 0.12f, 8), contact, 8, 0.3);
-        Vfx.burst(level, Vfx.glow(0xFFFFFF, SpiritVfx.MEDICAL.mid(), 0.5f, 0.1f, 4), contact, 1, 0, 0);
+        Arts.show(com.noirm.vfx.ink.InkKind.FLASH, com.noirm.vfx.ink.InkLook.HEAL, contact).size(0.8).life(6).send(level);
+        Arts.show(com.noirm.vfx.ink.InkKind.SPLASH, com.noirm.vfx.ink.InkLook.BLOOD, contact).size(0.4).life(12).send(level);
         SpiritTechniques.hitstop(caster, 3);
         SpiritTechniques.hitstop(victim, 3);
         level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), com.noirm.sound.NoirmSounds.HIT_LIGHT.get(), SoundSource.PLAYERS, 0.8f, 1.34f);
@@ -220,13 +214,10 @@ public final class MedicalTechniques {
         patient.heal(ctx.params().damage() * ctx.power());
         Vec3 body = patient.position().add(0, patient.getBbHeight() * 0.6, 0);
         Vec3 hand = hands(caster);
-        // The poison is drawn out as a dark violet bead that gathers in the palm, then bursts.
-        for (double d = 0; d < body.distanceTo(hand); d += 0.3) {
-            Vec3 at = body.add(hand.subtract(body).normalize().scale(d));
-            Vfx.one(level, Vfx.glow(SpiritVfx.POISON.mid(), SpiritVfx.POISON.edge(), 0.14f, 0.06f, 8), at, hand.subtract(at).normalize().scale(0.08));
-        }
-        Vfx.burst(level, Vfx.glow(SpiritVfx.POISON.accent(), SpiritVfx.POISON.mid(), 0.3f + 0.05f * drawn, 0.05f, 10), hand, 1, 0, 0);
-        Vfx.burst(level, new com.noirm.vfx.VfxOptions(com.noirm.vfx.VfxKind.SMOKE, SpiritVfx.POISON.mid(), 0x201028, 0.3f, 0.8f, 20, -0.004f, 0.9f), hand, 4, 0.1, 0.02);
+        // The poison is drawn out as a dark violet thread that gathers in the palm, then bursts.
+        Arts.show(com.noirm.vfx.ink.InkKind.ARM, com.noirm.vfx.ink.InkLook.BLOOD, body).to(hand).size(0.05).wide(0.4).life(24).send(level);
+        Arts.show(com.noirm.vfx.ink.InkKind.GATHER, com.noirm.vfx.ink.InkLook.POISON, hand).size(0.3 + 0.08 * drawn).wide(10).life(20).send(level);
+        Arts.show(com.noirm.vfx.ink.InkKind.PUFF, com.noirm.vfx.ink.InkLook.POISON, hand.add(0, 0.2, 0)).size(0.4 + 0.1 * drawn).life(26).send(level);
         SpiritVfx.mend(level, patient, null, 8);
         SpiritVfx.pulse(level, patient.position(), 1.4f);
         JutsuBehaviors.sound(caster, SoundEvents.BOTTLE_FILL_DRAGONBREATH, 1f, 1.2f);
@@ -277,7 +268,7 @@ public final class MedicalTechniques {
         ServerLevel level = ctx.level();
         LivingEntity target = JutsuBehaviors.lookTarget(caster, p.range(), 25);
         Vec3 hand = hands(caster);
-        Vfx.burst(level, Vfx.glow(SpiritVfx.MEDICAL.core(), SpiritVfx.MEDICAL.mid(), 0.6f, 0.1f, 5), hand, 1, 0, 0);
+        Arts.show(com.noirm.vfx.ink.InkKind.ARCS, com.noirm.vfx.ink.InkLook.HEAL, hand).size(0.35).wide(4).power(0.5).life(10).send(level);
         if (target == null) {
             JutsuBehaviors.message(caster, Component.translatable("message.noirm.jutsu.no_target"));
             return;
@@ -287,7 +278,6 @@ public final class MedicalTechniques {
         derange(target, ticks);
         // Signals crossing: thin green threads crackle over the body.
         Vfx.arcs(level, target, 6, SpiritVfx.MEDICAL.mid());
-        Vfx.burst(level, Vfx.ring(SpiritVfx.MEDICAL.mid(), 1.4f, 8), target.position().add(0, target.getBbHeight() * 0.6, 0), 1, 0, 0);
         JutsuBehaviors.sound(target, SoundEvents.ELDER_GUARDIAN_CURSE, 0.4f, 1.8f);
         JutsuBehaviors.message(caster, Component.translatable("message.noirm.medical.deranged", target.getDisplayName()));
     }

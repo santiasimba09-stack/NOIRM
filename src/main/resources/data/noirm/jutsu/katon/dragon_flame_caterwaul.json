@@ -1,6 +1,6 @@
 {
   "nature": "fire",
-  "behavior": "projectile",
+  "behavior": "beast",
   "rank": "A",
   "chakra_cost": 50,
   "cooldown": 420,
@@ -10,14 +10,14 @@
   },
   "params": {
     "count": 3,
-    "spread": 36,
-    "speed": 0.6,
-    "radius": 2.5,
-    "damage": 9,
-    "knockback": 1.0,
-    "posture": 30,
+    "speed": 0.62,
+    "range": 34,
+    "radius": 3.2,
+    "damage": 8,
+    "knockback": 1.1,
+    "posture": 28,
     "fire_seconds": 6,
-    "homing": 0.12,
+    "homing": 0.14,
     "look": "dragon"
   }
 }

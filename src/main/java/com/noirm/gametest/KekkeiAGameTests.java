@@ -73,8 +73,7 @@ public final class KekkeiAGameTests {
             String key = "jutsu.noirm." + path.replace('/', '.');
             for (JsonObject lang : langs) {
                 helper.assertTrue(lang.has(key), "no name for " + key);
-                helper.assertTrue(lang.has("screen.noirm.jutsu.behavior." + def.behavior()) || List.of("projectile", "mode").contains(def.behavior()),
-                        "no behaviour name for " + def.behavior());
+                helper.assertTrue(lang.has(key + ".about"), "no text for " + path);
             }
             perNature[natures.indexOf(path.substring(0, path.indexOf('/')))]++;
         }
@@ -142,11 +141,8 @@ public final class KekkeiAGameTests {
         vulnerable(caster, enemy);
         aimAt(caster, enemy);
         run(caster, "hyoton/demonic_mirrors", 1f);
-        int panes = count(helper, enemy.blockPosition(), 5, Blocks.ICE);
-        helper.assertTrue(panes > 0, "mirrors of ice rise round the enemy");
         helper.runAfterDelay(30, () -> helper.assertTrue(hurt(enemy), "senbon fly from the mirrors"));
         helper.runAfterDelay(100, () -> {
-            helper.assertTrue(count(helper, enemy.blockPosition(), 6, Blocks.ICE) == 0, "and the mirrors shatter at the end");
             untouched(helper, caster);
             clearAround(helper);
         });

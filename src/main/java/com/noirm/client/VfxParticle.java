@@ -110,7 +110,7 @@ public class VfxParticle extends TextureSheetParticle {
         this.hasPhysics = options.kind() == VfxKind.SHARD;
         this.spin = switch (options.kind()) {
             case SHARD, ASH -> (random.nextFloat() - 0.5f) * 0.6f;
-            case SMOKE, SOOT -> (random.nextFloat() - 0.5f) * 0.05f;
+            case SMOKE, SOOT -> 0f;
             case FLAME, MAGMA -> (random.nextFloat() - 0.5f) * 0.08f; // cells churn slowly
             case CRYSTAL -> (random.nextFloat() - 0.5f) * 0.25f;
             case STEAM -> (random.nextFloat() - 0.5f) * 0.04f;
@@ -155,11 +155,16 @@ public class VfxParticle extends TextureSheetParticle {
         gCol = (c >> 8 & 0xFF) / 255f;
         bCol = (c & 0xFF) / 255f;
         quadSize = Mth.lerp(t, options.size(), options.endSize());
-        // Fade in quickly, hold, fade out over the last 40%.
-        float fadeIn = Math.min(1f, t * 8f);
-        float fadeOut = t < 0.6f ? 1f : 1f - (t - 0.6f) / 0.4f;
-        alpha = Mth.clamp(fadeIn * fadeOut, 0f, 1f) * (options.kind() == VfxKind.SMOKE ? 0.7f
-                : options.kind() == VfxKind.SOOT || options.kind() == VfxKind.STEAM ? 0.85f : 1f);
+        // Nothing turns see-through: it grows in, holds, then shrinks away over the last 40%.
+        if (options.kind() == VfxKind.GLOW) {
+            quadSize = Math.min(quadSize, 0.42f);
+        }
+        float in = Math.min(1f, 0.4f + t * 6f), out = t < 0.6f ? 1f : 1f - (t - 0.6f) / 0.4f;
+        if (options.kind() == VfxKind.GROUND_GLOW) {
+            alpha = Mth.clamp(in * out, 0f, 1f) * 0.6f;
+        } else {
+            quadSize *= in * Math.max(0.05f, out);
+        }
     }
 
     @Override
@@ -169,13 +174,18 @@ public class VfxParticle extends TextureSheetParticle {
 
     @Override
     public ParticleRenderType getRenderType() {
-        return options.kind().glows() ? ADDITIVE : SOFT;
+        return options.kind() == VfxKind.GROUND_GLOW ? ADDITIVE : SOFT;
     }
 
     @Override
     public void render(VertexConsumer consumer, Camera camera, float partialTick) {
         if (options.kind() != VfxKind.RING && options.kind() != VfxKind.GROUND_GLOW) {
-            super.render(consumer, camera, partialTick);
+            double speed = Math.sqrt(xd * xd + yd * yd + zd * zd);
+            if (speed > 0.035 && (options.kind() == VfxKind.GLOW || options.kind() == VfxKind.SPARK)) {
+                stroke(consumer, camera, partialTick, speed);
+            } else {
+                super.render(consumer, camera, partialTick);
+            }
             return;
         }
         // A ring (or a pool of light) lies flat, so it reads as a shockwave on the ground.
@@ -193,6 +203,29 @@ public class VfxParticle extends TextureSheetParticle {
                 consumer.vertex(x + FLAT_X[k] * s, y, z + FLAT_Z[k] * s).uv(FLAT_U[k] == 0 ? u0 : u1, FLAT_V[k] == 0 ? v0 : v1)
                         .color(rCol, gCol, bCol, alpha).uv2(light).endVertex();
             }
+        }
+    }
+
+    /** Flying: a stroke along its way, longer the faster it goes, as an ink pen would draw it. */
+    private void stroke(VertexConsumer consumer, Camera camera, float partialTick, double speed) {
+        Vec3 cam = camera.getPosition();
+        double x = Mth.lerp(partialTick, xo, this.x) - cam.x, y = Mth.lerp(partialTick, yo, this.y) - cam.y, z = Mth.lerp(partialTick, zo, this.z) - cam.z;
+        double dx = xd / speed, dy = yd / speed, dz = zd / speed;
+        // across: square to its way and to the eye
+        double ax = dy * z - dz * y, ay = dz * x - dx * z, az = dx * y - dy * x, l = Math.sqrt(ax * ax + ay * ay + az * az);
+        if (l < 1e-5) {
+            return;
+        }
+        float s = getQuadSize(partialTick);
+        double thin = s * 0.42 / l, longer = s * (0.9 + Math.min(4, speed * 7));
+        ax *= thin;
+        ay *= thin;
+        az *= thin;
+        int light = getLightColor(partialTick);
+        for (int i = 0; i < 4; i++) {
+            double e = i == 0 || i == 3 ? -longer : longer * 0.5, w = i < 2 ? -1 : 1;
+            consumer.vertex((float) (x + dx * e + ax * w), (float) (y + dy * e + ay * w), (float) (z + dz * e + az * w)).uv(i < 2 ? getU0() : getU1(), i == 0 || i == 3 ? getV1() : getV0())
+                    .color(rCol, gCol, bCol, alpha).uv2(light).endVertex();
         }
     }
 

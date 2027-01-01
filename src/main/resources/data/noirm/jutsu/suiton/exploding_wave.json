@@ -1,0 +1,22 @@
+{
+  "nature": "water",
+  "cast": "charge",
+  "behavior": "wave_ride",
+  "rank": "A",
+  "chakra_cost": 55,
+  "cooldown": 520,
+  "min_charge": 8,
+  "max_charge": 30,
+  "unlock": {
+    "after": "noirm:suiton/great_waterfall",
+    "mastery": 1
+  },
+  "params": {
+    "damage": 9,
+    "speed": 0.75,
+    "radius": 4,
+    "duration": 110,
+    "knockback": 1.6,
+    "posture": 40
+  }
+}

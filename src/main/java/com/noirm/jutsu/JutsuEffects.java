@@ -26,6 +26,9 @@ public final class JutsuEffects {
             return; // no friendly fire between you, your clones and your crew
         }
         DamageSource damageSource = source.damageSources().indirectMagic(source, owner);
+        if (damage >= 3 && owner != living) {
+            guarded(damageSource, owner, living, damage, direction);
+        }
         if (damage > 0) {
             living.invulnerableTime = 0;
             com.noirm.combat.ChakraReinforcement.Kind kind = fireSeconds > 0
@@ -45,6 +48,33 @@ public final class JutsuEffects {
             flat = flat.normalize();
             living.knockback(knockback, -flat.x, -flat.z);
             living.hurtMarked = true;
+        }
+    }
+
+    private static final java.util.Map<LivingEntity, Long> SPLIT = com.noirm.data.BodyMaps.weak();
+
+    /** A guard stands in its way: it opens round whoever holds it, and their feet slide back through the dirt. */
+    private static void guarded(DamageSource source, Entity owner, LivingEntity living, float damage, Vec3 direction) {
+        com.noirm.combat.CombatState state = com.noirm.combat.CombatStates.getIfPresent(living);
+        if (state == null || !(living.level() instanceof ServerLevel level)) {
+            return;
+        }
+        CombatSystem.Outcome outcome = CombatSystem.classify(living, state, owner);
+        long now = level.getGameTime();
+        if (outcome != CombatSystem.Outcome.GUARDED && outcome != CombatSystem.Outcome.PARRIED || SPLIT.getOrDefault(living, -100L) > now - 7) {
+            return;
+        }
+        SPLIT.put(living, now);
+        com.noirm.clan.Nature nature = com.noirm.traits.HitNature.of(source);
+        Vec3 way = owner == null ? direction : living.position().subtract(owner.position());
+        way = way.multiply(1, 0, 1).lengthSqr() < 1e-4 ? living.getViewVector(1f).scale(-1) : way.multiply(1, 0, 1).normalize();
+        float much = Math.min(1f, damage / 20f);
+        com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.SPLIT, com.noirm.vfx.ink.InkLook.of(nature)).at(living.position().add(0, living.getBbHeight() * 0.5, 0).subtract(way.scale(0.7)))
+                .along(way).size(living.getBbHeight() * 0.55 + 0.25).wide(0.28 + 0.4 * much).life(16).send(level);
+        living.setDeltaMovement(living.getDeltaMovement().add(way.scale(0.35 + 0.5 * much)));
+        living.hurtMarked = true;
+        if (living.onGround()) {
+            com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.CRACK, com.noirm.vfx.ink.InkLook.EARTH).at(living.position()).to(living.position().add(way.scale(0.9 + 2 * much))).wide(0.3).size(0.3).life(26).send(level);
         }
     }
 

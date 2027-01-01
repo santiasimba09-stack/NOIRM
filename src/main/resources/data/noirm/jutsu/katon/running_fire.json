@@ -1,0 +1,21 @@
+{
+  "nature": "fire",
+  "behavior": "running_fire",
+  "rank": "C",
+  "chakra_cost": 18,
+  "cooldown": 140,
+  "unlock": {
+    "after": "noirm:katon/great_fireball",
+    "mastery": 1
+  },
+  "params": {
+    "range": 20,
+    "radius": 2.6,
+    "speed": 0.75,
+    "duration": 100,
+    "damage": 6,
+    "knockback": 0.5,
+    "posture": 14,
+    "fire_seconds": 4
+  }
+}

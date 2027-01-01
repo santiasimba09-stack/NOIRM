@@ -82,6 +82,7 @@ public class NoirmPlayerRenderer extends PlayerRenderer {
         addLayer(new com.noirm.client.flow.StyleTrails.Layer<>(this)); // the flow styles' limb trails
         addLayer(new GoreMarksLayer<>(this)); // bruises, dirt, soot, cuts and blood
         addLayer(new GoreArmorLayer<>(this)); // and on worn clothes
+        addLayer(new com.noirm.client.ink.BodyCoat<>(this)); // the Earth Spear's stone skin (docs/WAVE_CHAKRA_LOOKS.md)
         addLayer(new com.noirm.client.star.StarWearLayer<>(this)); // the star armour's hot rings, and its splinters (0.58.0)
         wear = new com.noirm.client.wear.WearLayer<>(this);
         addLayer(wear); // what stands off the body of the clothes (docs/WAVE_WARDROBE.md)

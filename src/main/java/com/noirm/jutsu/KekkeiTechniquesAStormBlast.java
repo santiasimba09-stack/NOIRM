@@ -8,6 +8,8 @@ import com.noirm.vfx.Vfx;
 import com.noirm.vfx.VfxKind;
 import com.noirm.vfx.VfxOptions;
 import com.noirm.world.Destruction;
+import com.noirm.vfx.ink.InkKind;
+import com.noirm.vfx.ink.InkLook;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -26,6 +28,8 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+
+import static com.noirm.jutsu.Arts.*;
 
 /**
  * Storm and Explosion release (the chakra wave, share A; see {@link KekkeiTechniquesA}).
@@ -176,21 +180,28 @@ public final class KekkeiTechniquesAStormBlast {
         float halfWidth = p.radius() * (float) Math.sqrt(Math.max(0.5f, power));
         Vec3 origin = caster.position().add(dir.scale(1.5));
         double speed = Math.max(0.2, p.speed());
-        double height = 1.6 + halfWidth * 0.4;
+        double height = 2.4 + halfWidth * 0.7;
+        int life = Math.round((float) (p.range() / speed / com.noirm.vfx.ink.InkPaths.ROLLS)), rolls = Math.round(life * com.noirm.vfx.ink.InkPaths.ROLLS);
+        show(InkKind.WAVE, InkLook.WATER, ground(level, origin)).to(ground(level, origin.add(dir.scale(p.range())))).size(height).wide(halfWidth * 2.2).life(life).send(level);
+        int[] age = {0};
         Set<LivingEntity> hit = new HashSet<>();
         double[] travelled = {0};
-        KekkeiVfxA.cloud(level, caster.position().add(ctx.flatLook().scale(3)).add(0, 5, 0), 2.5f, true);
+        KekkeiVfxA.cloud(level, caster.position().add(ctx.flatLook().scale(3)).add(0, 6, 0), 3.5f, 50);
         Vfx.quake(level, caster.position(), 0.6f, 16);
         KekkeiTechniquesA.playAt(level, caster.position(), com.noirm.sound.NoirmSounds.WATER_SPLASH.get(), 2f, 0.71f);
         KekkeiTechniquesA.playAt(level, caster.position(), SoundEvents.LIGHTNING_BOLT_THUNDER, 1f, 1.2f);
         GreatTechniques.later(now -> {
-            travelled[0] += speed;
-            if (travelled[0] > p.range() || !caster.isAlive()) {
+            travelled[0] = p.range() * com.noirm.vfx.ink.InkPaths.wave(++age[0], life);
+            if (age[0] > rolls || !caster.isAlive()) {
                 return true;
             }
             Vec3 front = origin.add(dir.scale(travelled[0]));
-            for (double s = -halfWidth; s <= halfWidth; s += 1.0) {
-                KekkeiVfxA.tideSlice(level, front.add(side.scale(s)), height * (1.0 - 0.3 * Math.abs(s) / Math.max(1, halfWidth)), dir);
+            for (int i = 0; i < 2; i++) { // lightning runs all over it
+                Vec3 on = front.add(side.scale((level.random.nextDouble() - 0.5) * 2 * halfWidth)).add(0, height * (0.3 + 0.7 * level.random.nextDouble()), 0);
+                show(InkKind.BOLT, InkLook.STORM, on).to(on.add(side.scale(level.random.nextGaussian() * 2.5)).add(0, -height * 0.4, 0).add(dir)).size(0.13).wide(1).power(0.8).life(6).send(level);
+            }
+            if (age[0] % 3 == 0) {
+                show(InkKind.FORKS, InkLook.STORM, ground(level, front)).size(halfWidth).wide(5).life(8).send(level);
             }
             AABB band = new AABB(front.add(side.scale(-halfWidth)).add(0, -1, 0), front.add(side.scale(halfWidth)).add(0, height, 0)).inflate(0.8);
             for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, band, e -> JutsuEffects.isTarget(caster, e) && e.isAlive() && !e.isSpectator())) {
@@ -227,7 +238,8 @@ public final class KekkeiTechniquesAStormBlast {
             targets = new ArrayList<>(targets.subList(0, Math.max(1, p.count())));
         }
         // A dark cloud boils above the caster and the lasers spill out of it.
-        KekkeiVfxA.cloud(level, caster.position().add(ctx.flatLook().scale(3)).add(0, 5.5, 0), 3f, true);
+        Vec3 cloud = caster.position().add(ctx.flatLook().scale(3)).add(0, 7, 0);
+        KekkeiVfxA.cloud(level, cloud, 5f, 46);
         Vfx.quake(level, caster.position(), 0.7f, 20);
         KekkeiTechniquesA.playAt(level, from, SoundEvents.BEACON_ACTIVATE, 2f, 1.8f);
         if (targets.isEmpty()) {
@@ -264,26 +276,46 @@ public final class KekkeiTechniquesAStormBlast {
         });
     }
 
-    /** A laser that leaves along {@code out}, bends twice in the air, and ends at {@code to}. */
+    /** Lasers that swing far out and all end at {@code to}. */
     private static void drawBent(ServerLevel level, Vec3 from, Vec3 to, Vec3 out, float width) {
         double span = from.distanceTo(to);
-        Vec3 a = from.add(out.scale(Math.max(3.5, span * 0.45)));
-        Vec3 mid = a.add(to).scale(0.5);
-        Vec3 b = mid.add(level.random.nextGaussian() * span * 0.15, Math.abs(level.random.nextGaussian()) * span * 0.12, level.random.nextGaussian() * span * 0.15);
-        KekkeiVfxA.laser(level, from, a, width);
-        KekkeiVfxA.laser(level, a, b, width);
-        KekkeiVfxA.laser(level, b, to, width);
-        int[] age = {0};
-        GreatTechniques.later(now -> {
-            if (++age[0] % 3 == 0) { // it burns on the eye a moment longer
-                KekkeiVfxA.laser(level, from, a, width * 0.7f);
-                KekkeiVfxA.laser(level, a, b, width * 0.7f);
-                KekkeiVfxA.laser(level, b, to, width * 0.7f);
+        for (int i = 0; i < 3; i++) { // three of them, each its own way round
+            KekkeiVfxA.ray(level, from, to, width * (i == 0 ? 1.1f : 0.7f), 1.5 + span * (0.22 + 0.12 * i), level.random.nextFloat(), 13 + i * 3);
+        }
+    }
+
+    // ================================================================ Laser Circus
+
+    /** A wheel of lasers: they swing out round the caster's hands every way and come together on whoever stands before them. */
+    static void laserCircus(JutsuContext ctx) {
+        JutsuDefinition.Params p = ctx.params();
+        LivingEntity caster = ctx.caster();
+        ServerLevel level = ctx.level();
+        Vec3 from = hands(caster), look = ctx.look();
+        List<LivingEntity> prey = cone(caster, from, look, p.range(), 38);
+        prey.sort(Comparator.comparingDouble(caster::distanceToSqr));
+        int count = Math.max(3, p.count()) + 3;
+        show(InkKind.LINES_ROUND, InkLook.STORM, from).size(1.2).wide(0.5).life(12).send(level);
+        show(InkKind.FLASH, InkLook.STORM, from).size(1.3).life(7).send(level);
+        KekkeiVfxA.cloud(level, from.add(0, 0.2, 0).subtract(look.scale(0.4)), 0.9f, 16);
+        KekkeiTechniquesA.playAt(level, from, SoundEvents.BEACON_ACTIVATE, 1.6f, 1.9f);
+        KekkeiTechniquesA.playAt(level, from, com.noirm.sound.NoirmSounds.LIGHTNING_SNAP.get(), 0.8f, 1.5f);
+        goesOn(caster, t -> {
+            if (t > count) {
+                return true;
             }
-            return age[0] >= 6;
+            LivingEntity mark = prey.isEmpty() ? null : prey.get(t % prey.size());
+            Vec3 fan = look.yRot((float) Math.toRadians(p.spread() * (t / (double) count - 0.5) * (t % 2 == 0 ? 1 : -1)));
+            Vec3 to = mark != null && mark.isAlive() ? chest(mark) : from.add(fan.scale(free(caster, from, fan, p.range())));
+            KekkeiVfxA.ray(level, from, to, 0.13f, 1.4 + from.distanceTo(to) * 0.3, t * 0.38, 13);
+            if (t <= p.count()) {
+                for (LivingEntity victim : near(caster, to, 0.9)) {
+                    hit(ctx, victim, 1, to.subtract(from));
+                    show(InkKind.FORKS, InkLook.STORM, victim.position()).size(1.5).wide(4).life(8).send(level);
+                }
+            }
+            return false;
         });
-        Vfx.burst(level, new VfxOptions(VfxKind.ZAP, 0xFFFFFF, KekkeiVfxA.STORM_BLUE, 0.6f, 0.9f, 4, 0f, 1f), a, 1, 0, 0);
-        Vfx.burst(level, new VfxOptions(VfxKind.ZAP, 0xFFFFFF, KekkeiVfxA.STORM_BLUE, 0.6f, 0.9f, 4, 0f, 1f), b, 1, 0, 0);
     }
 
     // ================================================================ Detonating Fist
@@ -335,7 +367,10 @@ public final class KekkeiTechniquesAStormBlast {
             if (age[0] < fall) {
                 double t = age[0] / (double) fall;
                 Vec3 body = ground.add(0, 1.5 + height * (1 - t * t), 0);
-                effigy(level, body, 1.4f, age[0]);
+                show(InkKind.EFFIGY, InkLook.CLAY, body.add(0, -1.5, 0)).along(caster.position().subtract(ground).multiply(1, 0, 1)).size(radius * 1.35).power(t > 0.55 ? (t - 0.55) * 2 : 0).life(4).key(caster, 19).seed(77).send(level);
+                if (age[0] == 1) {
+                    show(InkKind.PUFF, InkLook.SMOKE, body.add(0, radius * 0.6, 0)).size(radius).life(26).send(level);
+                }
                 if (age[0] % 4 == 0) {
                     Vfx.burst(level, Vfx.ring(0xFF6A10, radius * (1.2f - 0.4f * (float) t), 6), ground.add(0, 0.1, 0), 1, 0, 0);
                 }
@@ -351,18 +386,6 @@ public final class KekkeiTechniquesAStormBlast {
             Destruction.crater(level, ground, radius * 0.55f, power * 1.3f);
             return true;
         });
-    }
-
-    /** One tick of the falling clay figure: a big chalky body, a head, stubby arms, glowing seams. */
-    private static void effigy(ServerLevel level, Vec3 body, float s, int age) {
-        Vfx.one(level, KekkeiVfxA.clay(s * 2.2f, 2), body, Vec3.ZERO);
-        Vfx.one(level, KekkeiVfxA.clay(s * 1.3f, 2), body.add(0, s * 1.3, 0), Vec3.ZERO);
-        Vfx.one(level, KekkeiVfxA.clay(s * 0.9f, 2), body.add(s * 1.1, s * 0.4, 0), Vec3.ZERO);
-        Vfx.one(level, KekkeiVfxA.clay(s * 0.9f, 2), body.add(-s * 1.1, s * 0.4, 0), Vec3.ZERO);
-        Vfx.one(level, KekkeiVfxA.clay(s * 0.9f, 2), body.add(0, s * 0.4, s * 1.1), Vec3.ZERO);
-        Vfx.one(level, KekkeiVfxA.clay(s * 0.9f, 2), body.add(0, s * 0.4, -s * 1.1), Vec3.ZERO);
-        Vfx.one(level, Vfx.glow(0xFFE0A0, 0xFF6A10, s * (0.6f + 0.1f * (age % 3)), s * 0.4f, 2), body, Vec3.ZERO);
-        Vfx.one(level, KekkeiVfxA.clay(s * 0.7f, 18), body.add(0, s, 0), new Vec3(0, 0.15, 0)); // a trail of chalk dust above it
     }
 
     // ================================================================ Final Art

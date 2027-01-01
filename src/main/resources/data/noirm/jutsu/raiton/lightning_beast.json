@@ -1,0 +1,24 @@
+{
+  "nature": "lightning",
+  "cast": "charge",
+  "behavior": "lightning_beast",
+  "rank": "A",
+  "chakra_cost": 42,
+  "cooldown": 340,
+  "min_charge": 6,
+  "max_charge": 26,
+  "unlock": {
+    "after": "noirm:raiton/false_darkness",
+    "mastery": 3
+  },
+  "params": {
+    "range": 26,
+    "radius": 2.6,
+    "speed": 0.85,
+    "damage": 11,
+    "charge_damage": 5,
+    "stun": 24,
+    "knockback": 1.2,
+    "posture": 45
+  }
+}

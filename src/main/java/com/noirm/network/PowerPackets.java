@@ -29,7 +29,7 @@ public final class PowerPackets {
 
     // ================================================================ client → server
 
-    /** A jutsu key (1–4 in combat mode) went down or up. */
+    /** A jutsu slot (0-15: page × 4 + key) was pressed or let go of. */
     public record JutsuKey(int slot, boolean pressed) {
         public void encode(FriendlyByteBuf buf) {
             buf.writeByte(slot);
@@ -123,7 +123,7 @@ public final class PowerPackets {
     // ================================================================ server → client
 
     /** One learned jutsu, as the HUD and loadout screen need it. */
-    public record JutsuEntry(ResourceLocation id, String rank, int nature, int mastery, boolean copied, int maxCooldown, int maxMastery) {
+    public record JutsuEntry(ResourceLocation id, String rank, int nature, int mastery, boolean copied, int maxCooldown, int maxMastery, float cost) {
         void encode(FriendlyByteBuf buf) {
             buf.writeResourceLocation(id);
             buf.writeUtf(rank);
@@ -132,10 +132,11 @@ public final class PowerPackets {
             buf.writeBoolean(copied);
             buf.writeVarInt(maxCooldown);
             buf.writeByte(maxMastery);
+            buf.writeFloat(cost);
         }
 
         static JutsuEntry decode(FriendlyByteBuf buf) {
-            return new JutsuEntry(buf.readResourceLocation(), buf.readUtf(8), buf.readByte(), buf.readByte(), buf.readBoolean(), buf.readVarInt(), buf.readByte());
+            return new JutsuEntry(buf.readResourceLocation(), buf.readUtf(8), buf.readByte(), buf.readByte(), buf.readBoolean(), buf.readVarInt(), buf.readByte(), buf.readFloat());
         }
     }
 
@@ -209,7 +210,7 @@ public final class PowerPackets {
                 JutsuDefinition def = JutsuData.get(id);
                 if (def != null) {
                     learned.add(new JutsuEntry(id, def.rank(), def.nature().map(Nature::ordinal).orElse(-1),
-                            book.masteryLevel(id), book.isCopied(id), JutsuCaster.cooldown(player, id, def), def.maxMastery()));
+                            book.masteryLevel(id), book.isCopied(id), JutsuCaster.cooldown(player, id, def), def.maxMastery(), JutsuCaster.cost(player, id, def)));
                 }
             }
             List<String> loadout = new ArrayList<>();
@@ -225,8 +226,8 @@ public final class PowerPackets {
             int nextXp = eyes.sharinganStage() > 0 && eyes.sharinganStage() < EyeData.MAX_STAGE ? Sharingan.STAGE_XP[eyes.sharinganStage() + 1] : 0;
             AwakeningData awakening = data.awakening();
             return new SyncPowers(data.identity().clanName(), data.identity().isCanon(), natures, affinities, traits, learned,
-                    loadout, cooldowns, casting == null ? -1 : casting.slot(), casting == null ? 0 : casting.ticks(), castingMax,
-                    casting != null && casting.def().cast() == com.noirm.jutsu.CastType.CHARGE,
+                    loadout, cooldowns, casting == null ? -1 : casting.slot(), casting == null ? 0 : casting.barTicks(), castingMax,
+                    casting != null && (casting.def().cast() == com.noirm.jutsu.CastType.CHARGE || casting.pouring()),
                     eyes.sharinganStage(), eyes.isActive(), eyes.hasByakugan(), eyes.sharinganXp(), nextXp,
                     awakening.resolve(), awakening.lockedInTicks(), awakening.exhaustionTicks(),
                     data.biju().tails(), data.biju().cloakStage(), data.biju().cloakTicks(), data.biju().cooldownTicks(),

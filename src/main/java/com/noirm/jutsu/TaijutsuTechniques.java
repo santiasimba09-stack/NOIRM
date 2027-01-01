@@ -85,8 +85,7 @@ public final class TaijutsuTechniques {
         caster.hurtMarked = true;
         ServerLevel level = ctx.level();
         Vfx.shockwave(level, caster.position(), Vfx.NEUTRAL, 2f);
-        Vfx.burst(level, Vfx.smoke(0xD8D0C0, 0.8f, 18), caster.position().add(0, 0.2, 0), 8, 0.5, 0.05);
-        Vfx.streak(level, target.position(), target.position().add(0, 3, 0), Vfx.NEUTRAL);
+        Arts.show(com.noirm.vfx.ink.InkKind.STREAK, com.noirm.vfx.ink.InkLook.WHITE, target.position()).to(target.position().add(0, 5, 0)).size(0.8).life(14).send(level);
         JutsuBehaviors.sound(caster, com.noirm.sound.NoirmSounds.HIT_HEAVY.get(), 1.2f, 0.84f);
         RUNNING.put(caster, new Sequence(ctx, target));
     }
@@ -103,7 +102,6 @@ public final class TaijutsuTechniques {
             // The wrap: you appear behind them in the air, spin, and drive down.
             Vec3 at = target.position().add(target.getLookAngle().multiply(-0.6, 0, -0.6)).add(0, 0.3, 0);
             caster.teleportTo(at.x, at.y, at.z);
-            Vfx.spiral(level, target.position().add(0, -0.3, 0), Vfx.palette(Nature.WIND), 0.7f, target.getBbHeight() + 0.6f, 3f);
             target.setDeltaMovement(0, LOTUS_SLAM_SPEED, 0);
             target.hurtMarked = true;
             caster.setDeltaMovement(0, LOTUS_SLAM_SPEED, 0);
@@ -119,12 +117,13 @@ public final class TaijutsuTechniques {
                     target.position().subtract(caster.position()));
             CombatSystem.knockDown(target, Math.max(p.stun(), CombatSystem.KNOCKDOWN_TICKS));
             Vfx.shockwave(level, target.position(), Vfx.NEUTRAL, 3f);
-            Vfx.burst(level, Vfx.smoke(0xB8A890, 1.1f, 30), target.position().add(0, 0.2, 0), 14, 0.8, 0.06);
+            Arts.show(com.noirm.vfx.ink.InkKind.STONES, com.noirm.vfx.ink.InkLook.EARTH, target.position()).size(1.8).life(26).send(level);
+            Arts.show(com.noirm.vfx.ink.InkKind.SKIRT, com.noirm.vfx.ink.InkLook.EARTH, target.position()).size(2.6).wide(1.2).life(28).send(level);
             Vfx.quake(level, target.position(), 0.5f, 14);
             JutsuBehaviors.sound(target, com.noirm.sound.NoirmSounds.BIG_IMPACT.get(), 0.7f, 1.14f);
             RUNNING.remove(caster);
         } else {
-            Vfx.aura(level, target.position(), target.getBbWidth(), target.getBbHeight(), Vfx.NEUTRAL, 3);
+            Arts.show(com.noirm.vfx.ink.InkKind.CORKSCREW, com.noirm.vfx.ink.InkLook.HAZE, new Vec3(0, target.getBbHeight() * 0.5, 0)).along(new Vec3(0, -1, 0.01)).on(target).size(0.95).wide(2.6).life(4).key(target, 18).send(level);
         }
     }
 
@@ -135,6 +134,11 @@ public final class TaijutsuTechniques {
         RUNNING.put(ctx.caster(), new Sequence(ctx, null));
     }
 
+    private static Vec3 ctxFlat(Vec3 look) {
+        Vec3 flat = look.multiply(1, 0, 1);
+        return flat.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : flat.normalize();
+    }
+
     private static void tickFlurry(LivingEntity caster, Sequence seq) {
         JutsuDefinition.Params p = seq.ctx.params();
         ServerLevel level = seq.ctx.level();
@@ -142,12 +146,13 @@ public final class TaijutsuTechniques {
         int every = Math.max(1, p.duration() / count);
         Vec3 eye = caster.getEyePosition().add(0, -0.3, 0);
         Vec3 look = caster.getViewVector(1f);
-        // Fists like falling petals of fire: flaring glows across the cone.
-        for (int i = 0; i < 3; i++) {
-            Vec3 at = eye.add(look.scale(0.8 + caster.getRandom().nextDouble() * p.range() * 0.8))
-                    .add((caster.getRandom().nextDouble() - 0.5) * 1.6, (caster.getRandom().nextDouble() - 0.5) * 1.2,
-                            (caster.getRandom().nextDouble() - 0.5) * 1.6);
-            Vfx.burst(level, Vfx.glow(0xFFF0C0, 0xFF6A10, 0.45f, 0.05f, 8), at, 1, 0, 0);
+        // The air burns off the fists: a peacock's tail of flames open round the shoulders, and one fireball for every blow.
+        if (seq.ticks % 2 == 1) {
+            Arts.show(com.noirm.vfx.ink.InkKind.FAN, com.noirm.vfx.ink.InkLook.FIRE, new Vec3(0, caster.getBbHeight() * 0.68, 0).add(look.multiply(-0.15, 0, -0.15))).along(ctxFlat(look)).on(caster).size(2.5).life(5).key(caster, 18).send(level);
+        }
+        for (int i = 0; i < 2; i++) {
+            Vec3 way = look.add((caster.getRandom().nextDouble() - 0.5) * 0.5, (caster.getRandom().nextDouble() - 0.4) * 0.35, (caster.getRandom().nextDouble() - 0.5) * 0.5).normalize();
+            Arts.show(com.noirm.vfx.ink.InkKind.JET, com.noirm.vfx.ink.InkLook.FIRE, eye.add(way.scale(0.6))).to(eye.add(way.scale(p.range()))).size(0.34).life(6).send(level);
         }
         if (seq.ticks % every == 0) {
             int punch = seq.ticks / every;
@@ -159,7 +164,9 @@ public final class TaijutsuTechniques {
                     CombatSystem.stun(target, every + 4);
                 }
             }
-            Vfx.cone(level, eye, look, p.range(), Vfx.palette(Nature.FIRE), 0.5f);
+            if (last) {
+                Arts.show(com.noirm.vfx.ink.InkKind.BLAST, com.noirm.vfx.ink.InkLook.FIRE, eye.add(look.scale(p.range() * 0.8))).size(1.8).life(26).send(level);
+            }
             JutsuBehaviors.sound(caster, last ? com.noirm.sound.NoirmSounds.BIG_IMPACT.get() : com.noirm.sound.NoirmSounds.HIT_LIGHT.get(), last ? 0.6f : 0.5f,
                     1.2f + caster.getRandom().nextFloat() * 0.4f);
             if (last) {

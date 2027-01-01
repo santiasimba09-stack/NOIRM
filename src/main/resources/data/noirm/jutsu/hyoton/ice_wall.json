@@ -1,0 +1,16 @@
+{
+  "nature": "ice",
+  "behavior": "ice_wall",
+  "rank": "C",
+  "chakra_cost": 18,
+  "cooldown": 200,
+  "unlock": {
+    "after": "noirm:hyoton/ice_spear",
+    "mastery": 1
+  },
+  "params": {
+    "radius": 2,
+    "count": 4,
+    "duration": 200
+  }
+}

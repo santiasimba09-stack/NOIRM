@@ -1,0 +1,14 @@
+{
+  "nature": "earth",
+  "behavior": "light_rock",
+  "rank": "A",
+  "chakra_cost": 45,
+  "cooldown": 600,
+  "unlock": {
+    "after": "noirm:doton/added_weight_rock",
+    "mastery": 1
+  },
+  "params": {
+    "duration": 300
+  }
+}

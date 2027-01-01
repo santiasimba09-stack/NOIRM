@@ -227,8 +227,10 @@ public final class Summons {
     /** The summoning smoke: a cloud the size of what came, and the drum-like thud. */
     public static void smoke(ServerLevel level, Entity e) {
         float w = e.getBbWidth(), h = e.getBbHeight();
-        level.sendParticles(ParticleTypes.CLOUD, e.getX(), e.getY() + h * 0.4, e.getZ(), (int) Math.min(200, 20 + w * h * 6), w * 0.6, h * 0.5, w * 0.6, 0.06);
-        level.sendParticles(ParticleTypes.POOF, e.getX(), e.getY() + 0.2, e.getZ(), 20, w * 0.5, 0.1, w * 0.5, 0.05);
+        double big = Math.max(1, Math.max(w, h * 0.7));
+        com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.SCRIPT, com.noirm.vfx.ink.InkLook.WRITING).at(e.position()).along(new Vec3(1.4 + big, 0, 0)).size(0.2 + big * 0.07).power(9).life(38).send(level);
+        com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.PUFF, com.noirm.vfx.ink.InkLook.STEAM).at(e.position().add(0, h * 0.42, 0)).size(big * 0.95 + 0.5).life((int) Math.min(60, 26 + big * 6)).send(level);
+        com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.SKIRT, com.noirm.vfx.ink.InkLook.STEAM).at(e.position()).size(big * 1.4).wide(0.9).life(26).send(level);
         level.playSound(null, e.blockPosition(), SoundEvents.PUFFER_FISH_BLOW_UP, SoundSource.NEUTRAL, 1.2f, Math.max(0.4f, 1.2f - w * 0.08f));
         level.playSound(null, e.blockPosition(), SoundEvents.EVOKER_CAST_SPELL, SoundSource.NEUTRAL, 0.6f, 0.6f);
     }
@@ -561,7 +563,7 @@ public final class Summons {
     }
 
     private static void puff(ServerPlayer player) {
-        player.serverLevel().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 1, player.getZ(), 30, 0.5, 0.8, 0.5, 0.05);
+        com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.PUFF, com.noirm.vfx.ink.InkLook.STEAM).at(player.position().add(0, 0.9, 0)).size(1.2).life(26).send(player.serverLevel());
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.PUFFER_FISH_BLOW_UP, SoundSource.PLAYERS, 1f, 0.8f);
     }
 }

@@ -1,0 +1,19 @@
+{
+  "nature": "magnet",
+  "behavior": "iron_gathering",
+  "rank": "A",
+  "chakra_cost": 48,
+  "cooldown": 420,
+  "unlock": {
+    "after": "noirm:jiton/iron_sand_arm",
+    "mastery": 2
+  },
+  "params": {
+    "range": 20,
+    "radius": 3,
+    "damage": 17,
+    "knockback": 0.8,
+    "posture": 60,
+    "stun": 18
+  }
+}

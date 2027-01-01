@@ -49,10 +49,9 @@ public final class ArtsHud {
         int color;
         if (arts.movingTrial() && arts.trialNature() >= 0) {
             Nature n = Nature.values()[arts.trialNature()];
-            FusionTrial.Stage stage = FusionTrial.stages(n).get(Math.min(FusionTrial.stages(n).size() - 1, arts.trialStage()));
-            title = Component.translatable("hud.noirm.arts.trial", Component.translatable(n.translationKey()),
-                    Component.translatable(FusionTrial.stepKey(stage)), Math.round(arts.trialShare() * 100));
-            share = arts.trialShare();
+            long left = Math.max(0, arts.trialRest() - mc.level.getGameTime());
+            title = Component.translatable("hud.noirm.arts.settling", Component.translatable(n.translationKey()), left / 1200, String.format("%02d", left / 20 % 60));
+            share = 1f - left / (float) FusionTrial.REST_TICKS;
             color = 0xFF000000 | n.color();
         } else if (arts.movingPair() >= 0) {
             ChakraShape shape = ArtsData.pairShape(arts.movingPair());

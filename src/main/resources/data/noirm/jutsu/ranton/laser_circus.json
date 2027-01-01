@@ -1,13 +1,13 @@
 {
   "nature": "storm",
-  "behavior": "beam",
+  "behavior": "laser_circus",
   "rank": "A",
   "starter": true,
   "chakra_cost": 35,
   "cooldown": 200,
   "params": {
     "count": 5,
-    "spread": 24,
+    "spread": 60,
     "range": 16,
     "damage": 4,
     "stun": 8,

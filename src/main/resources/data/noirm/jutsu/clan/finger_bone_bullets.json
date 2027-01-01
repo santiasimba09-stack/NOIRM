@@ -9,6 +9,7 @@
     "spread": 10,
     "speed": 2.2,
     "damage": 3,
-    "posture": 8
+    "posture": 8,
+    "look": "bone"
   }
 }

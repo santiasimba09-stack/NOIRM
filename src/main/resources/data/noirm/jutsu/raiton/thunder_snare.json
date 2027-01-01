@@ -9,5 +9,9 @@
     "stun": 45,
     "damage": 3,
     "posture": 25
+  },
+  "unlock": {
+    "after": "noirm:raiton/electromagnetic_murder",
+    "mastery": 2
   }
 }

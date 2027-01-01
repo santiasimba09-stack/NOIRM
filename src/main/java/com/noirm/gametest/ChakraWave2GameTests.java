@@ -110,87 +110,80 @@ public final class ChakraWave2GameTests {
 
     // ================================================================ fusing natures alone
 
-    /** Fire + Wind → Scorch: blocked until both are ★4 and CTL 40; attune, blend, prove; the nature is yours. */
+    /** One session of this score, as if its time had passed and the chakra had settled. */
+    private static float session(FakePlayer player, ShinobiData data, float score) {
+        long now = player.level().getGameTime();
+        data.arts().setTrialRest(now);
+        FusionTrial.play(player, data);
+        data.arts().setTrialPlaying(now - FusionTrial.SESSION_MIN_TICKS);
+        return FusionTrial.score(player, data, score);
+    }
+
+    /** Fire + Wind → Scorch: a jutsu of each at ★2, then good sessions; no CTL gate; a flawless run is born strong. */
     @GameTest(template = "empty", batch = "noirm_cw2_fusion_ok", timeoutTicks = 100)
     public static void fusionTrialSucceeds(GameTestHelper helper) {
         FakePlayer player = ninja(helper, "noirm_fuser", Nature.FIRE, Nature.WIND);
         ShinobiData data = data(player);
-        master(data, FIREBALL, 2);
-        master(data, AIR_PALM, 2);
-        helper.assertFalse(FusionTrial.start(player, data, Nature.SCORCH), "★2 isn't enough");
+        master(data, FIREBALL, 1);
+        master(data, AIR_PALM, 1);
+        helper.assertFalse(FusionTrial.start(player, data, Nature.SCORCH), "★1 isn't enough");
         master(data, FIREBALL, FusionTrial.PART_MASTERY);
         master(data, AIR_PALM, FusionTrial.PART_MASTERY);
-        helper.assertTrue(NatureSystem.status(data, Nature.SCORCH) == NatureSystem.Status.AVAILABLE, "both parts mastered: available");
-        helper.assertFalse(FusionTrial.start(player, data, Nature.SCORCH), "CTL 10 is too low");
+        helper.assertTrue(NatureSystem.status(data, Nature.SCORCH) == NatureSystem.Status.AVAILABLE, "both parts known: available");
         helper.assertFalse(FusionTrial.start(player, data, Nature.WOOD), "you lack earth and water");
-        data.setControl(FusionTrial.MIN_CTL);
-        helper.assertTrue(FusionTrial.start(player, data, Nature.SCORCH), "the trial begins");
-        List<FusionTrial.Stage> stages = FusionTrial.stages(Nature.SCORCH);
-        helper.assertTrue(stages.size() == 4, "attune ×2, blend, proof: " + stages);
+        helper.assertTrue(FusionTrial.start(player, data, Nature.SCORCH), "it begins, whatever your CTL");
+        helper.assertTrue(FusionTrial.stages(Nature.SCORCH).size() == 4, "attune ×2, blend, proof");
+        // A session takes its time, and then the chakra has to settle.
+        helper.assertTrue(FusionTrial.play(player, data), "a session");
+        near(helper, 0f, FusionTrial.score(player, data, 1f), "over in no time: it doesn't count");
+        helper.assertFalse(FusionTrial.play(player, data), "the chakra has to settle first");
+        // Meditating shortens that, by a flame even more.
         helper.assertTrue(Meditation.start(player), "meditating");
-        // Attune to fire (the first part): nothing moves without a flame.
-        helper.assertFalse(FusionTrial.study(player, data, 10f, 0.99f), "no flame, no progress");
+        long rest = data.arts().trialRest();
+        FusionTrial.rest(player, data, 20);
+        helper.assertTrue(rest - data.arts().trialRest() == 20L * (FusionTrial.REST_MEDITATING - 1), "three times as fast");
         helper.setBlock(new BlockPos(0, 1, 0), Blocks.CAMPFIRE);
-        helper.assertTrue(FusionTrial.study(player, data, 10f, 0.99f), "by a flame it moves");
-        near(helper, 10f, data.arts().trialProgress(), "10 s attuned");
-        FusionTrial.study(player, data, FusionTrial.ATTUNE_SECONDS, 0.99f);
-        helper.assertTrue(data.arts().trialStage() == 1, "fire attuned, now wind");
-        helper.assertFalse(FusionTrial.study(player, data, 10f, 0.99f), "wind needs a leaf in hand");
-        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.OAK_LEAVES));
-        FusionTrial.study(player, data, FusionTrial.ATTUNE_SECONDS, 0.99f);
-        helper.assertTrue(data.arts().trialStage() == 2, "now the blend");
-        helper.assertTrue(FusionTrial.inSetting(player, data.arts()), "flame and leaf at once: the blend's setting");
-        for (int i = 0; i < 10 && data.arts().trialStage() == 2; i++) {
-            FusionTrial.study(player, data, FusionTrial.CHECKPOINT_SECONDS, 0.99f); // a high roll: no failure
+        rest = data.arts().trialRest();
+        FusionTrial.rest(player, data, 20);
+        helper.assertTrue(rest - data.arts().trialRest() == 20L * (FusionTrial.REST_IN_SETTING - 1), "six times by a flame");
+        Meditation.stop(player);
+        // Being good is what counts.
+        near(helper, FusionTrial.GAIN_MIN, session(player, data, 0f), "attuning never breaks, it only goes slowly");
+        near(helper, FusionTrial.GAIN_MAX, session(player, data, 1f), "a perfect one");
+        near(helper, FusionTrial.GAIN_MAX + FusionTrial.GAIN_STREAK, session(player, data, 1f), "and another right after it");
+        helper.assertTrue(data.arts().trialStage() == 1, "fire attuned, and what was left over went into wind");
+        int more = 0;
+        while (data.arts().trialNature() != null && more++ < 12) {
+            session(player, data, 1f);
         }
-        helper.assertTrue(data.arts().trialStage() == 3 && data.arts().trialFails() == 0, "blended without a failure");
-        // The proof: a fire jutsu and a wind jutsu close together, five times.
-        helper.assertFalse(FusionTrial.study(player, data, 100f, 0.99f), "the proof isn't meditation");
-        for (int i = 0; i < FusionTrial.PROOF_WEAVES; i++) {
-            FusionTrial.onCast(player, data, JutsuData.get(FIREBALL));
-            helper.assertFalse(data.identity().affinity(Nature.SCORCH) > 0f && i < FusionTrial.PROOF_WEAVES - 1, "one part alone isn't a weave");
-            FusionTrial.onCast(player, data, JutsuData.get(AIR_PALM));
-        }
-        helper.assertTrue(data.arts().trialNature() == null, "the trial is over");
-        near(helper, Clan.SECONDARY_AFFINITY, data.identity().affinity(Nature.SCORCH), "scorch at the weaker part's strength");
+        helper.assertTrue(data.arts().trialNature() == null && more <= 6, "a master of it is done quickly: " + more);
+        near(helper, Clan.SECONDARY_AFFINITY, data.identity().affinity(Nature.SCORCH), "scorch, natural");
         for (ResourceLocation starter : JutsuData.startersFor(Nature.SCORCH)) {
             helper.assertTrue(data.jutsu().knows(starter), "scorch's starter is learned: " + starter);
+            helper.assertTrue(data.jutsu().masteryLevel(starter) == 2, "flawless: its first jutsu is further on");
         }
-        Meditation.stop(player);
         helper.succeed();
     }
 
-    /** A failed blend: half of it lost, 30% of max health and half the chakra burnt; never lethal. */
+    /** A blend that goes badly wrong: points lost, health and chakra burnt; never lethal. */
     @GameTest(template = "empty", batch = "noirm_cw2_fusion_fail")
     public static void fusionTrialCanFail(GameTestHelper helper) {
         FakePlayer player = ninja(helper, "noirm_failer", Nature.FIRE, Nature.WIND);
         ShinobiData data = data(player);
-        data.setControl(FusionTrial.MIN_CTL);
         FusionTrial.begin(player, data, Nature.SCORCH);
         data.arts().setTrialStage(2); // the blend
-        data.arts().setTrialProgress(FusionTrial.CHECKPOINT_SECONDS - 10f);
-        helper.setBlock(new BlockPos(0, 1, 0), Blocks.CAMPFIRE);
-        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.OAK_LEAVES));
-        helper.assertTrue(Meditation.start(player), "meditating");
+        data.arts().setTrialProgress(50f);
         float health = player.getHealth();
         float chakra = data.getChakra();
-        float chance = FusionTrial.failChance(data);
-        helper.assertTrue(chance >= FusionTrial.FAIL_MIN && chance <= FusionTrial.FAIL_MAX, "a sane failure chance: " + chance);
-        FusionTrial.study(player, data, 20f, 0f); // crosses a checkpoint with the worst roll
-        helper.assertTrue(data.arts().trialFails() == 1, "it failed");
-        near(helper, (FusionTrial.CHECKPOINT_SECONDS - 10f) * (1f - FusionTrial.FAIL_PROGRESS_LOSS), data.arts().trialProgress(), "progress lost");
+        near(helper, -FusionTrial.FAIL_POINTS, session(player, data, 0.1f), "it broke");
+        helper.assertTrue(data.arts().trialFails() == 1, "counted");
+        near(helper, 50f - FusionTrial.FAIL_POINTS, data.arts().trialProgress(), "points lost");
         near(helper, health - player.getMaxHealth() * FusionTrial.FAIL_HEALTH, player.getHealth(), "health burnt");
-        near(helper, chakra * (1f - FusionTrial.FAIL_CHAKRA), data.getChakra(), "chakra burnt");
-        // Never the last point of health.
+        near(helper, chakra * (1f - FusionTrial.SESSION_CHAKRA) * (1f - FusionTrial.FAIL_CHAKRA), data.getChakra(), "chakra burnt");
         player.setHealth(2f);
         FusionTrial.fail(player, data);
         helper.assertTrue(player.getHealth() >= 1f, "a failure never kills");
-        // A high roll passes the next checkpoint.
-        data.arts().setTrialProgress(FusionTrial.CHECKPOINT_SECONDS * 2 - 5f);
-        FusionTrial.study(player, data, 10f, 0.99f);
-        helper.assertTrue(data.arts().trialFails() == 2 && data.arts().trialProgress() > FusionTrial.CHECKPOINT_SECONDS * 2, "survived the checkpoint");
         helper.assertTrue(FusionTrial.abandon(player, data) && data.arts().trialNature() == null, "give up");
-        Meditation.stop(player);
         helper.succeed();
     }
 
@@ -390,6 +383,7 @@ public final class ChakraWave2GameTests {
         try {
             Workshop.testRoll = 0f; // the worst roll: misfires whenever it can
             helper.assertTrue(JutsuCaster.onKey(player, 0, true) == JutsuCaster.Result.OK, "cast");
+            JutsuCaster.onKey(player, 0, false); // (held, it would take in more and more)
             for (int i = 0; i < 20 && JutsuCaster.casting(player) != null; i++) {
                 JutsuCaster.tick(player);
             }
@@ -401,6 +395,7 @@ public final class ChakraWave2GameTests {
             master(data, id, 5);
             data.jutsu().setCooldown(id, 0);
             helper.assertTrue(JutsuCaster.onKey(player, 0, true) == JutsuCaster.Result.OK, "cast again");
+            JutsuCaster.onKey(player, 0, false); // (held, it would take in more and more)
             for (int i = 0; i < 20 && JutsuCaster.casting(player) != null; i++) {
                 JutsuCaster.tick(player);
             }
@@ -413,6 +408,7 @@ public final class ChakraWave2GameTests {
             data.jutsu().equip(1, heavy.jutsuId());
             float health = player.getHealth();
             helper.assertTrue(JutsuCaster.onKey(player, 1, true) == JutsuCaster.Result.OK, "cast the heavy one");
+            JutsuCaster.onKey(player, 1, false); // (held, it would take in more and more)
             for (int i = 0; i < 20 && JutsuCaster.casting(player) != null; i++) {
                 JutsuCaster.tick(player);
             }

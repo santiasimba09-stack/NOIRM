@@ -10,12 +10,12 @@
   },
   "params": {
     "speed": 0.85,
-    "radius": 2.5,
-    "damage": 7,
-    "knockback": 0.8,
-    "posture": 25,
+    "radius": 3.4,
+    "damage": 8,
+    "knockback": 0.9,
+    "posture": 28,
     "fire_seconds": 5,
-    "duration": 80,
+    "duration": 100,
     "effect": "slowness:1",
     "effect_ticks": 30,
     "look": "oil"

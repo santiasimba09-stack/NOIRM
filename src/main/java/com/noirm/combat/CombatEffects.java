@@ -399,7 +399,7 @@ public final class CombatEffects {
 
     /** Two strong attacks meet: a crack, a flash of sparks, a hard shake. */
     static void struggleStart(Struggle s) {
-        if (!(s.a.level() instanceof ServerLevel level)) {
+        if (!(s.a.level() instanceof ServerLevel level) || s.kind == Struggle.Kind.JUTSU) {
             return;
         }
         Vec3 at = s.contact;
@@ -417,7 +417,7 @@ public final class CombatEffects {
 
     /** While they push: sparks at the contact point, a grinding sound, a steady tremble. */
     static void struggleTick(Struggle s) {
-        if (!(s.a.level() instanceof ServerLevel level) || s.age % 3 != 0) {
+        if (!(s.a.level() instanceof ServerLevel level) || s.kind == Struggle.Kind.JUTSU || s.age % 3 != 0) {
             return;
         }
         Vec3 at = s.contact;
@@ -425,7 +425,7 @@ public final class CombatEffects {
             com.noirm.dojutsu.SusanooClash.effects(level, s.a, s.b, at, s.age, s.meter());
             return;
         }
-        level.sendParticles(s.kind == Struggle.Kind.JUTSU ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.CRIT,
+        level.sendParticles(ParticleTypes.CRIT,
                 at.x, at.y, at.z, 6, 0.15, 0.15, 0.15, 0.35);
         if (s.age % 9 == 0) {
             level.playSound(null, at.x, at.y, at.z, s.kind == Struggle.Kind.WEAPON ? SoundEvents.GRINDSTONE_USE : NoirmSounds.SWING_LIGHT.get(),
@@ -437,7 +437,7 @@ public final class CombatEffects {
 
     /** It breaks: a burst at the contact point, and a heavy shake for whoever lost. */
     static void struggleEnd(Struggle s) {
-        if (!(s.a.level() instanceof ServerLevel level)) {
+        if (!(s.a.level() instanceof ServerLevel level) || s.kind == Struggle.Kind.JUTSU) {
             return;
         }
         Vec3 at = s.contact;

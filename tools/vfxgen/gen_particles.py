@@ -1,15 +1,8 @@
-"""gen_particles.py: draws NOIRM's fire and lightning particle sprites (our own, from noise and maths).
+"""gen_particles.py: the small loose bits of NOIRM's drawn jutsu (docs/WAVE_CHAKRA_LOOKS.md): sparks, flecks, little puffs, licks of
+flame, splinters, and the circle of written seals. Everything has hard edges on a pixel grid and two or three flat tones; nothing is a
+soft round light. The big shapes are not here: client/ink draws those as solid bodies.
 
-Writes into src/main/resources/assets/noirm/textures/particle/:
-  flame_0..3.png   cellular flame masses: yellow-white veins between orange cells, deep red edges,
-                   a dark smoky rim (docs/ART_STYLE.md, "Jutsu effects")
-  tongue_0..2.png  curling flame tongues (the licks that rise off fire)
-  zap_0..2.png     lightning spark bursts: sharp "ice-shard" spikes around a hot centre (drawn white,
-                   the game tints them blue)
-  ash_0..1.png     ash flakes (grey; the game tints them)
-  soot_0..3.png    soft billowing smoke puffs (light grey with a lit top; the game tints them dark)
-and the matching sprite lists in assets/noirm/particles/.
-
+Writes textures/particle/*.png with their lists in particles/, and textures/vfx/seal_{circle,strip,mark}.png.
 Run from the repository root: python3 tools/vfxgen/gen_particles.py
 """
 import json
@@ -18,189 +11,256 @@ import os
 import random
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
-OUT = "src/main/resources/assets/noirm/textures/particle"
-LISTS = "src/main/resources/assets/noirm/particles"
-
-# Fire colours (RGB): white-hot, yellow, orange, deep red, smoky rim.
-WHITE_HOT = np.array([255, 250, 214], float)
-YELLOW = np.array([255, 214, 64], float)
-ORANGE = np.array([250, 120, 18], float)
-RED = np.array([190, 34, 8], float)
-SMOKE = np.array([40, 16, 10], float)
+BASE = "src/main/resources/assets/noirm/"
+OUT, LISTS = BASE + "textures/particle", BASE + "particles"
 
 
-def lerp(a, b, t):
-    t = np.clip(t, 0, 1)[..., None]
-    return a * (1 - t) + b * t
+def save(a, name):
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA").save(os.path.join(OUT, name + ".png"))
 
 
-def save(arr, name):
-    img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA")
-    img.save(os.path.join(OUT, name + ".png"))
+def grid(n):
+    ys, xs = np.mgrid[0:n, 0:n].astype(float)
+    return (xs + 0.5) / n * 2 - 1, (ys + 0.5) / n * 2 - 1
 
 
-def value_noise(size, cells, rng):
-    """Smooth noise in [0, 1] (bilinear value noise)."""
-    grid = rng.random((cells + 1, cells + 1))
-    ys, xs = np.mgrid[0:size, 0:size] / (size - 1) * cells
-    x0, y0 = np.floor(xs).astype(int).clip(0, cells - 1), np.floor(ys).astype(int).clip(0, cells - 1)
-    fx, fy = xs - x0, ys - y0
-    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
-    a, b = grid[y0, x0], grid[y0, x0 + 1]
-    c, d = grid[y0 + 1, x0], grid[y0 + 1, x0 + 1]
-    return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy
+def tones(field, steps):
+    """field > step: that colour (grey number or rgb); below every step nothing."""
+    a = np.zeros(field.shape + (4,))
+    for at, colour in steps:
+        c = (colour,) * 3 if isinstance(colour, (int, float)) else colour
+        a[field > at] = [*c, 255]
+    return a
 
 
-def flame_mass(seed, size=64):
-    rng = np.random.default_rng(seed)
-    ys, xs = np.mgrid[0:size, 0:size].astype(float)
-    cx = cy = (size - 1) / 2
-    dx, dy = (xs - cx) / (size / 2), (ys - cy) / (size / 2)
-    r = np.hypot(dx, dy)
-    ang = np.arctan2(dy, dx)
-    # A lumpy outline: a few lobes plus flame licks pointing up (negative y is up in the image).
-    edge = 0.78 + 0.07 * np.sin(ang * 5 + rng.random() * 6) + 0.05 * np.sin(ang * 9 + rng.random() * 6)
-    up = np.clip(-np.sin(ang), 0, 1)
-    edge += 0.12 * up * np.clip(np.sin(ang * 13 + rng.random() * 6), 0, 1)
-    edge += 0.06 * (value_noise(size, 6, rng) - 0.5)
-    # Voronoi cells: the bubbling "cellular" look.
-    n = 9 + int(rng.integers(0, 4))
-    seeds = rng.random((n, 2)) * 1.5 - 0.75
-    d = np.stack([np.hypot(dx - sx, dy - sy) for sx, sy in seeds])
-    d.sort(axis=0)
-    gap = d[1] - d[0]
-    vein = np.exp(-gap / 0.065)
-    # Each cell is a little darker in its middle (a bubble seen from the side).
-    centre = np.clip(d[0] / 0.35, 0, 1)
-    body = lerp(RED, ORANGE, 0.45 + 0.55 * centre)
-    heat = np.clip(1.05 - r / edge, 0, 1)  # hotter toward the middle
-    body = lerp(body, YELLOW, heat * 0.35)
-    color = lerp(body, YELLOW, vein * 0.9)
-    color = lerp(color, WHITE_HOT, vein * heat * 1.3)
-    # Toward the outline: deep red, then a dark smoky rim.
-    t = r / edge
-    color = lerp(color, RED, np.clip((t - 0.78) / 0.12, 0, 1))
-    color = lerp(color, SMOKE, np.clip((t - 0.9) / 0.1, 0, 1))
-    alpha = np.clip((1.06 - t) / 0.12, 0, 1) * 255
-    return np.dstack([color, alpha])
-
-
-def tongue(seed, size=32):
-    """A flame tongue: wide at the bottom, a curling tip at the top."""
+def star(seed, n=16, points=4):
+    x, y = grid(n)
+    r, g = np.hypot(x, y), np.arctan2(y, x)
     rng = random.Random(seed)
-    img = np.zeros((size, size, 4), float)
-    curl = (rng.random() - 0.5) * 1.6
-    wobble = rng.random() * 6
-    for y in range(size):
-        v = 1 - y / (size - 1)  # 0 at the bottom, 1 at the tip
-        half = (size * 0.32) * (1 - v) ** 0.7 * (0.85 + 0.15 * math.sin(v * 9 + wobble))
-        spine = size / 2 + curl * size * 0.35 * v * v + math.sin(v * 5 + wobble) * size * 0.05 * v
-        for x in range(size):
-            off = abs(x - spine)
-            if half <= 0.4 or off > half + 1:
-                continue
-            t = off / max(0.5, half)
-            core = max(0.0, 1 - t * 1.6) * (1 - v * 0.6)
-            c = ORANGE * (1 - min(1, t)) + RED * min(1, t)
-            c = c * (1 - core) + (YELLOW * 0.4 + WHITE_HOT * 0.6) * core
-            if t > 0.86:
-                c = c * 0.4 + SMOKE * 0.6
-            a = max(0.0, min(1.0, (half + 1 - off))) * min(1.0, (1 - v) * 6 + 0.2)
-            img[y, x] = [*c, a * 255]
-    return img
+    turn = 0 if points == 4 else rng.random() * 6.28
+    long_ = [0.95 + 0.2 * rng.random() for _ in range(points)]
+    f = np.full(x.shape, -1.0)
+    for i in range(points):
+        d = np.angle(np.exp(1j * (g - turn - i * 2 * math.pi / points)))
+        across, along = np.abs(np.sin(d)) * r, np.cos(d) * r
+        f = np.maximum(f, np.where((along > -0.05) & (np.abs(d) < 1.6), 0.27 * (1 - along / long_[i]) - across, -1))
+    return tones(f, [(0.0, 205), (0.05, 255)])
 
 
-def zap(seed, size=32):
-    """A spark burst: 6-9 sharp shards around a hot centre (white; tinted in game)."""
+def lumps(seed, n, count, spread, sizes):
+    """A small cloud: a few round lumps, lit from the upper left, one dark step under."""
+    x, y = grid(n)
     rng = random.Random(seed)
-    img = np.zeros((size, size), float)
-    c = (size - 1) / 2
-    ys, xs = np.mgrid[0:size, 0:size].astype(float)
-    dx, dy = xs - c, ys - c
-    r = np.hypot(dx, dy)
-    ang = np.arctan2(dy, dx)
-    img = np.maximum(img, np.clip(1.2 - r / (size * 0.14), 0, 1))
-    for _ in range(rng.randint(6, 9)):
-        a0 = rng.random() * math.tau
-        length = size * (0.34 + 0.15 * rng.random())
-        width = 0.20 + 0.12 * rng.random()
-        da = np.angle(np.exp(1j * (ang - a0)))
-        along = r / length
-        # A shard: wide near the middle, a needle point at the end, with a kink partway.
-        kink = 0.04 * math.sin(rng.random() * 6)
-        shard = np.clip(1 - np.abs(da - kink * along) / (width * (1 - along) + 1e-3), 0, 1) * (along < 1)
-        img = np.maximum(img, np.clip(shard * 1.6, 0, 1) * np.clip(1.3 - along * 0.8, 0, 1))
-    lum = np.clip(img * 1.3, 0, 1)
-    rgb = np.dstack([lum * 255, lum * 255, lum * 255])
-    return np.dstack([rgb, np.clip(img * 1.6, 0, 1) * 255])
+    f, light = np.full(x.shape, -1.0), np.zeros(x.shape)
+    for i in range(count):
+        g, d = rng.random() * 6.28, spread * (i > 0) * (0.6 + 0.4 * rng.random())
+        cx, cy, s = math.cos(g) * d, math.sin(g) * d * 0.8, sizes[0] + (sizes[1] - sizes[0]) * rng.random()
+        here = s - np.hypot(x - cx, y - cy)
+        lit = (-(x - cx) * 0.6 - (y - cy) * 0.8) / s
+        light = np.where(here > f, lit, light)
+        f = np.maximum(f, here)
+    a = np.zeros(x.shape + (4,))
+    inside = f > 0
+    a[inside] = [186, 186, 186, 255]
+    a[inside & (light > -0.15)] = [226, 226, 226, 255]
+    a[inside & (light > 0.42)] = [255, 255, 255, 255]
+    a[inside & (light < -0.55)] = [148, 148, 148, 255]
+    return a
 
 
-def ash(seed, size=12):
+FIRE = [(0.0, (150, 24, 6)), (0.05, (236, 72, 10)), (0.14, (255, 150, 24)), (0.25, (255, 220, 96)), (0.36, (255, 248, 206))]
+MAGMA = [(0.0, (38, 12, 9)), (0.09, (120, 26, 8)), (0.14, (240, 82, 12)), (0.24, (255, 176, 42)), (0.36, (255, 238, 150))]
+
+
+def lick(seed, n, steps, fat=0.42):
+    """A tongue of flame: round at its foot, bent, torn to a point."""
+    x, y = grid(n)
+    rng = random.Random(seed)
+    bend, up = (rng.random() - 0.5) * 0.9, (0.75 - y) / 1.7
+    mid = bend * np.clip(up, 0, 1) ** 2 + np.sin(up * 5 + rng.random() * 6) * 0.08 * np.clip(up, 0, 1)
+    wide = np.where(up < 0.25, np.sqrt(np.clip(1 - ((0.25 - up) / 0.4) ** 2, 0, 1)), np.clip(1 - (up - 0.25) / 0.75, 0, 1) ** 0.9) * fat
+    f = np.where((up > -0.14) & (up < 1), wide - np.abs(x - mid), -1)
+    second = 0.24 * np.clip(1 - (up - 0.2) / 0.4, 0, 1) - np.abs(x - mid - (0.34 if seed % 2 else -0.34) - up * 0.2)
+    f = np.maximum(f, np.where((up > 0) & (up < 0.6), second, -1))
+    return tones(f, steps)
+
+
+def chunk(seed, n, steps, corners=6):
+    """A broken piece: a crooked polygon with a lit side."""
+    rng = random.Random(seed)
+    im = Image.new("RGBA", (n, n))
+    d = ImageDraw.Draw(im)
+    g = sorted(rng.random() * 6.28 for _ in range(corners))
+    p = [(n / 2 + math.cos(k) * n * 0.46 * (0.65 + 0.35 * rng.random()), n / 2 + math.sin(k) * n * 0.46 * (0.65 + 0.35 * rng.random())) for k in g]
+    c = (n / 2 - n * 0.08, n / 2 - n * 0.06)
+    for i in range(corners):
+        a, b = p[i], p[(i + 1) % corners]
+        way = math.atan2((a[1] + b[1]) / 2 - c[1], (a[0] + b[0]) / 2 - c[0])
+        lit = math.cos(way + 2.2)
+        d.polygon([a, b, c], fill=steps[0 if lit > 0.35 else 1 if lit > -0.45 else 2] + (255,))
+    return np.array(im)
+
+
+def splinter(seed, n, steps):
+    """Three or four long crystals grown out of one foot."""
+    rng = random.Random(seed)
+    im = Image.new("RGBA", (n, n))
+    d = ImageDraw.Draw(im)
+    for i in range(4):
+        g = -math.pi / 2 + (i - 1.5) * 0.5 + (rng.random() - 0.5) * 0.3
+        l, w = n * (0.95 - 0.16 * abs(i - 1.5)) * (0.8 + 0.2 * rng.random()), n * 0.085
+        foot = (n / 2 + (i - 1.5) * n * 0.08, n * 0.94)
+        tip = (foot[0] + math.cos(g) * l, foot[1] + math.sin(g) * l)
+        s = (-math.sin(g) * w, math.cos(g) * w)
+        neck = (foot[0] + math.cos(g) * l * 0.72, foot[1] + math.sin(g) * l * 0.72)
+        d.polygon([(foot[0] - s[0], foot[1] - s[1]), (neck[0] - s[0], neck[1] - s[1]), tip, neck, foot], fill=steps[0] + (255,))
+        d.polygon([foot, neck, tip, (neck[0] + s[0], neck[1] + s[1]), (foot[0] + s[0], foot[1] + s[1])], fill=steps[1 + i % 2] + (255,))
+    return np.array(im)
+
+
+def flake(seed, n=8):
     rng = np.random.default_rng(seed)
-    img = np.zeros((size, size, 4), float)
-    ys, xs = np.mgrid[0:size, 0:size].astype(float)
-    c = (size - 1) / 2
-    mask = (np.hypot((xs - c) * 1.4, ys - c) < size * 0.42 + (value_noise(size, 3, rng) - 0.5) * size * 0.5)
-    shade = 120 + 80 * value_noise(size, 4, rng)
-    img[..., 0] = shade
-    img[..., 1] = shade
-    img[..., 2] = shade
-    img[..., 3] = mask * 255
-    return img
+    x, y = grid(n)
+    f = 0.75 - np.hypot(x * (1 + 0.5 * (seed % 2)), y * 1.25) + (rng.random((n, n)) - 0.5) * 0.45
+    return tones(f, [(0.0, 190), (0.35, 245)])
 
 
-def soot(seed, size=64):
-    """A billowing puff: lumpy round outline, soft inside, lit a little from the top-left."""
-    rng = np.random.default_rng(seed)
-    ys, xs = np.mgrid[0:size, 0:size].astype(float)
-    c = (size - 1) / 2
-    dx, dy = (xs - c) / (size / 2), (ys - c) / (size / 2)
-    r = np.hypot(dx, dy)
-    ang = np.arctan2(dy, dx)
-    edge = 0.8 + 0.08 * np.sin(ang * 4 + rng.random() * 6) + 0.05 * np.sin(ang * 7 + rng.random() * 6)
-    n = value_noise(size, 5, rng) * 0.6 + value_noise(size, 11, rng) * 0.4
-    t = r / edge
-    alpha = np.clip((1.0 - t) / 0.35, 0, 1) * (0.55 + 0.45 * n)
-    light = np.clip(0.55 + 0.35 * (-dx - dy) * 0.5 + 0.25 * (n - 0.5), 0, 1)
-    shade = 150 + 105 * light
-    return np.dstack([shade, shade, shade, alpha * 235])
+def ring(n=64):
+    x, y = grid(n)
+    r = np.hypot(x, y)
+    return tones(np.where((r > 0.86) & (r < 0.97), 1, -1), [(0, 255)])
 
 
-def write_list(kind, names):
-    with open(os.path.join(LISTS, kind + ".json"), "w") as f:
-        json.dump({"textures": [f"noirm:{n}" for n in names]}, f, indent=2)
-        f.write("\n")
+def pool(n=32):
+    """Light lying on the ground: three flat steps, the last one broken up into pixels."""
+    x, y = grid(n)
+    r = np.hypot(x, y)
+    a = np.zeros((n, n, 4))
+    ys, xs = np.mgrid[0:n, 0:n]
+    a[(r < 0.95) & ((xs + ys) % 2 == 0)] = [255, 255, 255, 70]
+    a[r < 0.72] = [255, 255, 255, 90]
+    a[r < 0.42] = [255, 255, 255, 150]
+    return a
+
+
+def seals(n=256):
+    """The circle of written seals: two brushed rings, a band of strokes between them, eight arms of writing to the middle. The marks are
+    made up, not any real script."""
+    im = Image.new("RGBA", (n, n))
+    d = ImageDraw.Draw(im)
+    ink, c = (255, 255, 255, 255), n / 2
+    rng = random.Random(7)
+
+    def ringed(r, w):
+        for k in range(720):
+            g = k / 720 * math.tau
+            ww = w * (0.75 + 0.4 * abs(math.sin(g * 1.5 + r)))
+            x, y = c + math.cos(g) * r, c + math.sin(g) * r
+            d.ellipse([x - ww / 2, y - ww / 2, x + ww / 2, y + ww / 2], fill=ink)
+
+    def mark(x, y, turn, s):
+        """One written mark: two to five strokes, thick to thin, on a small square."""
+        def to(u, v):
+            return x + (u * math.cos(turn) - v * math.sin(turn)) * s, y + (u * math.sin(turn) + v * math.cos(turn)) * s
+        kinds = rng.sample(["across", "down", "left", "right", "dot", "low", "box"], rng.randint(3, 5))
+        for k in kinds:
+            line = {"across": [(-0.8, -0.35), (0.8, -0.45)], "down": [(0.05, -0.9), (0, 0.9)], "left": [(0, -0.3), (-0.35, 0.3), (-0.85, 0.75)],
+                    "right": [(0, -0.2), (0.4, 0.4), (0.9, 0.7)], "dot": [(0.45, -0.95), (0.6, -0.75)], "low": [(-0.65, 0.45), (0.65, 0.4)],
+                    "box": [(-0.5, -0.1), (0.5, -0.1), (0.5, 0.55), (-0.5, 0.55), (-0.5, -0.1)]}[k]
+            for (a, b) in zip(line, line[1:]):
+                for i in range(9):
+                    t = i / 8
+                    px, py = to(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+                    w = s * (0.2 - 0.1 * t)
+                    d.ellipse([px - w, py - w, px + w, py + w], fill=ink)
+
+    ringed(n * 0.475, 4)
+    ringed(n * 0.36, 3)
+    ringed(n * 0.13, 3)
+    for k in range(24):
+        g = k / 24 * math.tau
+        mark(c + math.cos(g) * n * 0.418, c + math.sin(g) * n * 0.418, g + math.pi / 2, n * 0.035)
+    for k in range(8):
+        g = k / 8 * math.tau
+        for j in range(4):
+            r = n * (0.175 + j * 0.05)
+            mark(c + math.cos(g) * r, c + math.sin(g) * r, g + math.pi / 2, n * 0.022)
+    mark(c, c, 0, n * 0.075)
+    a = np.array(im)
+    a[..., 3] = np.where(a[..., 3] > 127, 255, 0)
+    os.makedirs(BASE + "textures/vfx", exist_ok=True)
+    Image.fromarray(a, "RGBA").save(BASE + "textures/vfx/seal_circle.png")
+
+    # two columns of writing between two thin lines, to lay along the ground or up a wall
+    im = Image.new("RGBA", (64, 128))
+    d = ImageDraw.Draw(im)
+    for x in (4, 59):
+        d.line([x, 0, x, 128], fill=ink, width=2)
+    for k in range(5):
+        mark(21, 13 + k * 25.6, 0, 8.5)
+        mark(44, 13 + k * 25.6, 0, 8.5)
+    hard(im, "seal_strip")
+
+    # a mark set on a body: a spiral, five prongs of writing round it
+    n = 128
+    c = n / 2
+    im = Image.new("RGBA", (n, n))
+    d = ImageDraw.Draw(im)
+    for k in range(900):
+        t = k / 900
+        g, r, w = t * math.tau * 2.6, 3 + t * n * 0.2, 2.4 + 4.2 * t * (1 - t) * 2
+        x, y = c + math.cos(g) * r, c + math.sin(g) * r
+        d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=ink)
+    for k in range(5):
+        g = k / 5 * math.tau - math.pi / 2
+        for j in range(3):
+            r = n * (0.29 + j * 0.075)
+            mark(c + math.cos(g) * r, c + math.sin(g) * r, g + math.pi / 2, n * (0.045 - j * 0.007))
+        for i in range(40):
+            t, r = i / 39, n * 0.255
+            h = g + (t - 0.5) * 0.9
+            w = 3.2 * math.sin(t * math.pi) + 0.6
+            x, y = c + math.cos(h) * r, c + math.sin(h) * r
+            d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=ink)
+    hard(im, "seal_mark")
+
+
+def hard(im, name):
+    a = np.array(im)
+    a[..., 3] = np.where(a[..., 3] > 127, 255, 0)
+    Image.fromarray(a, "RGBA").save(BASE + f"textures/vfx/{name}.png")
+
+
+def main():
+    made = {
+        "glow": [star(1), star(2, points=4)],
+        "spark": [star(3, 16)],
+        "zap": [star(10 + i, 24, 7 + i) for i in range(3)],
+        "smoke": [lumps(20 + i, 16, 4, 0.36, (0.36, 0.52)) for i in range(4)],
+        "soot": [lumps(30 + i, 20, 6, 0.42, (0.3, 0.5)) for i in range(4)],
+        "steam": [lumps(40 + i, 20, 6, 0.4, (0.32, 0.54)) for i in range(4)],
+        "flame": [lick(50 + i, 20, FIRE, 0.5) for i in range(4)],
+        "tongue": [lick(60 + i, 20, FIRE, 0.34) for i in range(3)],
+        "magma": [chunk(70 + i, 16, [(255, 170, 40), (236, 78, 14), (58, 18, 12)], 7) for i in range(4)],
+        "crystal": [splinter(80 + i, 24, [(250, 254, 255), (150, 214, 244), (92, 164, 218)]) for i in range(4)],
+        "shard": [chunk(90 + i, 8, [(255, 255, 255), (210, 210, 210), (140, 140, 140)], 5) for i in range(3)],
+        "ash": [flake(100 + i) for i in range(2)],
+        "ring": [ring()],
+        "ground_glow": [pool()],
+    }
+    for kind, pictures in made.items():
+        names = []
+        for i, a in enumerate(pictures):
+            save(a, f"{kind}_{i}")
+            names.append(f"noirm:{kind}_{i}")
+        with open(os.path.join(LISTS, kind + ".json"), "w") as f:
+            json.dump({"textures": names}, f, indent=2)
+            f.write("\n")
+    seals()
+    print("drew", sum(map(len, made.values())), "pictures and the seal circle")
 
 
 if __name__ == "__main__":
-    os.makedirs(OUT, exist_ok=True)
-    flames = []
-    for i in range(4):
-        save(flame_mass(100 + i, 128), f"flame_{i}")
-        flames.append(f"flame_{i}")
-    tongues = []
-    for i in range(3):
-        save(tongue(200 + i, 64), f"tongue_{i}")
-        tongues.append(f"tongue_{i}")
-    zaps = []
-    for i in range(3):
-        save(zap(300 + i), f"zap_{i}")
-        zaps.append(f"zap_{i}")
-    ashes = []
-    for i in range(2):
-        save(ash(400 + i), f"ash_{i}")
-        ashes.append(f"ash_{i}")
-    soots = []
-    for i in range(4):
-        save(soot(500 + i), f"soot_{i}")
-        soots.append(f"soot_{i}")
-    write_list("soot", soots)
-    write_list("flame", flames)
-    write_list("tongue", tongues)
-    write_list("zap", zaps)
-    write_list("ash", ashes)
-    # A glow that lies flat on the ground (light pooling under lightning) reuses the glow sprites.
-    write_list("ground_glow", ["glow_0", "glow_1"])
-    print("wrote", len(flames) + len(tongues) + len(zaps) + len(ashes), "sprites")
+    main()

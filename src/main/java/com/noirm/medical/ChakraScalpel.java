@@ -70,7 +70,7 @@ public final class ChakraScalpel {
         JutsuEffects.applyEffects(victim, blades.effect(), blades.effectTicks());
         if (victim.level() instanceof ServerLevel level) {
             Vec3 at = victim.position().add(0, victim.getBbHeight() * 0.6, 0);
-            Vfx.burst(level, Vfx.shard(PALETTE.mid(), 0.12f, 6), at, 6, 0.15, 0.05);
+            com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.SLIVERS, com.noirm.vfx.ink.InkLook.HEAL).at(at).size(0.35).life(10).near().send(level);
             level.playSound(null, victim.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.6f, 1.9f);
         }
         return blades.damage();
@@ -88,6 +88,6 @@ public final class ChakraScalpel {
             return;
         }
         Vec3 hand = entity.getEyePosition().add(entity.getViewVector(1f).scale(0.5)).add(0, -0.55, 0);
-        Vfx.burst(level, Vfx.glow(PALETTE.core(), PALETTE.mid(), 0.12f, 0.02f, 5), hand, 2, 0.12, 0.005);
+        com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.FLAMES, com.noirm.vfx.ink.InkLook.HEAL).at(hand.add(0, -0.1, 0)).size(0.13).power(0.4).life(5).near().send(level);
     }
 }

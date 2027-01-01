@@ -1,0 +1,22 @@
+{
+  "nature": "ice",
+  "behavior": "projectile",
+  "rank": "B",
+  "chakra_cost": 30,
+  "cooldown": 200,
+  "unlock": {
+    "after": "noirm:hyoton/ice_needles",
+    "mastery": 2
+  },
+  "params": {
+    "count": 9,
+    "spread": 70,
+    "speed": 0.85,
+    "homing": 0.14,
+    "damage": 2.4,
+    "posture": 6,
+    "effect": "slowness:1",
+    "effect_ticks": 50,
+    "look": "swallow"
+  }
+}
