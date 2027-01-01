@@ -87,6 +87,16 @@ public final class Wearables {
         };
     }
 
+    /** The other way round: Minecraft's own slot for a place, or null if the place is ours. */
+    public static EquipmentSlot vanilla(WearSlot place) {
+        for (EquipmentSlot at : ARMOUR) {
+            if (armour(at) == place) {
+                return at;
+            }
+        }
+        return null;
+    }
+
     public static WardrobeData of(Player player) {
         return ShinobiCapability.get(player).map(d -> d.wear()).orElse(null);
     }
@@ -117,12 +127,8 @@ public final class Wearables {
 
     /** What a player wears in a place, armour too. */
     public static ItemStack worn(Player player, WearSlot slot) {
-        if (slot.kind == WearSlot.Kind.ARMOUR) {
-            for (EquipmentSlot at : ARMOUR) {
-                if (armour(at) == slot) {
-                    return player.getItemBySlot(at);
-                }
-            }
+        if (vanilla(slot) != null) {
+            return player.getItemBySlot(vanilla(slot));
         }
         WardrobeData data = of(player);
         return data == null ? ItemStack.EMPTY : data.get(slot);
@@ -196,15 +202,22 @@ public final class Wearables {
         ItemStack held = player.getItemInHand(hand);
         WearSlot slot = place(held);
         WardrobeData data = of(player);
-        if (slot == null || slot.index() < 0 || data == null) {
+        if (slot == null || data == null) {
             return InteractionResultHolder.pass(held);
         }
         if (player.isShiftKeyDown() && turns(held)) {
             player.displayClientMessage(turn(held), true);
             return InteractionResultHolder.sidedSuccess(held, player.level().isClientSide());
         }
-        ItemStack before = data.get(slot);
-        data.set(slot, held.copyWithCount(1));
+        EquipmentSlot armour = vanilla(slot);
+        ItemStack before = armour != null ? player.getItemBySlot(armour) : data.get(slot);
+        if (armour == null) {
+            data.set(slot, held.copyWithCount(1));
+        } else if (before.isEmpty() || !net.minecraft.world.item.enchantment.EnchantmentHelper.hasBindingCurse(before)) {
+            player.setItemSlot(armour, held.copyWithCount(1));
+        } else {
+            return InteractionResultHolder.fail(held);
+        }
         player.playSound(SoundEvents.ARMOR_EQUIP_LEATHER, 1f, 1.1f);
         return InteractionResultHolder.sidedSuccess(before.copy(), player.level().isClientSide());
     }

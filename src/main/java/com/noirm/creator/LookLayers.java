@@ -16,11 +16,11 @@ import java.util.Set;
  */
 public final class LookLayers {
     /** Marks that are part of the skin and take its colour; the others are painted in their own. */
-    private static final Set<String> SKIN_MARKS = Set.of("whiskers", "tear_lines", "freckles", "heavy_freckles", "mole");
+    private static final Set<String> SKIN_MARKS = Set.of("whiskers", "tear_lines", "freckles", "heavy_freckles", "mole", "two_moles", "cracks", "cheek_stitches", "scales");
     /** Which eye a worn thing covers, as drawn: their left. */
     private static final Set<String> COVERS_EYE = Set.of("eyepatch", "bandaged_eye");
     /** Scars of the head: they run across the lids and brows. */
-    private static final Set<String> BODY_SCARS = Set.of("burn", "chest", "back", "belly", "chest_claws", "shoulder", "arm");
+    private static final Set<String> BODY_SCARS = Set.of("burn", "chest", "back", "belly", "chest_claws", "shoulder", "arm", "chest_cross", "throat");
 
     private LookLayers() {}
 
@@ -106,6 +106,11 @@ public final class LookLayers {
         String odd = look.id(Slot.ODD_EYE);
         face.irisRight = odd.equals("right") ? other : own;
         face.irisLeft = odd.equals("left") ? other : own;
+        String white = look.id(Slot.EYE_WHITE);
+        boolean one = white.startsWith("one_"), right = look.mirrored(Slot.EYE_WHITE);
+        int tint = FacePaint.white(one ? white.substring(4) : white);
+        face.whiteRight = one && !right ? FacePaint.WHITE : tint;
+        face.whiteLeft = one && right ? FacePaint.WHITE : tint;
         face.brow = Tones.hair(look.id(Slot.BROW_COLOUR).equals("own") ? look.color(Tone.BROW) : out.hairColor);
         face.eyes = look.id(Slot.EYES);
         face.brows = look.id(Slot.BROWS);
@@ -141,7 +146,10 @@ public final class LookLayers {
     }
 
     private static void wear(Portrait out, String what, boolean mirrored, int bandage) {
-        boolean cloth = what.equals("bandaged_eye");
+        boolean cloth = what.equals("bandaged_eye") || what.equals("blindfold");
+        if (what.equals("blindfold")) {
+            out.face.noRight = out.face.noLeft = true;
+        }
         out.add("wear_" + what, cloth ? Ink.CLOTH : Ink.RAW, cloth ? bandage : -1, mirrored, Place.OVER);
         if (COVERS_EYE.contains(what)) {
             out.face.noRight |= mirrored;

@@ -25,6 +25,12 @@ public class WearItem extends Item {
         return Wardrobe.garment(garment);
     }
 
+    /** A cap, a hood, a straw hat: Minecraft's own place on the head. Everything else has a place of ours. */
+    @Override
+    public net.minecraft.world.entity.EquipmentSlot getEquipmentSlot(ItemStack stack) {
+        return Wearables.vanilla(garment().slot());
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         return Wearables.putOn(player, hand);

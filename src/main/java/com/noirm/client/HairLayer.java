@@ -76,7 +76,7 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         PlayerLook look = Likeness.look(entity);
         Worn wears = look != null ? new Worn(look.id(PlayerLook.Slot.ORNAMENT), look.color(PlayerLook.Tone.ORNAMENT), look.mirrored(PlayerLook.Slot.ORNAMENT)) : worn(entity);
         String ornament = wears.id();
-        if (spec == NONE && !ornament.equals("bandage")) {
+        if (spec == NONE && !com.noirm.creator.HairOrnaments.bare(ornament)) {
             return;
         }
         ModelPart head = getParentModel().head;
@@ -154,7 +154,7 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
                 draw(poseStack, buffers, texture, mesh, light, none, null, 0f, 0f, 0f, 0f);
             }
         }
-        if (!ornament.equals("none") && (spec != NONE || ornament.equals("bandage"))) {
+        if (!ornament.equals("none") && (spec != NONE || com.noirm.creator.HairOrnaments.bare(ornament))) {
             Mesh worn = ornament(spec, ornament, look.mirrored(PlayerLook.Slot.ORNAMENT), Cover.NONE, Detail.NEAR);
             Sheet.Spot texture = OrnamentTextures.get(look.color(PlayerLook.Tone.ORNAMENT));
             if (texture != null && worn.count() > 0) {

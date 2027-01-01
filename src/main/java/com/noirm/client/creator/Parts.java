@@ -82,7 +82,7 @@ final class Parts {
         part(Section.EYES, "eyes", CLOSE, s(Slot.EYES), d(Dial.EYE_SIZE, Dial.EYE_HEIGHT, Dial.EYE_SPACE));
         part(Section.EYES, "colour", CLOSE, null, null, Tone.EYE);
         part(Section.EYES, "iris", CLOSE, s(Slot.IRIS, Slot.PUPIL), null);
-        part(Section.EYES, "odd_eye", CLOSE, s(Slot.ODD_EYE), null, Tone.EYE2);
+        part(Section.EYES, "odd_eye", CLOSE, s(Slot.ODD_EYE, Slot.EYE_WHITE), null, Tone.EYE2);
         part(Section.EYES, "brows", CLOSE, s(Slot.BROWS, Slot.BROW_COLOUR), null, Tone.BROW);
         part(Section.EYES, "lashes", CLOSE, s(Slot.LASHES), null);
         part(Section.EYES, "around", CLOSE, s(Slot.EYE_DETAIL), null);
@@ -158,7 +158,7 @@ final class Parts {
 
     static Grid grid(Slot slot) {
         return switch (slot) {
-            case EYES, IRIS, PUPIL, ODD_EYE, BROWS, BROW_COLOUR, LASHES, EYE_DETAIL -> new Grid(3, 0.52f);
+            case EYES, IRIS, PUPIL, ODD_EYE, EYE_WHITE, BROWS, BROW_COLOUR, LASHES, EYE_DETAIL -> new Grid(3, 0.52f);
             case MOUTH, LIPS -> new Grid(4, 0.6f);
             case FRAME, UNDERWEAR, BODY -> new Grid(5, 1.62f);
             case STANCE, RUN -> new Grid(3, 1.3f);
@@ -168,12 +168,12 @@ final class Parts {
         };
     }
 
-    private static final Set<String> TRUNK_SCARS = Set.of("chest", "burn", "belly", "chest_claws", "shoulder");
+    private static final Set<String> TRUNK_SCARS = Set.of("chest", "burn", "belly", "chest_claws", "shoulder", "chest_cross", "throat");
 
     /** The camera that shows what an option changes. */
     static Shot shot(Slot slot, String option) {
         return switch (slot) {
-            case EYES, IRIS, PUPIL, ODD_EYE, BROWS, BROW_COLOUR, LASHES, EYE_DETAIL -> EYES;
+            case EYES, IRIS, PUPIL, ODD_EYE, EYE_WHITE, BROWS, BROW_COLOUR, LASHES, EYE_DETAIL -> EYES;
             case NOSE -> NOSE;
             case MOUTH, LIPS -> MOUTH;
             case HAIR, HAIR_VOLUME, HAIR_DYE, ORNAMENT -> HAIRDO;
@@ -182,9 +182,9 @@ final class Parts {
             case SCAR, SCAR2, SCAR3 -> option.equals("back") ? BACK : option.equals("arm") ? ARM : TRUNK_SCARS.contains(option) ? TRUNK : BARE;
             case FACE_PAINT, FACE_PAINT2, FACE_PAINT3, MARKING -> BARE;
             case TATTOO, TATTOO2, TATTOO3 -> switch (option) {
-                case "back_crest", "spine_marks" -> BACK;
+                case "back_crest", "spine_marks", "dragon_back", "wings" -> BACK;
                 case "leg_bands" -> LEGS;
-                case "arm_bands", "flame_sleeve", "shoulder_seal" -> ARM;
+                case "arm_bands", "flame_sleeve", "shoulder_seal", "number" -> ARM;
                 default -> TRUNK;
             };
             case WEATHERING -> TRUNK;

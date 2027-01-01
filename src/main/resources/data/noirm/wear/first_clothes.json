@@ -12,6 +12,22 @@
     "night": ["shirt_neck#23242c", "pants_ninja#23242c", "gloves_cut", "boots_ninja"],
     "winter": ["puffer", "joggers", "scarf", "beanie", "boots_snow"],
     "worker": ["robe_sleeveless#7a3b2e", "hakama_wide#d8cdb4", "belt_rope#3a3228", "waraji"],
-    "bomber": ["tee#e9e6df", "bomber", "pants_baggy", "trainers"]
+    "bomber": ["tee#e9e6df", "bomber", "pants_baggy", "trainers"],
+    "uniform": ["jacket_uniform", "trousers_suit#20253a", "loafers"],
+    "sailor": ["shirt_sailor", "skirt_pleated", "socks_knee", "loafers"],
+    "office": ["shirt_tie", "trousers_suit#23242c", "loafers#1d1a1c"],
+    "knit": ["sweater_knit", "pants_baggy", "trainers"],
+    "leather": ["tee#e9e6df", "jacket_leather", "pants_ripped", "boots_combat"],
+    "grunge": ["shirt_striped", "pants_ripped", "boots_combat", "gloves_cut"],
+    "plaid": ["tee#e9e6df", "jacket_leather", "skirt_plaid", "socks_knee", "boots_high"],
+    "checks": ["shirt_neck#1d1e25", "haori_check", "pants_ninja#23242c", "leg_wraps", "geta"],
+    "halves": ["shirt_neck#1d1e25", "haori_halves", "pants_ninja#23242c", "leg_wraps#3a3c48", "geta"],
+    "fighter": ["gi_fighter", "pants_wide#d9742a#2b4a8a#2b4a8a", "wristbands#2b4a8a", "boots_ninja#1d2a4e"],
+    "captain": ["robe_plain#1d1e25#f1eee6#f1eee6", "hakama_wide#1d1e25#1d1e25#f1eee6", "coat_captain", "geta"],
+    "voyager": ["shirt_open#b3262b#b3262b", "shorts_loose#3f5f8a", "sash_wide#d8b04a", "hat_sun", "geta"],
+    "flames": ["tank", "jacket_high#8f2430", "pants_flames", "trainers#1d1e25#e9e6df#d8502a"],
+    "shadow": ["hoodie#1d1e25#1d1e25#8f2430", "pants_cargo#23242c#2f313c", "bandage_face", "gloves_cut", "boots_ninja"],
+    "monk": ["robe_sleeveless#c9762a#efe9dc#7a2d1c", "pants_wide#8a5a34#6b3f22#6b3f22", "hand_wraps", "leg_wraps", "geta"],
+    "blossom": ["yukata#d98aa4#f4eee6#8f2430", "kimono_plum_hem", "obi#8f2430#f1d9a8#5a1622", "geta"]
   }
 }

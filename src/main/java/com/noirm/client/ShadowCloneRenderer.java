@@ -35,6 +35,13 @@ public class ShadowCloneRenderer extends SparringNinjaRenderer {
         }
     }
 
+    /** Its owner knows who that is: the job stands there instead of the name. */
+    @Override
+    protected boolean shouldShowName(SparringNinja ninja) {
+        var me = Minecraft.getInstance().player;
+        return !(me != null && ninja instanceof ShadowClone clone && clone.shownJob() != null && clone.isOwnedBy(me) && me.distanceToSqr(clone) <= 12 * 12) && super.shouldShowName(ninja);
+    }
+
     /** Over your own clones at work, close by: what they are at, and for how long still. Nobody else sees it: a copy gives nothing away. */
     private void job(ShadowClone clone, PoseStack pose, MultiBufferSource buffers, int light) {
         var me = Minecraft.getInstance().player;

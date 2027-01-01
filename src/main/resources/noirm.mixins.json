@@ -23,6 +23,7 @@
     "CampfireBlockEntityMixin",
     "AbstractClientPlayerMixin",
     "CameraMixin",
+    "CustomHeadLayerMixin",
     "GameRendererMixin",
     "HumanoidArmorLayerMixin",
     "ItemRendererMixin",

@@ -98,6 +98,7 @@ public final class HairGameTests {
     public static void hairShapesAreSound(GameTestHelper helper) {
         int near = 0;
         int mid = 0;
+        String most = "";
         for (String id : HairStyles.ids()) {
             HairStyles.Style style = HairStyles.get(id);
             for (Cover cover : Cover.values()) {
@@ -117,6 +118,7 @@ public final class HairGameTests {
                         near = Math.max(near, mesh.count());
                     }
                     if (cover == Cover.NONE && detail == com.noirm.creator.HairShape.Detail.MID) {
+                        most = mesh.count() > mid ? id : most;
                         mid = Math.max(mid, mesh.count());
                     }
                     if (cover == Cover.CROWN) { // nothing may stick out of a hat
@@ -130,7 +132,7 @@ public final class HairGameTests {
                 }
             }
         }
-        helper.assertTrue(near < 4200 && mid < 900, "cheap enough to draw: " + near + " faces up close, " + mid + " further away");
+        helper.assertTrue(near < 4200 && mid < 900, "cheap enough to draw: " + near + " faces up close, " + mid + " further away (" + most + ")");
         helper.succeed();
     }
 

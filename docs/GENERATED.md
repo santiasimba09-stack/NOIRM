@@ -44,6 +44,7 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | `textures/item/wear/`, icons and item models of clothes | `tools/wear/gen_icons.py [names]` | Rerun after `gen_wear.py`. |
 | The clothes window's slots | `tools/wear/gen_slots.py` | Rerun. |
 | Training clothes and the green suit (garments) | `tools/wear/training.py` (part of `gen_wear.py`) | `gen_wear.py`, then `gen_icons.py`. |
+| The creator's newer clothes (uniform, haori, gi, straw hat, necklaces...) | `tools/wear/more.py` (part of `gen_wear.py`) | `gen_wear.py`, then `gen_icons.py`. |
 | `player_animation/gym_*.json` (every exercise, one rep each) | `tools/animgen/gen_gym.py [--sheet out.png] [names]` (`gym.py` = where hands and feet are) | Rerun from the repo root. |
 | Stones, bars, rings, hammers, weights, posts, dishes, books: icons and models | `tools/weapongen/gen_gym_items.py` | Rerun. |
 | `textures/gui/gym/*` (digits, ring, figure, moves + `moves.json`, journal, dream scroll, blood paper) | `tools/uigen/gen_gym_ui.py` | Rerun. |

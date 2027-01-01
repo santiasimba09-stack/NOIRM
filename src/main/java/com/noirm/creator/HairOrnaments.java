@@ -63,7 +63,16 @@ public final class HairOrnaments {
 
     /** Does this one press the hair flat all around the head (a band), on a hairstyle that isn't tied? */
     public static boolean band(String id, String style) {
-        return id.equals("bandage") && knots(style).isEmpty();
+        return id.equals("bandage") && knots(style).isEmpty() || id.equals("goggles") || id.equals("fox_mask");
+    }
+
+    /** What needs no hair: a band around the head, or what grows out of it or sits on it. */
+    private static final java.util.Set<String> BARE = java.util.Set.of("bandage", "horns", "one_horn", "cat_ears", "fox_mask", "goggles", "headphones",
+            "flower_crown", "hairband");
+
+    /** Can this one be worn on a shaved head? */
+    public static boolean bare(String id) {
+        return BARE.contains(id);
     }
 
     /**
@@ -92,6 +101,14 @@ public final class HairOrnaments {
             case "flower" -> make.flower();
             case "feather" -> make.feather();
             case "beads" -> make.beads();
+            case "horns" -> make.horns();
+            case "one_horn" -> make.horn(0f, 30f, new float[]{0f, -0.75f, -0.62f}, 5.4f, 1.0f);
+            case "cat_ears" -> make.catEars();
+            case "fox_mask" -> make.foxMask();
+            case "goggles" -> make.goggles();
+            case "headphones" -> make.headphones();
+            case "flower_crown" -> make.flowerCrown();
+            case "hairband" -> make.hairband();
             default -> { }
         }
         Mesh mesh = make.done();
@@ -474,6 +491,220 @@ public final class HairOrnaments {
         }
         float s = 0.5f + count * step;
         turned(hang(at, out, s), DOWN, new float[]{0f, 0.2f, 0.9f, 1.7f, 1.72f}, new float[]{0.1f, 0.3f, 0.38f, 0.5f, 0.02f}, 1f, 5, "cord", 0.6f, at, s / total);
+    }
+
+    // ------------------------------------------------------------ the eight of 0.69.0
+
+    /** A pair of horns from above the temples, leaning out and back. */
+    private void horns() {
+        horn(34f, 40f, new float[]{0.42f, -0.72f, -0.5f}, 5.1f, 0.95f);
+        horn(-34f, 40f, new float[]{-0.42f, -0.72f, -0.5f}, 5.1f, 0.95f);
+    }
+
+    /** One horn: rooted in the skull (not in the hair), bending up and back to a point. */
+    private void horn(float az, float el, float[] way, float length, float thick) {
+        float[] at = new float[3];
+        HairShape.onCap(az, el, -0.6f, at);
+        way = unit(way);
+        int n = near ? 8 : 4;
+        float[][] line = new float[n + 1][];
+        float[] r = new float[n + 1];
+        float[] p = at;
+        for (int i = 0; i <= n; i++) {
+            float t = (float) i / n;
+            line[i] = p;
+            r[i] = thick * (1f - 0.94f * (float) Math.pow(t, 1.35f)) + (near && i % 2 == 1 && i < n - 1 ? 0.07f : 0f);
+            way = unit(add(way, 1.5f / n, new float[]{0f, -0.45f, 0.55f}));
+            p = add(p, length / n, way);
+        }
+        tube(line, r, "horn", 0f, null, 0f, 0f);
+        float[] root = unit(sub(line[1], line[0]));
+        ring(add(at, 0.75f, root), root, thick * 0.98f, 0.34f, 0.2f, "horn");
+    }
+
+    /** Two soft ears with a pale inside, standing on the hair. */
+    private void catEars() {
+        for (int s = -1; s <= 1; s += 2) {
+            float[] at = skin(s * 62f, 62f, -0.9f);
+            float[] up = unit(new float[]{s * 0.34f, -1f, 0.05f});
+            float[] out = unit(new float[]{s * 0.28f, 0f, -1f});
+            out = unit(add(out, -dot(out, up), up));
+            float[][] line = new float[6][];
+            float[][] in = new float[5][];
+            float[] side = cross(up, out);
+            for (int i = 0; i < 6; i++) {
+                float t = i / 5f;
+                line[i] = add(add(add(at, 4.1f * t, up), 0.25f * (float) Math.sin(t * 3f), scale(side, 1f)), 0.35f * t * t, out);
+            }
+            strip(line, out, new float[]{3.3f, 3.25f, 2.75f, 1.95f, 1.0f, 0.12f}, 1.15f, "fur", 0f, null);
+            for (int i = 0; i < 5; i++) {
+                float t = 0.16f + i / 4f * 0.62f;
+                in[i] = add(add(add(at, 4.1f * t, up), 0.25f * (float) Math.sin(t * 3f), side), 0.42f + 0.3f * t, out);
+            }
+            strip(in, out, new float[]{1.7f, 1.85f, 1.5f, 0.95f, 0.16f}, 0.3f, "ear", 0f, null);
+            for (int i = -1; i <= 1; i++) { // the tuft at its foot
+                float[] foot = add(add(add(at, 0.55f, up), i * 0.6f, side), 0.5f, out);
+                strip(new float[][]{foot, add(add(foot, 0.9f, up), 0.35f, out), add(add(add(foot, 1.7f, up), 0.3f, out), i * 0.35f, side)}, out,
+                        new float[]{0.7f, 0.62f, 0.06f}, 0.2f, "down", 0f, null);
+            }
+        }
+    }
+
+    /** A cord around the head, a little higher in front. */
+    private float cordRound(String paint, float w, float y) {
+        float r = round();
+        int n = near ? 24 : 12;
+        float[][] line = new float[n + 1][];
+        float[][] out = new float[n + 1][];
+        for (int i = 0; i <= n; i++) {
+            double a = Math.toRadians(360.0 * i / n + 180);
+            line[i] = onSquare(a, r + 0.05f, y - 0.3f * (float) Math.cos(a));
+            out[i] = unit(new float[]{line[i][0], 0f, line[i][2]});
+        }
+        float[] widths = new float[n + 1];
+        Arrays.fill(widths, w);
+        strip(line, out, widths, 0.24f, paint, 0f, null);
+        return r;
+    }
+
+    /** A painted fox mask pushed to the side of the head, as people wear them at a festival. */
+    private void foxMask() {
+        float r = cordRound("cord", 0.62f, -5.9f);
+        float[] out = unit(new float[]{1f, -0.18f, -0.34f});
+        float[] up = unit(add(new float[]{0f, -1f, 0.16f}, -dot(new float[]{0f, -1f, 0.16f}, out), out));
+        float[] side = cross(up, out);
+        float[] at = {r + 0.75f, -6.1f, -0.7f};
+        int n = near ? 9 : 5;
+        float[][] line = new float[n + 1][];
+        float[][] face = new float[n + 1][];
+        float[] w = new float[n + 1];
+        for (int i = 0; i <= n; i++) {
+            float t = (float) i / n; // from the brow to the chin
+            line[i] = add(add(at, 2.9f - 6.0f * t, up), 0.5f * (float) Math.sin(t * 3.1f) + (t > 0.5f ? 0.9f * (t - 0.5f) : 0f), out);
+            face[i] = out;
+            w[i] = 5.4f * (t < 0.12f ? 0.78f + 1.5f * t : t < 0.45f ? 0.96f + 0.1f * t : 1.005f - 1.25f * (t - 0.45f));
+        }
+        strip(line, face, w, 1.15f, "fox", 0f, null);
+        float[] snout = add(add(at, -1.15f, up), 1.0f, out); // the muzzle
+        turned(snout, unit(add(scale(out, 1f), 0.25f, scale(up, -1f))), new float[]{-0.4f, 0.5f, 1.1f, 1.35f}, new float[]{1.15f, 0.9f, 0.5f, 0.05f}, 1f, near ? 7 : 5, "china", 0f, null, 0f);
+        ball(add(snout, 1.3f, unit(add(scale(out, 1f), 0.25f, scale(up, -1f)))), out, 0.3f, "lacquer", 0f, null, 0f);
+        for (int s = -1; s <= 1; s += 2) {
+            float[] foot = add(add(at, 2.3f, up), s * 1.75f, side);
+            float[] way = unit(add(up, s * 0.22f, side));
+            float[][] ear = {foot, add(add(foot, 1.1f, way), 0.1f, out), add(add(foot, 2.1f, way), 0.1f, out), add(foot, 3.2f, way)};
+            strip(ear, out, new float[]{2.1f, 1.95f, 1.25f, 0.1f}, 0.6f, "china", 0f, null);
+            strip(new float[][]{add(add(foot, 0.7f, way), 0.36f, out), add(add(foot, 1.4f, way), 0.42f, out), add(add(foot, 2.4f, way), 0.28f, out)}, out,
+                    new float[]{0.95f, 0.85f, 0.1f}, 0.12f, "lacquer", 0f, null);
+        }
+        float[] tie = add(add(at, 0.3f, up), 2.55f, side);
+        ball(tie, out, 0.4f, "bead", 0f, null, 0f);
+        end(tie, out, new float[]{0f, 1f, 0.12f}, 4.2f, 0.5f, "cloth", 0.85f);
+        end(tie, out, new float[]{0f, 1f, 0.42f}, 3.2f, 0.5f, "cloth", 0.85f);
+    }
+
+    /** Thick goggles pushed up onto the forehead. */
+    private void goggles() {
+        float r = cordRound("cloth", 1.5f, -6.3f);
+        float[] out = unit(new float[]{0f, -0.16f, -1f});
+        for (int s = -1; s <= 1; s += 2) {
+            float[] at = {s * 1.95f, -6.55f, -r - 0.05f};
+            float[] face = unit(add(out, s * 0.16f, new float[]{1f, 0f, 0f}));
+            turned(at, face, new float[]{-0.2f, 0.25f, 0.95f, 1.2f, 1.22f}, new float[]{1.75f, 1.8f, 1.66f, 1.5f, 1.2f}, 1f, near ? 12 : 7, "steel", 0f, null, 0f);
+            turned(at, face, new float[]{0.95f, 1.12f, 1.3f, 1.36f}, new float[]{1.34f, 1.2f, 0.6f, 0.02f}, 1f, near ? 12 : 7, "glass", 0f, null, 0f);
+            ring(add(at, 0.35f, face), face, 1.78f, 0.5f, 0.24f, "strap");
+            ball(add(add(at, 0.5f, face), s * 1.85f, new float[]{1f, 0f, 0f}), face, 0.3f, "gold", 0f, null, 0f);
+        }
+        tube(new float[][]{{-0.55f, -6.6f, -r - 0.55f}, {0f, -6.75f, -r - 0.7f}, {0.55f, -6.6f, -r - 0.55f}}, 0.26f, "steel", 0f, null);
+    }
+
+    /** Big headphones: a band over the crown and a cup on each ear. */
+    private void headphones() {
+        int n = near ? 14 : 8;
+        float[][] line = new float[n + 1][];
+        float[][] out = new float[n + 1][];
+        float[] w = new float[n + 1];
+        for (int i = 0; i <= n; i++) {
+            float e = 14f + 152f * i / n;
+            line[i] = e <= 90f ? skin(90f, e, 0.5f) : skin(-90f, 180f - e, 0.5f);
+            w[i] = 1.15f;
+        }
+        smooth(line);
+        smooth(line);
+        for (int i = 0; i <= n; i++) {
+            out[i] = unit(sub(line[i], CENTRE));
+        }
+        strip(line, out, w, 0.5f, "strap", 0f, null);
+        for (int i = 0; i <= n; i++) {
+            line[i] = add(line[i], 0.3f, out[i]);
+            w[i] = 0.5f;
+        }
+        strip(line, out, w, 0.24f, "lacquer", 0f, null);
+        for (int s = -1; s <= 1; s += 2) {
+            float[] at = skin(s * 90f, 2f, 0f);
+            at = new float[]{s * Math.min(6.4f, Math.max(4.1f, Math.abs(at[0]))), -3.9f, 0.1f};
+            float[] face = {s, 0f, 0f};
+            turned(at, face, new float[]{-0.5f, 0.1f, 0.55f, 0.6f}, new float[]{1.7f, 2.05f, 1.9f, 1.6f}, 1f, near ? 12 : 7, "strap", 0f, null, 0f);
+            turned(at, face, new float[]{0.5f, 1.15f, 1.5f, 1.55f}, new float[]{1.72f, 1.62f, 1.15f, 0.02f}, 1f, near ? 12 : 7, "lacquer", 0f, null, 0f);
+            ring(add(at, 1.2f, face), face, 1.28f, 0.3f, 0.2f, "steel");
+            tube(new float[][]{line[s > 0 ? 0 : n], add(at, 0.75f, face)}, 0.3f, "steel", 0f, null);
+        }
+    }
+
+    /** A ring of small flowers and leaves resting on the hair. */
+    private void flowerCrown() {
+        int n = 11;
+        float[][] line = new float[n * 2 + 1][];
+        for (int i = 0; i <= n * 2; i++) {
+            float a = 360f * (i % (n * 2)) / (n * 2);
+            line[i] = skin(a, 31f + 5f * (float) Math.cos(Math.toRadians(a)), 0.15f);
+        }
+        smooth(line);
+        line[0] = line[n * 2] = scale(add(line[1], 1f, line[n * 2 - 1]), 0.5f);
+        tube(line, 0.3f, "leaf", 0f, null);
+        for (int i = 0; i < n; i++) {
+            float[] at = line[i * 2];
+            float[] out = unit(add(sub(at, CENTRE), 0.6f, new float[]{0f, -1f, 0f}));
+            float size = i == 0 ? 1.35f : i % 3 == 0 ? 1.2f : 0.95f;
+            blossom(add(at, 0.25f, out), out, size, i * 29f, i % 3 == 1);
+            float[] on = line[i * 2 + 1];
+            float[] away = unit(sub(on, CENTRE));
+            float[] along = unit(sub(line[i * 2 + 2 > n * 2 ? 1 : i * 2 + 2], on));
+            leaf(on, unit(add(along, i % 2 == 0 ? 0.7f : -0.8f, DOWN)), away, 1.9f, 0.9f, "leaf", 0f, null, 0f);
+            leaf(on, unit(add(scale(along, -1f), i % 2 == 0 ? -0.8f : 0.6f, DOWN)), away, 1.6f, 0.8f, "leaf", 0f, null, 0f);
+        }
+    }
+
+    /** Five petals and a heart. */
+    private void blossom(float[] at, float[] out, float size, float turn, boolean white) {
+        float[] up = square(out);
+        float[] side = cross(up, out);
+        for (int i = 0; i < 5; i++) {
+            double a = Math.toRadians(turn + i * 72);
+            float[] way = add(scale(side, (float) Math.sin(a)), (float) Math.cos(a), up);
+            float over = (i % 2) * 0.08f;
+            strip(new float[][]{add(at, over, out), add(add(at, 0.55f * size, way), 0.22f * size + over, out), add(add(at, 1.05f * size, way), 0.1f * size + over, out)}, out,
+                    scaled(size, 0.3f, 1.05f, 0.4f), 0.16f, white ? "petal_white" : "petal", 0f, null);
+        }
+        ball(add(at, 0.25f * size, out), out, 0.27f * size, "stamen", 0f, null, 0f);
+    }
+
+    /** A plain wide band over the head from ear to ear. */
+    private void hairband() {
+        int n = near ? 16 : 8;
+        float[][] line = new float[n + 1][];
+        float[][] out = new float[n + 1][];
+        float[] w = new float[n + 1];
+        for (int i = 0; i <= n; i++) {
+            float e = -4f + 188f * i / n;
+            line[i] = e <= 90f ? skin(74f, e, 0.75f) : skin(-74f, 180f - e, 0.75f);
+            w[i] = 2.1f - 1.0f * (float) Math.pow(Math.abs(2f * i / n - 1f), 4);
+        }
+        smooth(line);
+        smooth(line);
+        for (int i = 0; i <= n; i++) {
+            out[i] = unit(sub(line[i], CENTRE));
+        }
+        strip(line, out, w, 0.42f, "cloth", 0f, null);
     }
 
     /** Down from a place on the hair, a little away from what is below it. */

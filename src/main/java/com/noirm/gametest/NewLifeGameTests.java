@@ -316,6 +316,26 @@ public final class NewLifeGameTests {
         helper.succeed();
     }
 
+    /** A cap or a straw hat goes on the head: as a first outfit, and out of the hand. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void clothHatsGoOnTheHead(GameTestHelper helper) {
+        var head = net.minecraft.world.entity.EquipmentSlot.HEAD;
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        ItemStack straw = StartingClothes.read("noirm:hat_sun");
+        ItemStack cap = StartingClothes.read("noirm:cap");
+        helper.assertFalse(straw.isEmpty() || cap.isEmpty(), "both hats exist");
+        FakePlayer player = newcomer(helper);
+        com.noirm.wear.Wearables.wear(player, straw.copy());
+        helper.assertTrue(player.getItemBySlot(head).is(straw.getItem()), "the straw hat is on the head");
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "and not in the hand");
+        player.setItemInHand(hand, cap.copy());
+        ItemStack back = com.noirm.wear.Wearables.putOn(player, hand).getObject();
+        helper.assertTrue(player.getItemBySlot(head).is(cap.getItem()), "the cap went on");
+        helper.assertTrue(back.is(straw.getItem()), "the straw hat came back into the hand");
+        player.getInventory().clearContent();
+        helper.succeed();
+    }
+
     /** A clan's sign goes on and comes off, and leaves what somebody else painted alone. */
     @GameTest(template = "empty", batch = BATCH)
     public static void clanSignsGoOnAndOff(GameTestHelper helper) {

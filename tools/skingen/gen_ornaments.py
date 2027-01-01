@@ -20,7 +20,7 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "../../src/main/resources/assets/noirm")
-W, H = 256, 128
+W, H = 256, 192
 INK = (24, 18, 24)
 GOLD = [(255, 243, 190), (236, 188, 88), (176, 120, 46), (108, 66, 30)]
 STEEL = [(244, 248, 252), (186, 196, 210), (118, 128, 146), (66, 72, 90)]
@@ -149,7 +149,69 @@ def cord(x, y, u, v, s):
     return tone(s + (3 if (x + y) % 4 == 0 else 1 if (x + y) % 4 < 3 else 2))
 
 
+def horn(x, y, u, v, s):                     # bone with rings, the tip in the chosen colour
+    ring = math.sin(v * 46) > .62 and v < .72
+    if v > .8 - .05 * math.sin(u * 19):
+        return tone(1 + s)
+    if v > .66 and (x + y) % 2 == 0:
+        return of(WHITE, 2 + (s > 1))
+    return of(WHITE, s + (1 if ring else 0) + (1 if v < .1 else 0))
+
+
+def fur(x, y, u, v, s):
+    edge = min(u, 1 - u)
+    hair = math.sin(u * 40 + math.sin(v * 11) * 2)
+    return tone(s + (0 if v > .55 and hair > .3 else 1) + (1 if edge < .1 or hair < -.82 else 0))
+
+
+PINK = [(255, 224, 216), (240, 178, 172), (208, 130, 130), (150, 84, 92)]
+
+
+def ear(x, y, u, v, s):
+    return of(PINK, (0 if .3 < u < .62 and v > .25 else 1) + (1 if s > 1 or v < .2 else 0))
+
+
+def china(x, y, u, v, s):                    # lacquered white
+    if s < 2 and .2 < u < .32:
+        return of(WHITE, 0)
+    return of(WHITE, min(2, s))
+
+
+def fox(x, y, u, v, s):                      # the mask's face: brow at v 0, chin at 1
+    a = abs(u - .5) * 2
+    eye = .30 < v < .46 and .22 < a < .78 and abs(v - .40 + (a - .22) * .17) < .035 + .03 * math.sin((a - .22) / .56 * math.pi)
+    if eye:
+        return INK + (255,)
+    lid = .24 < v < .5 and .18 < a < .9 and abs(v - .33 + (a - .2) * .2) < .022
+    brow = .12 < v < .26 and .2 < a < .62 and abs(v - .2 + (a - .4) ** 2 * .6) < .03
+    drop = a < .16 and .05 < v < .22 and a < .16 * math.sin((v - .05) / .17 * math.pi)
+    whisk = .55 < v < .8 and a > .42 and min(abs(v - .58 - (a - .4) * .1), abs(v - .68 - (a - .4) * .02)) < .018
+    if lid or brow or drop or whisk:
+        return tone(1 + s)
+    if v > .93:
+        return of(WHITE, 2)
+    return of(WHITE, min(2, (0 if a < .6 else 1) + (1 if s > 1 else 0)))
+
+
+def glass(x, y, u, v, s):
+    k = (u * 2 + v) % 1
+    if .2 < k < .34 and v < .8:
+        return (226, 244, 248, 255)
+    return [(118, 176, 196, 255), (74, 128, 156, 255), (46, 84, 112, 255)][min(2, s + (1 if v < .3 else 0))]
+
+
+def strap(x, y, u, v, s):                    # black rubber and leather
+    return [(74, 70, 82, 255), (50, 46, 58, 255), (32, 28, 38, 255), (24, 20, 28, 255)][min(3, s + (1 if min(u, 1 - u) < .14 else 0))]
+
+
+def petal_white(x, y, u, v, s):
+    mid = abs(u - .5) * 2
+    return of(WHITE, min(3, s + (2 if v < .2 else 1 if mid < .1 and v < .7 else 0)))
+
+
 CELLS = {
+    "horn": Cell(10, 44, horn), "fur": Cell(18, 24, fur), "ear": Cell(10, 14, ear), "down": Cell(6, 14, plain(DOWN)), "china": Cell(10, 14, china),
+    "fox": Cell(30, 36, fox), "glass": Cell(16, 10, glass), "strap": Cell(10, 12, strap), "petal_white": Cell(12, 14, petal_white),
     "cloth": Cell(18, 40, cloth), "wrap": Cell(16, 40, wrap), "gold": Cell(8, 8, shiny(GOLD)), "steel": Cell(8, 24, shiny(STEEL)),
     "lacquer": Cell(8, 40, lacquer), "wood": Cell(10, 40, wood), "petal": Cell(18, 20, petal), "leaf": Cell(14, 20, leaf),
     "feather": Cell(16, 48, feather), "bead": Cell(12, 8, bead(TONE)), "bead_gold": Cell(12, 8, bead(GOLD)), "bead_wood": Cell(12, 8, bead(WOOD)),
@@ -189,6 +251,13 @@ def tied():
         "braid": [((0, -2.2, 5.3), (0, 1, .1), 0)], "side_braid": [((4.7, -.8, 1.4), (0, 1, -.2), 0)],
         "twin_braids": [((-4.9, -1.0, .8), (0, 1, -.2), 0), ((4.9, -1.0, .8), (0, 1, -.2), 0)],
         "bun": [((0, -5.4, 5.3), (0, -.25, 1), 1)], "topknot": [((0, -9.1, 1.6), (0, -1, .15), 1)],
+        "low_bun": [((0, -2.6, 5.0), (0, .45, 1), 1)], "low_tail": [((0, -2.7, 5.0), (0, .1, 1), 0)],
+        "low_tails": [((-3.7, -1.3, 3.9), (-.3, 1, .5), 0), ((3.7, -1.3, 3.9), (.3, 1, .5), 0)],
+        "bound_long": [((0, 6.0, 3.1), (0, 1, 0), 0)], "half_knot": [((0, -9.3, 2.4), (0, -1, 0), 1)],
+        "samurai_tail": [((0, -9.3, 3.3), (0, -1, .7), 0)],
+        "looped_braids": [((-5.2, -3.3, 1.7), (0, 1, 0), 0), ((5.2, -3.3, 1.7), (0, 1, 0), 0)],
+        "ringlets": [((-4.7, -4.8, -3.0), (0, 1, 0), 0), ((4.7, -4.8, -3.0), (0, 1, 0), 0)],
+        "four_tails": [((-4.3, -7.0, 2.2), (-1, -.7, .55), 0), ((4.3, -7.0, 2.2), (1, -.7, .55), 0), ((-3.4, -2.2, 4.6), (-.9, .55, .9), 0), ((3.4, -2.2, 4.6), (.9, .55, .9), 0)],
         "twin_buns": [((-4.1, -8.7, 1.7), (-.6, -.8, .1), 1), ((4.1, -8.7, 1.7), (.6, -.8, .1), 1)],
     }
     out = {}

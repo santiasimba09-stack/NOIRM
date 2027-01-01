@@ -1,0 +1,9 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "noirm:item/wear/skirt_plaid_0",
+  "layer1": "noirm:item/wear/skirt_plaid_1",
+  "layer2": "noirm:item/wear/skirt_plaid_2",
+  "layer3": "noirm:item/wear/skirt_plaid_r"
+ }
+}

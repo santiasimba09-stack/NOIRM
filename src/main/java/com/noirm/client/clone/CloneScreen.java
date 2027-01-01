@@ -29,7 +29,7 @@ import java.util.Set;
  * all of them. With no clone there, a job is what the next ones start with.
  */
 public class CloneScreen extends Screen implements NoirmStyled {
-    private static final int W = 344, H = 206, PAD = Theme.S5, LIST = 118, ROW = 17, TILE = 28, JOB_H = 20;
+    private static final int W = 386, H = 206, PAD = Theme.S5, LIST = 126, ROW = 17, TILE = 28, JOB_H = 20;
 
     private final ScreenMotion motion = new ScreenMotion();
     private final HoverTracker hover = new HoverTracker();
@@ -203,13 +203,13 @@ public class CloneScreen extends Screen implements NoirmStyled {
             float h = hover.get(HoverTracker.key(3, i), over && can);
             Ui.row(g, jx, jy, cw, JOB_H, h, on, job.color);
             int color = can ? Theme.mix(job.color, 0xFFFFFFFF, h * 0.3f) : Theme.TEXT_FAINT;
+            int there = (int) page.rows().stream().filter(r -> CloneJob.Order.of(r.order()).job() == job).count();
             g.pose().pushPose();
             g.pose().translate(jx + 5, jy + 4, 0);
             g.pose().scale(1.35f, 1.35f, 1);
             g.drawString(font, job.glyph, 0, 0, color, false);
             g.pose().popPose();
-            Ui.text(g, font, job.label(), jx + 22, jy + 6, cw - 34, can ? Theme.mix(Theme.TEXT_DIM, Theme.TEXT, 0.6f + 0.4f * h) : Theme.TEXT_FAINT);
-            int there = (int) page.rows().stream().filter(r -> CloneJob.Order.of(r.order()).job() == job).count();
+            Ui.text(g, font, job.label(), jx + 22, jy + 6, cw - (there > 0 ? 34 : 25), can ? Theme.mix(Theme.TEXT_DIM, Theme.TEXT, 0.6f + 0.4f * h) : Theme.TEXT_FAINT);
             if (there > 0) {
                 String n = "" + there;
                 g.drawString(font, n, jx + cw - 4 - font.width(n), jy + 6, job.color, false);

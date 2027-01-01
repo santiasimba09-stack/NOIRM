@@ -6199,5 +6199,657 @@
    "0",
    "1"
   ]
+ },
+ "jacket_uniform": {
+  "slot": "top",
+  "colours": [
+   "#20253a",
+   "#151827",
+   "#d9b14a"
+  ],
+  "skin": [],
+  "sleeve": 10.4,
+  "item": true,
+  "price": 90,
+  "crests": [
+   [
+    0,
+    "m",
+    34.1,
+    21.869,
+    3.8,
+    3.738
+   ],
+   [
+    1,
+    "m",
+    25.0,
+    22.557,
+    1.9,
+    1.869
+   ],
+   [
+    2,
+    "m",
+    40.8,
+    53.585,
+    2.4,
+    2.717
+   ]
+  ],
+  "mesh": [
+   "0",
+   "r"
+  ]
+ },
+ "shirt_sailor": {
+  "slot": "top",
+  "colours": [
+   "#f1eee6",
+   "#2b3a66",
+   "#b8323a"
+  ],
+  "skin": [],
+  "sleeve": 5.0,
+  "item": true,
+  "price": 60,
+  "crests": [
+   [
+    0,
+    "m",
+    34.1,
+    21.869,
+    3.8,
+    3.738
+   ],
+   [
+    1,
+    "m",
+    25.0,
+    22.557,
+    1.9,
+    1.869
+   ],
+   [
+    2,
+    "m",
+    40.8,
+    55.231,
+    2.4,
+    5.538
+   ]
+  ],
+  "mesh": [
+   "0",
+   "1",
+   "2",
+   "r"
+  ]
+ },
+ "jacket_leather": {
+  "slot": "top",
+  "colours": [
+   "#26242a",
+   "#1a181d",
+   "#c7ccd4"
+  ],
+  "skin": [],
+  "sleeve": 10.4,
+  "item": true,
+  "price": 130,
+  "crests": [
+   [
+    0,
+    "m",
+    34.1,
+    21.869,
+    3.8,
+    3.738
+   ],
+   [
+    1,
+    "m",
+    25.0,
+    22.557,
+    1.9,
+    1.869
+   ],
+   [
+    2,
+    "m",
+    40.8,
+    53.585,
+    2.4,
+    2.717
+   ]
+  ],
+  "mesh": [
+   "0",
+   "r"
+  ]
+ },
+ "sweater_knit": {
+  "slot": "top",
+  "colours": [
+   "#d9cdb4",
+   "#b9a988",
+   "#8a6a48"
+  ],
+  "skin": [],
+  "sleeve": 10.4,
+  "item": true,
+  "price": 55,
+  "crests": [
+   [
+    0,
+    "m",
+    34.1,
+    21.839,
+    3.8,
+    3.677
+   ],
+   [
+    1,
+    "m",
+    25.0,
+    22.516,
+    1.9,
+    1.839
+   ],
+   [
+    2,
+    "m",
+    40.8,
+    53.634,
+    2.4,
+    2.704
+   ]
+  ],
+  "mesh": [
+   "0",
+   "1"
+  ]
+ },
+ "shirt_striped": {
+  "slot": "top",
+  "colours": [
+   "#1f2028",
+   "#8f2430",
+   "#c7ccd4"
+  ],
+  "skin": [],
+  "sleeve": 10.6,
+  "item": true,
+  "price": 35,
+  "crests": [
+   [
+    0,
+    "m",
+    34.1,
+    21.916,
+    3.8,
+    3.832
+   ],
+   [
+    1,
+    "m",
+    25.0,
+    22.622,
+    1.9,
+    1.916
+   ],
+   [
+    2,
+    "m",
+    40.8,
+    53.585,
+    2.4,
+    2.717
+   ]
+  ],
+  "mesh": [
+   "0",
+   "1",
+   "r"
+  ]
+ },
+ "shirt_tie": {
+  "slot": "top",
+  "colours": [
+   "#f1eee6",
+   "#1d1e25",
+   "#f1eee6"
+  ],
+  "skin": [],
+  "sleeve": 10.4,
+  "item": true,
+  "price": 50,
+  "crests": [
+   [
+    0,
+    "m",
+    34.1,
+    21.869,
+    3.8,
+    3.738
+   ],
+   [
+    1,
+    "m",
+    25.0,
+    22.557,
+    1.9,
+    1.869
+   ],
+   [
+    2,
+    "m",
+    40.8,
+    53.585,
+    2.4,
+    2.717
+   ]
+  ],
+  "mesh": [
+   "0",
+   "1"
+  ]
+ },
+ "haori_check": {
+  "slot": "top",
+  "colours": [
+   "#2f8a72",
+   "#1d2024",
+   "#1d2024"
+  ],
+  "skin": [],
+  "sleeve": 9.6,
+  "item": true,
+  "price": 120,
+  "crests": [
+   [
+    0,
+    "m",
+    34.1,
+    21.916,
+    3.8,
+    3.832
+   ],
+   [
+    1,
+    "m",
+    25.0,
+    22.622,
+    1.9,
+    1.916
+   ],
+   [
+    2,
+    "m",
+    40.8,
+    53.714,
+    2.4,
+    2.939
+   ]
+  ],
+  "drapes": [
+   {
+    "type": "skirt",
+    "length": 6.2,
+    "top": 3.4,
+    "flare": 0.24,
+    "stiff": 0.2,
+    "open": 3.2,
+    "paint": 0
+   }
+  ],
+  "drape": [
+   "01"
+  ],
+  "mesh": [
+   "0",
+   "1",
+   "r"
+  ]
+ },
+ "haori_halves": {
+  "slot": "top",
+  "colours": [
+   "#34305a",
+   "#a8482c",
+   "#e6d2a0"
+  ],
+  "skin": [],
+  "sleeve": 9.6,
+  "item": true,
+  "price": 140,
+  "crests": [
+   [
+    0,
+    "m",
+    34.1,
+    21.916,
+    3.8,
+    3.832
+   ],
+   [
+    1,
+    "m",
+    25.0,
+    22.622,
+    1.9,
+    1.916
+   ],
+   [
+    2,
+    "m",
+    40.8,
+    53.714,
+    2.4,
+    2.939
+   ]
+  ],
+  "drapes": [
+   {
+    "type": "skirt",
+    "length": 6.2,
+    "top": 3.4,
+    "flare": 0.24,
+    "stiff": 0.2,
+    "open": 3.2,
+    "paint": 0
+   }
+  ],
+  "drape": [
+   "012"
+  ],
+  "mesh": [
+   "0",
+   "1",
+   "2",
+   "r"
+  ]
+ },
+ "gi_fighter": {
+  "slot": "top",
+  "colours": [
+   "#d9742a",
+   "#2b4a8a",
+   "#2b4a8a"
+  ],
+  "skin": [
+   "1"
+  ],
+  "item": true,
+  "price": 60,
+  "crests": [
+   [
+    0,
+    "m",
+    34.1,
+    21.869,
+    3.8,
+    3.738
+   ],
+   [
+    1,
+    "m",
+    25.0,
+    22.557,
+    1.9,
+    1.869
+   ]
+  ],
+  "mesh": [
+   "0",
+   "1",
+   "2",
+   "r"
+  ]
+ },
+ "coat_captain": {
+  "slot": "cloak",
+  "colours": [
+   "#f1eee6",
+   "#1d1e25",
+   "#c9a03a"
+  ],
+  "skin": [],
+  "sleeve": 9.6,
+  "item": true,
+  "price": 260,
+  "crests": [
+   [
+    0,
+    "m",
+    34.1,
+    21.839,
+    3.8,
+    3.677
+   ],
+   [
+    1,
+    "m",
+    25.0,
+    22.516,
+    1.9,
+    1.839
+   ],
+   [
+    2,
+    "m",
+    40.8,
+    53.714,
+    2.4,
+    2.939
+   ]
+  ],
+  "drapes": [
+   {
+    "type": "skirt",
+    "length": 13.4,
+    "top": 3.4,
+    "flare": 0.3,
+    "stiff": 0.2,
+    "open": 3.2,
+    "paint": 0
+   }
+  ],
+  "drape": [
+   "01r"
+  ],
+  "mesh": [
+   "0",
+   "1",
+   "r"
+  ]
+ },
+ "skirt_pleated": {
+  "slot": "bottom",
+  "colours": [
+   "#2b3a66",
+   "#e9e6df"
+  ],
+  "skin": [
+   "r"
+  ],
+  "leg": 2.5,
+  "item": true,
+  "price": 45,
+  "drapes": [
+   {
+    "type": "skirt",
+    "length": 6.4,
+    "top": 3.0,
+    "flare": 0.62,
+    "stiff": 0.35,
+    "paint": 0
+   }
+  ],
+  "drape": [
+   "01"
+  ]
+ },
+ "skirt_plaid": {
+  "slot": "bottom",
+  "colours": [
+   "#8f2430",
+   "#23242c",
+   "#e8c13a"
+  ],
+  "skin": [
+   "r"
+  ],
+  "leg": 2.5,
+  "item": true,
+  "price": 55,
+  "drapes": [
+   {
+    "type": "skirt",
+    "length": 6.4,
+    "top": 3.0,
+    "flare": 0.62,
+    "stiff": 0.35,
+    "paint": 0
+   }
+  ],
+  "drape": [
+   "012"
+  ]
+ },
+ "pants_flames": {
+  "slot": "bottom",
+  "colours": [
+   "#1d1e25",
+   "#d8502a",
+   "#f0b03a"
+  ],
+  "skin": [],
+  "leg": 11,
+  "item": true,
+  "price": 65,
+  "mesh": [
+   "0",
+   "1",
+   "2"
+  ]
+ },
+ "socks_knee": {
+  "slot": "legs",
+  "colours": [
+   "#1d1e25",
+   "#e9e6df"
+  ],
+  "skin": [
+   "0",
+   "1"
+  ],
+  "item": true,
+  "price": 10
+ },
+ "loafers": {
+  "slot": "feet",
+  "colours": [
+   "#3a241c",
+   "#e9e6df",
+   "#c9a03a"
+  ],
+  "skin": [
+   "1"
+  ],
+  "item": true,
+  "price": 45,
+  "mesh": [
+   "0",
+   "2"
+  ]
+ },
+ "boots_high": {
+  "slot": "feet",
+  "colours": [
+   "#1d1e25",
+   "#3a3c48",
+   "#c7ccd4"
+  ],
+  "skin": [],
+  "item": true,
+  "price": 70,
+  "mesh": [
+   "0",
+   "1",
+   "r"
+  ]
+ },
+ "hat_sun": {
+  "slot": "armor_head",
+  "colours": [
+   "#dcb968",
+   "#b3262b"
+  ],
+  "skin": [],
+  "hides": [
+   "crown"
+  ],
+  "item": true,
+  "price": 40,
+  "mesh": [
+   "0",
+   "1"
+  ]
+ },
+ "necklace_bell": {
+  "slot": "neck",
+  "colours": [
+   "#b3262b",
+   "#d9b14a"
+  ],
+  "skin": [],
+  "item": true,
+  "price": 30,
+  "mesh": [
+   "0",
+   "1",
+   "r"
+  ]
+ },
+ "necklace_cross": {
+  "slot": "neck",
+  "colours": [
+   "#c7ccd4"
+  ],
+  "skin": [],
+  "item": true,
+  "price": 60,
+  "mesh": [
+   "0"
+  ]
+ },
+ "necklace_medal": {
+  "slot": "neck",
+  "colours": [
+   "#d9b14a",
+   "#7a1f2a"
+  ],
+  "skin": [],
+  "item": true,
+  "price": 90,
+  "mesh": [
+   "0",
+   "1"
+  ]
+ },
+ "necklace_collar": {
+  "slot": "neck",
+  "colours": [
+   "#23242c",
+   "#c7ccd4"
+  ],
+  "skin": [],
+  "item": true,
+  "price": 35,
+  "mesh": [
+   "0",
+   "1"
+  ]
  }
 }
