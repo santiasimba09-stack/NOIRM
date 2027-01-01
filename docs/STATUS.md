@@ -118,7 +118,8 @@ and a fuller message; watch it.
 chunks to tick (the likely cause, not reproduced) and says whether the jump happened; watch it.
 
 `aRaisedLockedGuardSwaysOutOfTheBlow` failed twice on CI (PR 56): the claw did miss, but the test compared the ninja's health with its most, which
-can grow during a fight. It now compares with the health it had as the claw wound up.
+can grow during a fight. It now compares with the health it had as the claw wound up. Once more on PR 73: unhurt until the claw was over, hurt
+afterwards, off the arena's floor. It now measures at the end of the claw.
 `burningAshIgnitesTheCloud` failed once before 0.55.0: fuller message; watch it.
 
 `shieldsBlockWhileGuarding` (once on PR 64; 5 times in 900 looped runs): gravel from the ceiling the arena was cut into fell on
