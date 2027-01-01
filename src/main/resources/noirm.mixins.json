@@ -16,7 +16,8 @@
     "MinecraftServerMixin",
     "QuickStartMixin",
     "LoggerChunkProgressListenerMixin",
-    "ChunkMapMixin"
+    "ChunkMapMixin",
+    "LightGoesOnMixin"
   ],
   "client": [
     "CampfireBlockEntityMixin",

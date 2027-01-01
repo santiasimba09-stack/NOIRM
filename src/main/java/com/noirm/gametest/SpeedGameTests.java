@@ -82,4 +82,23 @@ public class SpeedGameTests {
         helper.assertTrue(cause[0].equals("villages") && cause[1].contains("waiting_land"), "a cause names whoever asked: " + cause[0] + ", " + cause[1]);
         helper.succeed();
     }
+
+    /** Memory running out in the middle of the light's work doesn't stop it for good: the work is taken up again (mixin/LightGoesOnMixin). */
+    @GameTest(template = "empty", batch = "noirm_speed_light", timeoutTicks = 200)
+    public static void lightGoesOnAfterMemoryRanOut(GameTestHelper helper) throws ReflectiveOperationException {
+        var light = helper.getLevel().getChunkSource().getLightEngine();
+        java.lang.reflect.Method add = java.util.Arrays.stream(light.getClass().getDeclaredMethods())
+                .filter(m -> m.getParameterCount() == 4 && m.getParameterTypes()[3] == Runnable.class && m.getParameterTypes()[0] == int.class
+                        && m.getParameterTypes()[1] == int.class && m.getParameterTypes()[2].isEnum()).findFirst().orElseThrow();
+        add.setAccessible(true);
+        Object pre = add.getParameterTypes()[2].getEnumConstants()[0];
+        var at = new net.minecraft.world.level.ChunkPos(helper.absolutePos(net.minecraft.core.BlockPos.ZERO));
+        var tries = new java.util.concurrent.atomic.AtomicInteger();
+        add.invoke(light, at.x, at.z, pre, (Runnable) () -> {
+            if (tries.incrementAndGet() == 1) {
+                throw new OutOfMemoryError("(a test: the first try runs out of memory)");
+            }
+        });
+        helper.succeedWhen(() -> helper.assertTrue(tries.get() >= 2, "the light's work is taken up again, tries " + tries.get()));
+    }
 }

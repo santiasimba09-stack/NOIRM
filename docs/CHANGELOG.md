@@ -47,7 +47,10 @@ less you need. Play it perfectly and you get the nature as if you were born with
 
 **Gone for now:** the jutsu workshop (making your own). It comes back later. No jutsu was removed.
 
-**Fixed:** the Yin and Yang jutsu could never be learned by anybody, because each asked for another one first.
+**Fixed**
+- **The world could freeze for good,** for example on coming out of a trial of the mind, after "prepare this world" had filled the game's memory. Preparing now slows down and
+  waits when memory runs short, and the world's light takes its work up again if memory ever runs out.
+- The Yin and Yang jutsu could never be learned by anybody, because each asked for another one first.
 
 ## 2026-12-31 — The creative inventory opens again (= v0.66.1) (branch `claude/project-thread-5to2jb`; protocol 80)
 

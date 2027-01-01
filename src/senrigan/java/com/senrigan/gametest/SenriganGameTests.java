@@ -225,4 +225,15 @@ public final class SenriganGameTests {
         }
         helper.succeed();
     }
+
+    /** Preparing the land slows down and waits when memory runs short (the owner's world froze, 2026-12-31). */
+    @GameTest(templateNamespace = "noirm", template = "empty", batch = "senrigan_people", timeoutTicks = 40)
+    public static void preparingLeavesRoomInMemory(GameTestHelper helper) {
+        helper.assertTrue(com.senrigan.world.Ahead.fits(128, 0.5, 8000) == 128, "room enough: everything at once");
+        helper.assertTrue(com.senrigan.world.Ahead.fits(128, 0.5, 4000) == 64, "half with a small memory");
+        int tight = com.senrigan.world.Ahead.fits(128, 0.8, 4000);
+        helper.assertTrue(tight > 0 && tight < 32, "slower when it gets tight, " + tight);
+        helper.assertTrue(com.senrigan.world.Ahead.fits(128, 0.9, 8000) == 0, "waits when it is full");
+        helper.succeed();
+    }
 }
