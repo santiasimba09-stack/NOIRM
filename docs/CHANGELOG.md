@@ -23,6 +23,7 @@ The owner asked for masters who feel like real people, and left every choice to 
 
 **Fixed**
 - A master's test could be passed by somebody else's blow.
+- Casting any jutsu put out the fire an enemy had set you on, and made you fireproof for 15 seconds. Only your own side's flames spare you now.
 
 Commands: `/noirm talk ...`, `/noirm master camp <who>`, `/noirm master day <what>`. Handbook: "People". Tests: `MasterPeopleGameTests`.
 

@@ -77,8 +77,12 @@ public final class FriendlyZones {
         if (entity.level().isClientSide() || !isEnvironmental(event.getSource()) || !isSafe(entity)) {
             return;
         }
+        boolean lit = com.noirm.combat.NinjaFire.litByFoe(entity);
+        if (lit && event.getSource().is(DamageTypes.ON_FIRE)) {
+            return; // an enemy's fire on your body is no aftermath: a jutsu of your own used to put it out
+        }
         event.setCanceled(true);
-        if (event.getSource().is(DamageTypeTags.IS_FIRE)) {
+        if (!lit && event.getSource().is(DamageTypeTags.IS_FIRE)) {
             entity.clearFire();
         }
     }
