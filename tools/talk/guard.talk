@@ -1,0 +1,30 @@
+# Guards and patrols of a village
+tone = hard
+pitch = 0.9
+speed = 1.0
+seal = 衛
+edge = 5A5F4A
+like = tone_hard, anyone
+[meet]
+{cross} State your business. ...Just talking? Nobody just talks to me. Go on, then. :: Di a qué vienes. ...¿Solo a hablar? Nadie viene solo a hablar conmigo. Adelante, entonces.
+[hello]
+{nod} %s. All quiet. :: %s. Todo tranquilo.
+(blood) {point} Is that blood from inside the walls, or outside? ...Outside. Good. Walk on. :: ¿Esa sangre es de dentro de las murallas o de fuera? ...De fuera. Bien. Sigue.
+(dark) Gate's shut. You're on the right side of it. :: La puerta está cerrada. Estás del lado correcto.
+(rain) Eight hours in this. My helmet has a pond. :: Ocho horas con esto. En el casco tengo un estanque.
+(won) {nod} They're talking about your fight at the gate. Well done. :: En la puerta hablan de tu pelea. Bien hecho.
+[how]
+My feet hurt, and nothing happened. That's a perfect shift. :: Me duelen los pies y no pasó nada. Un turno perfecto.
+[learn.ask]
+{nod} What does a guard know? Standing. Weight on both feet, knees loose, and never look at only one thing. Try it. ...Lower. There. :: ¿Qué sabe un guardia? Estar de pie. El peso en los dos pies, las rodillas sueltas y nunca mires una sola cosa. Prueba. ...Más abajo. Ahí.
+{point} Hands up by your cheek, like you're drying your face. That's a guard. Most people hold theirs like they're carrying soup. :: Las manos junto a la mejilla, como si te secaras la cara. Eso es una guardia. La mayoría la lleva como si cargara sopa.
+[news]
+They say that the best fist in this village folds laundry. I don't arrest people for rumours. :: Dicen que el mejor puño de esta aldea dobla ropa. No arresto a nadie por rumores.
+Strangers on the road. Could be you. Is it you? :: Extraños en el camino. Podrías ser tú. ¿Eres tú?
+[street]
+Move along. :: Circule.
+Nothing to see. Believe me, I've looked. :: No hay nada que ver. Créeme, he mirado.
+[spar]
+{scratch} On duty? ...My shift ended a moment ago. :: ¿De servicio? ...Mi turno terminó hace un momento.
+[spar.won]
+{nod} If you ever want a boring job with a hat, come and see me. :: Si algún día quieres un trabajo aburrido con sombrero, ven a verme.

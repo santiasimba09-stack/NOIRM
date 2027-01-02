@@ -157,24 +157,7 @@ public class MasterScreen extends Screen implements NoirmStyled {
         if (Ui.text(g, font, title, nameX, y + 3, right - nameX, Theme.TEXT)) {
             hits.add(new Hit(nameX, y, right - nameX, 14, null, List.of(title)));
         }
-        // The greeting, wrapped, at most three lines.
-        int ty = y + Theme.ROW + Theme.S3;
-        if (!info.greetingKey().isEmpty()) {
-            Component greeting = Component.translatable(info.greetingKey()).withStyle(s -> s.withItalic(true));
-            List<FormattedCharSequence> lines = font.split(greeting, w - 4);
-            if (lines.size() > 3) {
-                // Too long for three lines: the third ends in "…" and the whole greeting is a tooltip.
-                lines = new ArrayList<>(font.split(greeting, w - 4 - font.width("…")).subList(0, 3));
-                lines.set(2, FormattedCharSequence.composite(lines.get(2), Component.literal("…").getVisualOrderText()));
-                hits.add(new Hit(x, ty, w, 30, null, List.of(greeting)));
-            }
-            // A thin leaf rule beside the words, like a quote.
-            g.fill(x, ty - 1, x + 1, ty + lines.size() * Theme.LINE - 1, Theme.fade(LEAF_LIGHT, 0.6f));
-            for (FormattedCharSequence line : lines) {
-                g.drawString(font, line, x + Theme.S3, ty, Theme.mix(Theme.TEXT_DIM, Theme.TEXT, 0.5f), false);
-                ty += Theme.LINE;
-            }
-        }
+        int ty = y + Theme.ROW + Theme.S3; // (what they say, they say in their box)
         // A canon master: your bond, the arc and step you're on, homework (one line each).
         for (Component line : info.apprentice()) {
             if (Ui.text(g, font, line, x + Theme.S3, ty, w - Theme.S3, Theme.GOLD)) {

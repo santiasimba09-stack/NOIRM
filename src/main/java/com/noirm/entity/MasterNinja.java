@@ -68,9 +68,6 @@ public class MasterNinja extends SparringNinja {
     private boolean roaming;
     /** Came later than their routine said (Kakashi): the first talk of the day gets an excuse. */
     private boolean late;
-    /** The last provocation (a hit outside a spar): who and when. */
-    private java.util.UUID provokedBy;
-    private long provokedAt;
 
     public MasterNinja(EntityType<? extends MasterNinja> type, Level level) {
         super(type, level);
@@ -228,17 +225,43 @@ public class MasterNinja extends SparringNinja {
             com.noirm.master.MasterBoss.tick(this);
             return;
         }
-        if (!hasRestriction()) {
-            restrictTo(blockPosition(), HOME_RADIUS); // a master keeps to their spot, so you can find them
-        }
+        keepHome();
         if (restorePending) {
             restoreAfterSpar();
         }
+        com.noirm.master.Pupils.tick(this);
         if (partner != null) {
             tickSpar();
         } else if (getTarget() != null) {
             setTarget(null); // a master only fights in a spar
         }
+    }
+
+    /** Where they live; a race, a hunt or a fight may take them away from it, and then they walk back. */
+    private net.minecraft.core.BlockPos home;
+    /** Further from it than this, and they have moved. */
+    private static final int MOVED = 96;
+    private final com.noirm.master.MasterLife life = new com.noirm.master.MasterLife(this);
+
+    public com.noirm.master.MasterLife life() {
+        return life;
+    }
+
+    private void keepHome() {
+        if (hasRestriction()) {
+            home = getRestrictCenter(); // a master keeps to their spot, so you can find them
+        } else if (!com.noirm.master.method.Methods.busy(this)) {
+            restrictTo(home != null && home.distSqr(blockPosition()) < MOVED * MOVED ? home : blockPosition(), HOME_RADIUS);
+        }
+        if (home != null && home.distSqr(blockPosition()) > MOVED * MOVED && partner == null && !com.noirm.master.method.Methods.busy(this)) {
+            restrictTo(blockPosition(), HOME_RADIUS);
+        }
+    }
+
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        goalSelector.addGoal(3, new com.noirm.master.MasterLife.Live(this));
     }
 
     // ---------------------------------------------------------------- boss and aid (canon masters)
@@ -302,15 +325,6 @@ public class MasterNinja extends SparringNinja {
         late = value;
     }
 
-    /** A hit outside a spar: whether the same player already hit within {@code window} ticks (the second hit starts a fight). */
-    public boolean provoke(Player player, int window) {
-        long now = level().getGameTime();
-        boolean again = player.getUUID().equals(provokedBy) && now - provokedAt <= window;
-        provokedBy = player.getUUID();
-        provokedAt = now;
-        return again;
-    }
-
     @Override
     public void die(DamageSource source) {
         if (bossBar != null) {
@@ -336,7 +350,7 @@ public class MasterNinja extends SparringNinja {
         if (mode != Mode.CALM) {
             return com.noirm.master.MasterBoss.hurt(this, source, amount) && super.hurt(source, amount);
         }
-        boolean fromPartner = partner != null && source.getEntity() == partner;
+        boolean fromPartner = partner != null && source.getEntity() == partner && level().getGameTime() >= sparHold;
         if (partner != null && com.noirm.master.BellTest.active(this)
                 && (fromPartner || com.noirm.master.BellTest.teammate(partner, source.getEntity()))) {
             CombatState bellState = CombatStates.getIfPresent(this);
@@ -348,18 +362,20 @@ public class MasterNinja extends SparringNinja {
             return hurtBell;
         }
         if (!fromPartner && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            if (source.getEntity() instanceof Player player && com.noirm.master.MasterBoss.provoked(this, player)) {
-                return false; // a canon master can be fought for real: the second hit starts it
+            if (source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
+                com.noirm.master.MasterTalk.struck(this, player);
             }
-            if (source.getEntity() instanceof Player player && tickCount % 10 == 0) {
-                player.displayClientMessage(Component.translatable("message.noirm.master.not_like_that", getDisplayName()), true);
-            }
-            return false; // outside a spar, a master simply isn't hit
+            return false; // outside a spar, a master simply isn't hit, and never hits back: a real fight is asked for in words
         }
         CombatState state = CombatStates.getIfPresent(this);
         boolean clean = state == null || CombatSystem.classify(this, state, source.getEntity()) == CombatSystem.Outcome.HIT;
         boolean hurt = super.hurt(source, amount);
-        if (hurt && clean && fromPartner && partner != null && MasterSystem.countsAsHit(definition(), source)) {
+        if (hurt && clean && fromPartner && partner != null && round != Round.TEST) {
+            cleanHits++;
+            if (round == Round.LIGHT && cleanHits >= TOUCHES) {
+                endSpar(true, "message.noirm.round.touches");
+            }
+        } else if (hurt && clean && fromPartner && partner != null && MasterSystem.countsAsHit(definition(), source)) {
             cleanHits++;
             MasterDefinition def = definition();
             if (def != null && def.test().hits() > 0 && cleanHits >= def.test().hits()) {
@@ -379,6 +395,8 @@ public class MasterNinja extends SparringNinja {
         }
         if (partner != null || mode == Mode.BOSS) {
             player.displayClientMessage(Component.translatable("message.noirm.master.focus"), true);
+        } else if (com.noirm.talk.Talk.of(player) != null && com.noirm.talk.Talk.of(player).who == this) {
+            return InteractionResult.CONSUME; // in the middle of a talk already
         } else if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
             ItemStack held = player.getItemInHand(hand);
             if (player.isShiftKeyDown() && !held.isEmpty() && com.noirm.master.Apprentices.isCanon(definition())) {
@@ -388,7 +406,7 @@ public class MasterNinja extends SparringNinja {
             com.noirm.master.Apprentices.talk(serverPlayer, this);
             com.noirm.science.TechViews.classicTalk(serverPlayer, this); // old-school masters frown on tech (docs/WAVE_SCIENCE.md)
             com.noirm.master.LessonTrials.talk(serverPlayer, masterId(), definition()); // lesson trials: stories, errands, waits
-            com.noirm.master.MasterPackets.open(serverPlayer, this);
+            com.noirm.master.MasterTalk.open(serverPlayer, this);
         }
         return InteractionResult.CONSUME;
     }
@@ -421,6 +439,116 @@ public class MasterNinja extends SparringNinja {
     /** The student took a hit / guarded one / cast a jutsu (counted for the master's eye). */
     public void countTaken() {
         sparTaken++;
+        if (partner != null && (round == Round.LIGHT && sparTaken >= TOUCHES || round == Round.UNTOUCHED && sparTaken > GRAZES)) {
+            endSpar(false, round == Round.LIGHT ? "message.noirm.round.touched" : "message.noirm.round.caught");
+        }
+    }
+
+    // ---------------------------------------------------------------- friendly rounds (docs/WAVE_MASTERS_PEOPLE.md)
+
+    /** What a spar is about: their test, first to {@link #TOUCHES} clean hits, staying untouched, practising your plan, or everything they have. */
+    public enum Round {
+        TEST(0, 0), LIGHT(90, 1f), UNTOUCHED(45, 1.1f), PRACTICE(75, 0.8f), SERIOUS(180, 1.3f);
+
+        public final int seconds;
+        public final float edge;
+
+        Round(int seconds, float edge) {
+            this.seconds = seconds;
+            this.edge = edge;
+        }
+    }
+
+    public static final int TOUCHES = 7, GRAZES = 2;
+    /** They bow before they begin. */
+    public static final int BOW = 34;
+    /** After a spar they won't hit or be hit for this long: whatever still flies is caught. */
+    public static final int PEACE = 600;
+    private Round round = Round.TEST;
+    private long sparHold, peaceUntil = Long.MIN_VALUE;
+
+    public Round round() {
+        return round;
+    }
+
+    public boolean atPeace() {
+        return level().getGameTime() < peaceUntil;
+    }
+
+    /** Starts a friendly round: a bow first, then hands up. */
+    public void beginRound(Player student, Round kind) {
+        beginSpar(student);
+        if (partner == null) {
+            return;
+        }
+        round = kind;
+        sparHold = level().getGameTime() + BOW;
+        sparEnds = sparHold + kind.seconds * 20L;
+        applyStrength(definition(), kind.edge, student);
+        setHealth(getMaxHealth());
+        setTarget(null);
+        if (kind == Round.SERIOUS && definition().apprentice() != null) {
+            for (ResourceLocation jutsu : definition().apprentice().boss().jutsu()) {
+                if (com.noirm.jutsu.JutsuData.get(jutsu) != null && !knownJutsu().contains(jutsu)) {
+                    knownJutsu().add(jutsu);
+                }
+            }
+        }
+        bow();
+    }
+
+    /** They take a step back and bow; the fight begins when they look up. */
+    private void bow() {
+        net.minecraft.world.phys.Vec3 away = position().subtract(partner.position()).multiply(1, 0, 1);
+        if (away.lengthSqr() < 12 && onGround()) { // nobody begins nose to nose
+            away = away.lengthSqr() < 0.01 ? partner.getLookAngle().multiply(1, 0, 1) : away;
+            getNavigation().stop();
+            setDeltaMovement(away.normalize().scale(0.62).add(0, 0.3, 0));
+            hurtMarked = true;
+        }
+        com.noirm.talk.Talk.gesture(this, "bow");
+    }
+
+    /** Their test, begun by word: the bow first, like every round. */
+    public void bowFirst() {
+        if (partner == null || round != Round.TEST) {
+            return;
+        }
+        sparHold = level().getGameTime() + BOW;
+        sparEnds += BOW;
+        setTarget(null);
+        bow();
+    }
+
+    private void tickRound() {
+        long now = level().getGameTime();
+        if (now < sparHold) {
+            setTarget(null);
+            com.noirm.talk.Talk.face(this, partner);
+            return;
+        }
+        if (now == sparHold) {
+            CombatSystem.setCombatMode(partner, true);
+            CombatSystem.setCombatMode(this, true);
+            level().playSound(null, blockPosition(), net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BASEDRUM.value(), net.minecraft.sounds.SoundSource.NEUTRAL, 1.4f, 0.7f);
+        }
+        if (now >= sparEnds) {
+            boolean won = switch (round) {
+                case UNTOUCHED, PRACTICE -> true;
+                case LIGHT -> cleanHits > sparTaken;
+                default -> false;
+            };
+            endSpar(won, round == Round.UNTOUCHED ? "message.noirm.round.untouched" : round == Round.PRACTICE ? "message.noirm.round.practised" : "message.noirm.master.time_up");
+            return;
+        }
+        setTarget(partner);
+        if (round == Round.SERIOUS && MasterSystem.MIST_TRIAL.equals(definition().trial())) {
+            com.noirm.combat.HiddenMist.raise(this, true);
+        }
+        if (tickCount % 10 == 0) {
+            partner.displayClientMessage(Component.translatable("message.noirm.round.now." + round.name().toLowerCase(java.util.Locale.ROOT), cleanHits, TOUCHES, sparTaken,
+                    round == Round.UNTOUCHED ? GRAZES : TOUCHES, sparTicksLeft() / 20), true);
+        }
     }
 
     public void countGuard() {
@@ -443,6 +571,9 @@ public class MasterNinja extends SparringNinja {
             return;
         }
         partner = student;
+        round = Round.TEST;
+        sparHold = 0;
+        peaceUntil = Long.MIN_VALUE;
         restorePending = false;
         sparEnds = level().getGameTime() + def.test().seconds() * 20L;
         cleanHits = 0;
@@ -465,9 +596,22 @@ public class MasterNinja extends SparringNinja {
             endSpar(false, "message.noirm.master.called_off");
             return;
         }
+        if (round != Round.TEST) {
+            tickRound();
+            return;
+        }
+        if (level().getGameTime() < sparHold) {
+            setTarget(null);
+            com.noirm.talk.Talk.face(this, partner);
+            return;
+        }
         long broke = CombatSystem.lastPostureBreak(this);
         if (broke > lastBreakSeen) {
             lastBreakSeen = broke;
+            int by = CombatSystem.shakenBy(this);
+            if (by >= 0 && by != partner.getId()) {
+                return; // somebody else's blow: that isn't your test
+            }
             postureBreaks++;
             if (def.test().postureBreaks() > 0 && postureBreaks >= def.test().postureBreaks()) {
                 endSpar(true, "message.noirm.master.passed_posture");
@@ -532,7 +676,13 @@ public class MasterNinja extends SparringNinja {
         setTarget(null);
         CombatSystem.setGuard(this, false);
         com.noirm.combat.HiddenMist.clear(this);
+        stopFighting();
+        setLastHurtByMob(null);
+        peaceUntil = level().getGameTime() + PEACE; // it is over when it is over
         if (student != null) {
+            if (student.getLastHurtByMob() == this) {
+                student.setLastHurtByMob(null);
+            }
             MasterSystem.onSparEnded(student, this, passed, messageKey);
         }
     }
@@ -543,6 +693,12 @@ public class MasterNinja extends SparringNinja {
         MasterDefinition def = definition();
         if (def != null) {
             applyStrength(def, 1f, null);
+            knownJutsu().clear();
+            for (ResourceLocation jutsu : def.jutsu()) {
+                if (com.noirm.jutsu.JutsuData.get(jutsu) != null) {
+                    knownJutsu().add(jutsu);
+                }
+            }
         }
         setHealth(getMaxHealth());
     }
@@ -554,6 +710,12 @@ public class MasterNinja extends SparringNinja {
         super.addAdditionalSaveData(tag);
         tag.putString("Master", entityData.get(MASTER_ID));
         tag.putBoolean("Roaming", roaming);
+        if (home != null) {
+            tag.putLong("Home", home.asLong());
+        }
+        if (life != null && life.ownHand() != getMainHandItem()) { // the book goes back before they are put away
+            tag.getList("HandItems", 10).set(0, life.ownHand().save(new CompoundTag()));
+        }
     }
 
     @Override
@@ -564,6 +726,7 @@ public class MasterNinja extends SparringNinja {
             setMaster(id);
         }
         roaming = tag.getBoolean("Roaming");
+        home = tag.contains("Home") ? net.minecraft.core.BlockPos.of(tag.getLong("Home")) : null;
     }
 
     @Override

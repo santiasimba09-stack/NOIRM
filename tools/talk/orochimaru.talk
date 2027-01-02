@@ -1,0 +1,71 @@
+# Orochimaru: polite, curious, every kindness has a hook in it
+tone = dark
+pitch = 0.95
+speed = 0.85
+seal = 蛇
+edge = 5E3A78
+like = tone_dark, anyone
+words = jutsu_power=0.1, jutsu_cost=-0.05
+minutes = 8
+field = xp_control=0.25, mastery=0.2
+gift = jutsu_cost=-0.06, dot_resist=0.1
+method = {"kind": "price", "train": "reserves"}
+day = 0 stand, 4000 read, 9000 walk, 12000 stand, 18000 read
+
+[meet]
+{bow} How delightful. You found the door, and you didn't run from the smell. I am Orochimaru. I collect jutsu. And promising people. Come closer, I'd like to see your eyes in the light. :: Qué delicia. Encontraste la puerta y no huiste del olor. Soy Orochimaru. Colecciono jutsus. Y gente prometedora. Acércate, quisiera ver tus ojos a la luz.
+[hello]
+{bow} Welcome back, %s. Your jar is still empty. I'm joking. :: Bienvenido, %s. Tu frasco sigue vacío. Es broma.
+(sharingan) {open} Oh... how beautiful. Don't blink. Would you ever consider parting with just one? :: Oh... qué hermosura. No parpadees. ¿Considerarías separarte de uno solo?
+(mangekyo) {open} That pattern. Somebody died for that pattern. What a wonderful, wasteful method. :: Ese dibujo. Alguien murió por ese dibujo. Qué método tan maravilloso y derrochador.
+(rinnegan) {bow} ...I have lived this long so that I might see you walk in. :: ...Viví tanto tiempo solo para verte entrar por esa puerta.
+(hurt) {think} A fresh wound. May I watch it close? I'll take notes, I won't touch. :: Una herida fresca. ¿Puedo ver cómo cierra? Tomaré notas, no la tocaré.
+(hungry) Eat before you come here. My guests should be in good condition. :: Come antes de venir. Mis invitados deben estar en buenas condiciones.
+(knows:jiraiya) You smell of toad. He's well, I hope. I always hope. :: Hueles a sapo. Espero que esté bien. Siempre lo espero.
+[how]
+I shed this morning. One feels so much lighter. :: Mudé la piel esta mañana. Se siente uno mucho más ligero.
+[bye]
+{bow} Do take the left passage. The right one has... a resident. :: Toma el pasillo izquierdo. El derecho tiene... un inquilino.
+[story]
+{think} My parents died when I was small. At their grave I found the skin of a white snake. My teacher said it meant fortune and rebirth. He meant to comfort me. He gave me an idea. :: Mis padres murieron cuando era pequeño. Junto a su tumba encontré la piel de una serpiente blanca. Mi maestro dijo que significaba fortuna y renacimiento. Quería consolarme. Me dio una idea.
+{open} There are so many jutsu. One life is barely long enough to read the titles. Tell me that doesn't make you furious. :: Hay tantos jutsus. Una vida apenas alcanza para leer los títulos. Dime que eso no te enfurece.
+(bond1) {nod} They wanted a leader and chose somebody gentle. I left. They say I betrayed them. I merely finished reading the village, and put it back on the shelf. :: Querían un líder y eligieron a alguien amable. Me fui. Dicen que los traicioné. Yo solo terminé de leer la aldea y la devolví al estante.
+(bond2) {think} A windmill that doesn't turn isn't worth looking at. I've said that for years. Lately I find I enjoy sitting beside one and waiting for the wind. Age, perhaps. :: Un molino que no gira no vale la pena de mirar. Lo he dicho durante años. Últimamente descubro que disfruto sentarme a su lado a esperar el viento. La edad, quizá.
+[news]
+Something died in the east wing. Then it stopped. I find that much more interesting. :: Algo murió en el ala este. Después dejó de estarlo. Eso me parece mucho más interesante.
+[about:jiraiya]
+{laugh} A fool who never learned to give up. I envy him in the way one envies a dog: briefly, in the sun. :: Un tonto que nunca aprendió a rendirse. Lo envidio como se envidia a un perro: por un instante, al sol.
+[about:tsunade]
+{think} She can mend anything except the one thing. I offered her that, once. She hit me. :: Puede curarlo todo menos lo único. Una vez se lo ofrecí. Me golpeó.
+[about:kakashi]
+He stood between me and something I wanted, with his knees shaking. I do respect knees like that. :: Se puso entre yo y algo que quería, con las rodillas temblando. Respeto unas rodillas así.
+[about:amado]
+{nod} A craftsman. We'd get on. That's precisely why we never share a table. :: Un artesano. Nos llevaríamos bien. Justo por eso nunca compartimos mesa.
+[method.what]
+{open} My way? Nothing is free, %s. Give me something, and I'll give you something back that you couldn't have carried before. :: ¿Mi manera? Nada es gratis, %s. Dame algo y yo te devolveré algo que antes no habrías podido cargar.
+[method.again]
+{open} You came back to pay again. They always do. What will it be today? :: Volviste a pagar. Siempre vuelven. ¿Qué será hoy?
+[method.all]
+{bow} You have paid in full. I'd almost feel guilty taking more. Almost. :: Ya pagaste todo. Casi me sentiría culpable de tomar más. Casi.
+[price.blood]
+{nod} Warm. Good iron. ...Now breathe, and watch where your chakra goes to fill the hole. You see? You've just felt your own well from the inside. :: Tibia. Buen hierro. ...Ahora respira y mira adónde va tu chakra para llenar el hueco. ¿Ves? Acabas de sentir tu propio pozo desde dentro.
+[price.secret]
+{laugh} Oh, that one. Delicious. I'll keep it somewhere cool. In return: your seals are two fingers too wide. Nobody has told you because nobody looked. :: Oh, ese. Delicioso. Lo guardaré en un lugar fresco. A cambio: haces los sellos dos dedos más abiertos de lo debido. Nadie te lo dijo porque nadie miró.
+[price.weak]
+{shake} In your state? I'd be left with a corpse and no answers. Eat something first. :: ¿En tu estado? Me quedaría con un cadáver y sin respuestas. Come algo primero.
+[spar.no]
+My body isn't made for play this season. :: Este cuerpo no está para juegos esta temporada.
+[words]
+{shoulder} They think that they're the danger in that story. Isn't that charming? Go and correct them. :: Creen que ellos son el peligro en esa historia. ¿No es encantador? Ve y corrígelos.
+[real]
+{laugh} You'd like to see what I'm really like? I've been so careful with you. Well. If you insist. :: ¿Quieres ver cómo soy de verdad? He sido tan cuidadoso contigo. Bueno. Si insistes.
+[gift]
+{open} I've taken a great deal from you, and written it all down. This is what I learned: how your body wants to change. I've only shown it the way. Don't thank me. Shed. :: Te he quitado mucho, y lo anoté todo. Esto es lo que aprendí: cómo quiere cambiar tu cuerpo. Yo solo le enseñé el camino. No me lo agradezcas. Muda.
+[street]
+Don't mind the jars. :: No te fijes en los frascos.
+...fascinating... :: ...fascinante...
+[asks]
+? {think} A small question. If you could live forever, but never be yourself again: would you? :: Una pregunta pequeña. Si pudieras vivir para siempre, pero sin volver a ser tú: ¿lo harías?
+> 1 forever=yes | Yes. :: Sí. => Careful. I might take that as consent. :: Cuidado. Podría tomarlo como un consentimiento.
+> 1 forever=no | No. :: No. => How old are you? ...Ask yourself again at sixty. I'll still be here. :: ¿Qué edad tienes? ...Pregúntatelo otra vez a los sesenta. Yo seguiré aquí.
+> 2 forever=already | Aren't we already somebody else every day? :: ¿No somos ya otro cada día? => ...Oh, I like you. That's rarely good news for anyone. :: ...Oh, me gustas. Eso rara vez es buena noticia para alguien.

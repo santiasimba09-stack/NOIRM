@@ -1,0 +1,26 @@
+tone = warm
+pitch = 1.36
+speed = 0.95
+seal = 弟
+edge = 7A6AA0
+like = tone_warm, anyone
+[meet]
+{bow} Oh! Um. Hello. I'm only a student. You probably want the teacher. They're over there. I can go and get them. I'll go. ...I'm still here. :: ¡Oh! Eh. Hola. Yo solo soy alumna. Seguro buscas al maestro. Está por allá. Puedo ir por él. Ya voy. ...Sigo aquí.
+[hello]
+{nod} Hello, %s. You came back. That's... good. :: Hola, %s. Volviste. Qué... bien.
+(hurt) Oh no. Oh no no. Does it hurt? Of course it hurts. Sorry. :: Ay, no. Ay, no, no. ¿Te duele? Claro que te duele. Perdón.
+(rain) I like training in the rain. Nobody can tell when you're crying. Not that I am. :: Me gusta entrenar con lluvia. Nadie nota si lloras. No es que llore.
+[how]
+I did it right once today. Nobody was looking. But I did. :: Hoy me salió bien una vez. Nadie miraba. Pero me salió.
+[learn.ask]
+{think} Me? Well... I always breathe out BEFORE I'm afraid. Then there's no room for it. I don't know if that's a real technique. :: ¿Yo? Bueno... siempre suelto el aire ANTES de tener miedo. Así no le queda sitio. No sé si eso es una técnica de verdad.
+[news]
+The other one broke a post and blamed a bird. It was a very small bird. :: El otro rompió un poste y le echó la culpa a un pájaro. Era un pájaro muy pequeño.
+[street]
+...eight, nine, sorry, ten... :: ...ocho, nueve, perdón, diez...
+[spar]
+{slump} With me? Are you sure? ...All right. I'm sorry in advance. :: ¿Conmigo? ¿Seguro? ...Está bien. Perdón por adelantado.
+[spar.won]
+{bow} Thank you very much. That was... I want to do that again. :: Muchas gracias. Eso fue... quiero hacerlo otra vez.
+[spar.lost]
+{help} Oh no, are you all right? I didn't think that I'd... I've been practising that one for a year. :: Ay, no, ¿estás bien? No pensé que... Llevo un año practicando esa.

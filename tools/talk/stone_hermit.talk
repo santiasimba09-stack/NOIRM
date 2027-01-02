@@ -1,0 +1,64 @@
+# Iwao, the Stone Hermit: slow as a mountain, dry as its dust, notices ants
+tone = hard
+pitch = 0.66
+speed = 0.75
+seal = 石
+edge = 6B6458
+like = tone_hard, anyone
+words = damage_taken=-0.07, resolve=0.2
+minutes = 12
+field = xp_control=0.2, xp_durability=0.2
+gift = damage_taken=-0.03, chakra_regen=0.05
+method = {"kind": "still", "train": "durability"}
+day = 0 sit, 9000 walk, 10500 sit, 16000 sleep
+
+[meet]
+{nod} Hm. You climbed. Most people shout up from below. I am Iwao. I have been sitting here since before that tree. Ask, or sit. Sitting is better. :: Hm. Subiste. La mayoría grita desde abajo. Soy Iwao. Estoy sentado aquí desde antes que ese árbol. Pregunta, o siéntate. Sentarse es mejor.
+[hello]
+{nod} Hm. :: Hm.
+(newday) You've come back. The stone you sat on is still warm. :: Volviste. La piedra donde te sentaste sigue tibia.
+(rain) The mountain is drinking. :: La montaña está bebiendo.
+(tired) You ran up here to ask how to stand still. :: Subiste corriendo para preguntar cómo quedarse quieto.
+(weights) You carry stones on your legs. Good. They'll tell you things. :: Llevas piedras en las piernas. Bien. Te dirán cosas.
+[how]
+An ant crossed my hand today. It took all morning. Excellent morning. :: Hoy una hormiga cruzó mi mano. Tardó toda la mañana. Excelente mañana.
+[bye]
+{nod} Down is harder than up. Watch your feet. :: Bajar es más difícil que subir. Cuida los pies.
+[story]
+I was a quarryman. I broke stones for a castle. One day I asked a stone what it thought of that. I've been listening since. :: Era cantero. Rompía piedras para un castillo. Un día le pregunté a una piedra qué le parecía. Desde entonces escucho.
+(bond1) The statues by the pool have names. Every one was in a hurry. I dust them on the first day of each month. :: Las estatuas junto al estanque tienen nombre. Todos tenían prisa. Les quito el polvo el primer día de cada mes.
+(bond2) {slump} The smallest one is my son. He was nearly there. I told him 'a little more'. I don't say that to anybody now. :: La más pequeña es mi hijo. Casi lo lograba. Le dije «un poco más». Ya no se lo digo a nadie.
+(bond3) {nod} You sit well. He'd have liked you. He'd have thrown a pebble at you. :: Te sientas bien. Le habrías caído bien. Te habría tirado una piedrita.
+[news]
+The north face moved this year. A finger's width. :: La cara norte se movió este año. El ancho de un dedo.
+[about:jiraiya]
+Loud. He sat down here once and talked for four hours about a dream. Then he was quiet for one minute, and nature nearly burst into him. :: Ruidoso. Una vez se sentó aquí y habló cuatro horas de un sueño. Después calló un minuto y la naturaleza casi le entra de golpe.
+[about:silver_fang]
+{nod} Water. We get along. :: Agua. Nos llevamos bien.
+[about:taiko]
+He shouts at a waterfall. It works for him. :: Le grita a una cascada. A él le funciona.
+[spar.no]
+{shake} I don't fight. I'd have to stand up. :: Yo no peleo. Tendría que levantarme.
+[words]
+{nod} Whatever they throw at you has happened before, to a stone. The stone is still there. :: Lo que sea que te lancen ya le pasó antes a una piedra. La piedra sigue ahí.
+[method.what]
+{nod} Stand there. Don't move. The mountain will try to make you. So will I. :: Párate ahí. No te muevas. La montaña intentará moverte. Yo también.
+[method.begin]
+Now. Nothing. :: Ahora. Nada.
+[method.tempt]
+Your house is on fire. :: Tu casa se está quemando.
+%s. Spider. :: %s. Una araña.
+Is that your mother? :: ¿Esa es tu mamá?
+[method.won]
+{nod} For a while there were two stones here. :: Por un rato aquí hubo dos piedras.
+[method.lost]
+{shake} You moved because you wanted to know. Stones don't need to know. :: Te moviste porque querías saber. Las piedras no necesitan saber.
+[gift]
+{nod} Hold this pebble. ...It weighs what a mountain weighs, if you let it. Keep that. Not the pebble. The pebble lives here. :: Sostén esta piedrita. ...Pesa lo que pesa una montaña, si la dejas. Quédate con eso. Con la piedra no. La piedra vive aquí.
+[street]
+Hm. :: Hm.
+[asks]
+? What is the fastest way up this mountain? :: ¿Cuál es el camino más rápido para subir esta montaña?
+> 2 up=slow | Slowly, without stopping. :: Despacio, sin parar. => Hm. Sit on the good stone. :: Hm. Siéntate en la piedra buena.
+> 0 up=run | Running. :: Corriendo. => I've watched many run up. I've dusted most of them. :: He visto a muchos subir corriendo. A la mayoría les quito el polvo.
+> 1 up=already | Aren't we already up? :: ¿No estamos ya arriba? => Hm! ...Hm. :: ¡Hm! ...Hm.

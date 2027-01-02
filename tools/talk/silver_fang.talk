@@ -1,0 +1,83 @@
+# Silver Fang: an old man like a river stone; gentle, exact, one sadness (Garou)
+tone = warm
+pitch = 0.78
+speed = 0.85
+seal = 流
+edge = 5C7C8A
+like = tone_warm, anyone
+words = guard=0.15, damage_taken=-0.05
+minutes = 10
+field = xp_taijutsu=0.2, xp_durability=0.15
+gift = guard=0.06, parry_window=0.05
+method = {"kind": "stones", "train": "speed", "with": "pebbles"}
+day = 0 train, 2500 teach, 6000 sit, 9000 train, 11500 walk, 13500 sit, 16000 sleep
+pupil = Charo | generic:120 | pupil_lazy
+pupil = Ichika | generic:134 | pupil_proud
+
+[meet]
+{bow} Hm. Good knees, bad shoulders, and eyes that want something. Sit, sit. I am called Silver Fang. I used to have a hundred students. Now I have tea. :: Hm. Buenas rodillas, malos hombros y unos ojos que quieren algo. Siéntate, siéntate. Me llaman Silver Fang. Antes tenía cien alumnos. Ahora tengo té.
+[hello]
+{nod} Ah, %s. The water told me. ...No, I heard your sandals. :: Ah, %s. Me lo dijo el agua. ...No, oí tus sandalias.
+(mystyle) {nod} You carry your elbows lower. The stream is getting into you. :: Llevas los codos más bajos. La corriente se te está metiendo dentro.
+(rain) Listen to it. A thousand punches a second, and the roof still stands. :: Escúchala. Mil golpes por segundo, y el techo sigue en pie.
+(knows:garou) {slump} You've met him, then. ...Was he eating properly? :: Entonces lo conociste. ...¿Estaba comiendo bien?
+(hurt) {shake} Somebody met you head on. What did I say about rivers? :: Alguien te encontró de frente. ¿Qué dije de los ríos?
+[how]
+{laugh} My back is out, my tea is cold and a boy of twelve called me grandfather. A good day. :: Me duele la espalda, el té está frío y un niño de doce me llamó abuelo. Un buen día.
+[bye]
+{bow} Go like water, %s: downhill, and without arguing. :: Ve como el agua, %s: cuesta abajo y sin discutir.
+[story]
+{laugh} When I was young I was terrible. Rude, loud, strong. My older brother beat me until I was merely strong. :: De joven yo era terrible. Grosero, ruidoso, fuerte. Mi hermano mayor me zurró hasta que solo quedó lo de fuerte.
+{open} I learned my art from a river, whatever they say. I stood in it all one winter and tried to hit it. In spring I noticed it had never once hit back, and I was the one who was tired. :: Aprendí mi arte de un río, digan lo que digan. Me metí en él todo un invierno tratando de golpearlo. En primavera me di cuenta de que nunca me había devuelto un golpe, y de que el cansado era yo.
+(bond1) {slump} I had one student better than all the others. One night he broke every one of them, and I broke him, and threw him out into the rain. I've thought about that rain every day. :: Tuve un alumno mejor que todos los demás. Una noche los quebró a todos, y yo lo quebré a él y lo eché a la lluvia. He pensado en esa lluvia todos los días.
+(bond2) {think} They ask me what he did wrong. Nobody asks what I did. He was telling me for years that something hurt. I corrected his footwork. :: Me preguntan qué hizo mal él. Nadie pregunta qué hice yo. Me pasó años diciendo que algo le dolía. Yo le corregía los pies.
+(bond3) {shoulder} So now, before the stance, I ask my students how they are. You noticed? It's the most important form I have, and it took me eighty years. :: Por eso ahora, antes de la postura, les pregunto a mis alumnos cómo están. ¿Lo notaste? Es la forma más importante que tengo, y tardé ochenta años.
+[news]
+The plum tree by the water has opened. That's news, at my age. :: El ciruelo junto al agua ya abrió. A mi edad, eso es noticia.
+[about:garou]
+{slump} My best student. My worst day. If you meet him, don't tell him I asked. ...Tell him the soup is still on. :: Mi mejor alumno. Mi peor día. Si te lo encuentras, no le digas que pregunté. ...Dile que la sopa sigue caliente.
+[about:might_guy]
+{laugh} He came here to learn and we ended up crying about spring. A fine man. Exhausting. :: Vino a aprender y terminamos llorando por la primavera. Un gran hombre. Agotador.
+[about:suiryu]
+{think} He has won everything he has entered, and it has made him very bored. He needs to lose to somebody who is enjoying it. :: Ha ganado todo lo que ha jugado, y eso lo tiene aburridísimo. Necesita perder contra alguien que lo disfrute.
+[about:stone_hermit]
+{nod} We sat together for a day. Neither of us said a word. I've had few better conversations. :: Nos sentamos juntos un día entero. Ninguno dijo una palabra. He tenido pocas conversaciones mejores.
+[teach]
+{nod} Teach, hm. I can show you where the water goes. You'll have to be wet by yourself. :: Enseñar, hm. Puedo mostrarte por dónde va el agua. Mojarte es cosa tuya.
+[pupils]
+{laugh} Charo is here because his mother sent him. Ichika is here to become better than me. Charo will last longer. :: Charo está aquí porque lo mandó su madre. Ichika, para ser mejor que yo. Charo durará más.
+[spar]
+{nod} Gladly. Don't spare me; I'll spare you enough for two. :: Encantado. No te contengas; ya me contengo yo por los dos.
+[spar.begin]
+Flow. :: Fluye.
+[spar.won]
+{laugh} %1$s! You came around the stone instead of through it. I could drink to that. I will. :: ¡%1$s! Rodeaste la piedra en vez de atravesarla. Brindaría por eso. Lo haré.
+[spar.lost]
+{shoulder} You pushed. Every time you push, you lend me your weight. Thank you, it was very useful. :: Empujaste. Cada vez que empujas, me prestas tu peso. Gracias, me fue muy útil.
+[words]
+{nod} Whoever you meet will push. Let them. Everybody falls over, if nobody holds them up. :: Con quien te encuentres, va a empujar. Déjalo. Todo el mundo se cae si nadie lo sostiene.
+[method.what]
+{point} I throw pebbles. You don't block them. You don't run. You're simply not where they arrive. A few may kiss you; no more than that. :: Yo tiro piedritas. Tú no las paras. No corres. Simplemente no estás donde llegan. Alguna puede besarte; más no.
+[method.begin]
+Here comes the river. :: Aquí viene el río.
+[method.won]
+{nod} Did you see? For a moment there was nobody to hit. That's the whole art. The rest is exercise. :: ¿Viste? Por un momento no había nadie a quien darle. Ese es todo el arte. Lo demás es ejercicio.
+[method.lost]
+{shake} You were looking at the pebbles. Look at me. They're only what I'm thinking. :: Mirabas las piedras. Mírame a mí. Ellas solo son lo que yo pienso.
+[gift]
+{bow} A hundred students wore my belt. I'd like you to have the one thing I never managed to put in a form: the softness in the wrist. Here. Feel it? Now it's in yours. :: Cien alumnos llevaron mi cinturón. A ti quiero darte lo único que nunca logré meter en una forma: la suavidad de la muñeca. Aquí. ¿La sientes? Ahora está en la tuya.
+[street]
+Hm-hm. Lovely light today. :: Hm-hm. Qué linda luz hoy.
+Elbows, %s. :: Los codos, %s.
+[drill]
+Charo, a river doesn't yawn. :: Charo, un río no bosteza.
+Softer, Ichika. Softer. ...That was louder. :: Más suave, Ichika. Más suave. ...Eso fue más fuerte.
+How are you two today? No, truly. :: ¿Cómo están hoy ustedes dos? No, de verdad.
+[asks]
+? {think} A question before tea. You're stronger than somebody, and they won't stop. What do you break? :: Una pregunta antes del té. Eres más fuerte que alguien y no se detiene. ¿Qué le rompes?
+> 2 break=balance | Their balance. :: El equilibrio. => Good. Nobody ever needed a doctor for their balance. :: Bien. Nadie ha necesitado un médico para el equilibrio.
+> 0 break=arm | The arm they hit me with. :: El brazo con el que me pega. => Quick. Clean. And then you have a person with one arm who hates you. Think about it. :: Rápido. Limpio. Y luego tienes a alguien con un brazo que te odia. Piénsalo.
+> 1 break=nothing | Nothing. I leave. :: Nada. Me voy. => Ha! It took me sixty years to think of that one. :: ¡Ja! A mí me costó sesenta años que se me ocurriera esa.
+? (bond1) {slump} If a student of yours became a monster. Would you go after him to stop him, or to bring him home? :: Si un alumno tuyo se volviera un monstruo. ¿Irías tras él para detenerlo o para traerlo a casa?
+> 3 garou=home | To bring him home. :: Para traerlo a casa. => ...Yes. I keep two bowls on the shelf. I suppose that's my answer, too. :: ...Sí. Tengo dos cuencos en el estante. Supongo que esa también es mi respuesta.
+> 1 garou=stop | To stop him. Somebody has to. :: Para detenerlo. Alguien tiene que hacerlo. => Somebody has to. That's what I said that night. It was true. It didn't help. :: Alguien tiene que hacerlo. Eso dije yo esa noche. Era verdad. No sirvió de nada.

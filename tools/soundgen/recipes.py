@@ -1175,6 +1175,18 @@ def ui_click(rng, v):
     return mix((knock, 0.8), (click(rng, 0.004, 2000, 9000), 0.35), (thump(240, 160, 0.04, 0.008), 0.3))
 
 
+def talk_murmur(rng, v):
+    """One syllable of nobody's language: a soft voice through two formants, half swallowed."""
+    d = [0.085, 0.10, 0.075, 0.11, 0.09, 0.08, 0.105, 0.07][v % 8]
+    f1, f2 = [(430, 1050), (560, 1250), (330, 1500), (620, 1080), (400, 880), (500, 1650), (360, 760), (540, 1400)][v % 8]
+    f0 = 168 * vary(rng, 0.05)
+    x = saw(glide(f0 * 1.06, f0 * rng.uniform(0.86, 1.04), d), harmonics=22)
+    a = bandpass(x, f1 * 0.72, f1 * 1.35) + 0.45 * bandpass(x, f2 * 0.8, f2 * 1.22) + 0.25 * lowpass(x, 260)
+    breath = bandpass(white(d, rng), 1800, 5200) * 0.05
+    y = (a + breath) * env_points(d, [(0, 0), (0.014, 1), (d * 0.55, 0.75), (d, 0)])
+    return lowpass(y, 3200)
+
+
 def ui_tab(rng, v):
     """Switching tabs: a short, soft slide and tick."""
     dur = 0.13
@@ -2847,6 +2859,7 @@ SOUNDS = {
     "genjutsu.drone": (genjutsu_drone, 2, -8.0, True),
     "ui.open": (ui_open, 2, -14.0, False),
     "ui.close": (ui_close, 2, -15.0, False),
+    "talk.murmur": (talk_murmur, 8, -15.0, False),
     "ui.hover": (ui_hover, 3, -20.0, False),
     "ui.click": (ui_click, 3, -12.0, False),
     "ui.tab": (ui_tab, 2, -15.0, False),

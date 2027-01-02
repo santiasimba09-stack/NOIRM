@@ -5,7 +5,6 @@ import com.noirm.config.NoirmConfig;
 import com.noirm.entity.MasterNinja;
 import com.noirm.world.village.VillageAtmosphere;
 import com.noirm.world.village.VillagePalette;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -272,6 +271,9 @@ public final class MasterRoaming {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int dx = -SPRING_SCAN_RADIUS; dx <= SPRING_SCAN_RADIUS; dx++) {
             for (int dz = -SPRING_SCAN_RADIUS; dz <= SPRING_SCAN_RADIUS; dz++) {
+                if (!level.hasChunk(centre.getX() + dx >> 4, centre.getZ() + dz >> 4)) {
+                    continue; // never make land just to look at it: that froze the world for a second or two
+                }
                 for (int dy = -SPRING_SCAN_HEIGHT; dy <= SPRING_SCAN_HEIGHT; dy++) {
                     pos.set(centre.getX() + dx, centre.getY() + dy, centre.getZ() + dz);
                     if (level.getBlockState(pos).is(Blocks.CAMPFIRE) && level.getBlockState(pos.above()).is(Blocks.IRON_BARS)
@@ -322,6 +324,9 @@ public final class MasterRoaming {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int dx = -SCAN_RADIUS; dx <= SCAN_RADIUS; dx++) {
             for (int dz = -SCAN_RADIUS; dz <= SCAN_RADIUS; dz++) {
+                if (!level.hasChunk(centre.getX() + dx >> 4, centre.getZ() + dz >> 4)) {
+                    continue; // never make land just to look at it: that froze the world for a second or two
+                }
                 for (int dy = -SCAN_HEIGHT; dy <= SCAN_HEIGHT; dy++) {
                     pos.set(centre.getX() + dx, centre.getY() + dy, centre.getZ() + dz);
                     if (level.getBlockState(pos).is(Blocks.CHISELED_DEEPSLATE) && level.getBlockState(pos.below()).is(Blocks.POLISHED_DEEPSLATE)) {
@@ -360,13 +365,18 @@ public final class MasterRoaming {
         Component rumour = rumour(player);
         if (rumour != null) {
             lastRumour.put(player.getUUID(), now);
-            player.sendSystemMessage(Component.translatable("apprentice.noirm.rumour", event.getTarget().getDisplayName(), rumour)
-                    .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
+            com.noirm.talk.Neighbours.aside(player, event.getTarget(), rumour);
         }
     }
 
     /** One rumour about a canon master: where they're said to be (with the nearest known stone), or that they're gone. */
     public static Component rumour(ServerPlayer player) {
+        if (player.getRandom().nextInt(3) == 0) {
+            Component camp = MasterCamps.rumour(player);
+            if (camp != null) {
+                return camp;
+            }
+        }
         List<ResourceLocation> canon = new ArrayList<>();
         MasterData.all().forEach((id, def) -> {
             if (Apprentices.isCanon(def)) {

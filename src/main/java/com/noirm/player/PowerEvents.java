@@ -159,6 +159,7 @@ public final class PowerEvents {
         }
         if (victim instanceof Player player) {
             com.noirm.training.TrainingSystem.onDamageTaken(player, event.getSource(), event.getAmount());
+            com.noirm.talk.FightEye.hurt(player, event.getSource(), event.getAmount());
         }
         if (event.getSource().getEntity() instanceof Player attacker && attacker != victim) {
             AwakeningSystem.onDamageDealt(attacker, victim, event.getAmount());

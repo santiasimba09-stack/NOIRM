@@ -1,0 +1,324 @@
+{
+ "tone": "dry",
+ "pitch": 0.92,
+ "speed": 0.9,
+ "seal": "写",
+ "edge": "4A5A78",
+ "like": [
+  "tone_dry",
+  "anyone"
+ ],
+ "words": {
+  "parry_window": 0.2,
+  "perception": 0.15
+ },
+ "minutes": 10,
+ "field": {
+  "xp_control": 0.2,
+  "mastery": 0.15
+ },
+ "gift": {
+  "jutsu_cost": -0.05,
+  "parry_window": 0.06
+ },
+ "method": {
+  "kind": "quiz",
+  "train": "reserves",
+  "quiz": 6
+ },
+ "day": [
+  {
+   "from": 0,
+   "do": "sleep"
+  },
+  {
+   "from": 2500,
+   "do": "stand"
+  },
+  {
+   "from": 5000,
+   "do": "read"
+  },
+  {
+   "from": 9000,
+   "do": "walk"
+  },
+  {
+   "from": 11000,
+   "do": "read"
+  },
+  {
+   "from": 14000,
+   "do": "stand"
+  },
+  {
+   "from": 17000,
+   "do": "sleep"
+  }
+ ],
+ "holds": {
+  "read": "noirm:joke_novel"
+ },
+ "topics": {
+  "meet": [
+   {
+    "id": "meet.1",
+    "do": "wave"
+   }
+  ],
+  "hello": [
+   {
+    "id": "hello.1",
+    "if": [
+     "newday"
+    ],
+    "do": "wave"
+   },
+   {
+    "id": "hello.2",
+    "if": [
+     "newday"
+    ],
+    "do": "wave"
+   },
+   {
+    "id": "hello.3",
+    "if": [
+     "sharingan"
+    ]
+   },
+   {
+    "id": "hello.4",
+    "if": [
+     "mangekyo"
+    ],
+    "do": "think"
+   },
+   {
+    "id": "hello.5",
+    "if": [
+     "rain"
+    ]
+   },
+   {
+    "id": "hello.6",
+    "if": [
+     "knows:might_guy"
+    ]
+   },
+   {
+    "id": "hello.7",
+    "if": [
+     "crew"
+    ]
+   }
+  ],
+  "how": [
+   {
+    "id": "how.1"
+   },
+   {
+    "id": "how.2",
+    "do": "scratch"
+   }
+  ],
+  "bye": [
+   {
+    "id": "bye.1",
+    "do": "wave"
+   }
+  ],
+  "story": [
+   {
+    "id": "story.1",
+    "do": "wave"
+   },
+   {
+    "id": "story.2",
+    "do": "think"
+   },
+   {
+    "id": "story.3",
+    "if": [
+     "bond1"
+    ]
+   },
+   {
+    "id": "story.4",
+    "if": [
+     "bond2"
+    ],
+    "do": "slump"
+   },
+   {
+    "id": "story.5",
+    "if": [
+     "bond3"
+    ],
+    "do": "nod"
+   }
+  ],
+  "news": [
+   {
+    "id": "news.1"
+   },
+   {
+    "id": "news.2"
+   }
+  ],
+  "about:might_guy": [
+   {
+    "id": "about_might_guy.1",
+    "do": "scratch"
+   }
+  ],
+  "about:jiraiya": [
+   {
+    "id": "about_jiraiya.1",
+    "do": "nod"
+   }
+  ],
+  "about:orochimaru": [
+   {
+    "id": "about_orochimaru.1",
+    "do": "shake"
+   }
+  ],
+  "about:zabuza": [
+   {
+    "id": "about_zabuza.1",
+    "do": "think"
+   }
+  ],
+  "about:tsunade": [
+   {
+    "id": "about_tsunade.1",
+    "do": "scratch"
+   }
+  ],
+  "teach": [
+   {
+    "id": "teach.1",
+    "do": "nod"
+   }
+  ],
+  "pupils": [
+   {
+    "id": "pupils.1",
+    "do": "think"
+   }
+  ],
+  "spar.begin": [
+   {
+    "id": "spar.begin.1"
+   }
+  ],
+  "spar.won": [
+   {
+    "id": "spar.won.1",
+    "do": "think"
+   }
+  ],
+  "spar.lost": [
+   {
+    "id": "spar.lost.1",
+    "do": "scratch"
+   }
+  ],
+  "words": [
+   {
+    "id": "words.1",
+    "do": "shoulder"
+   }
+  ],
+  "method.what": [
+   {
+    "id": "method.what.1",
+    "do": "point"
+   }
+  ],
+  "method.won": [
+   {
+    "id": "method.won.1",
+    "do": "nod"
+   }
+  ],
+  "method.lost": [
+   {
+    "id": "method.lost.1",
+    "do": "scratch"
+   }
+  ],
+  "quiz.right": [
+   {
+    "id": "quiz.right.1",
+    "do": "nod"
+   },
+   {
+    "id": "quiz.right.2"
+   }
+  ],
+  "quiz.wrong": [
+   {
+    "id": "quiz.wrong.1",
+    "do": "shake"
+   }
+  ],
+  "gift": [
+   {
+    "id": "gift.1",
+    "do": "nod"
+   }
+  ],
+  "street": [
+   {
+    "id": "street.1"
+   },
+   {
+    "id": "street.2"
+   }
+  ]
+ },
+ "asks": [
+  {
+   "id": "ask.1",
+   "do": "think",
+   "answers": [
+    {
+     "id": "1",
+     "bond": 2.0,
+     "set": "team=kind"
+    },
+    {
+     "id": "2",
+     "bond": 1.0,
+     "set": "team=fair"
+    },
+    {
+     "id": "3",
+     "bond": -1.0,
+     "set": "team=cold"
+    }
+   ]
+  },
+  {
+   "id": "ask.2",
+   "if": [
+    "bond1"
+   ],
+   "do": "scratch",
+   "answers": [
+    {
+     "id": "1",
+     "bond": 2.0,
+     "set": "mask=polite"
+    },
+    {
+     "id": "2",
+     "bond": 1.0,
+     "set": "mask=seen"
+    }
+   ]
+  }
+ ]
+}

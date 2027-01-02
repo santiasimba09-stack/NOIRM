@@ -194,6 +194,7 @@ public record Programme(String id, int days, int aDay, List<Map<String, Integer>
 
     /** Something was done: does the session ask for it? */
     static void did(Player player, Body body, String what, int n) {
+        com.noirm.talk.FightEye.note(player, what, n);
         Going g = body.programme;
         if (g.id.isEmpty() || !(player instanceof ServerPlayer server)) {
             return;
@@ -226,7 +227,7 @@ public record Programme(String id, int days, int aDay, List<Map<String, Integer>
 
     /** An exercise's repetition, by every name a session may call it. */
     static void did(Player player, Body body, Exercise e) {
-        if (body.programme.id.isEmpty()) {
+        if (body.programme.id.isEmpty() && !com.noirm.player.ShinobiCapability.get(player).map(d -> d.talk().plan.on()).orElse(false)) {
             return;
         }
         String as = switch (e.id()) {

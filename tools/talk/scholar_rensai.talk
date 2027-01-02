@@ -1,0 +1,68 @@
+# Rensai: a scholar with ink on his sleeves, easily outraged by bad grammar
+tone = dry
+pitch = 1.06
+speed = 1.2
+seal = 文
+edge = 7A5A2A
+like = tone_dry, anyone
+words = jutsu_power=0.06, jutsu_cost=-0.06
+minutes = 10
+field = mastery=0.25, xp_control=0.15
+gift = mastery=0.08, jutsu_cost=-0.03
+method = {"kind": "quiz", "train": "reserves"}
+day = 0 read, 5000 teach, 8000 walk, 9500 read, 14500 walk, 16500 sleep
+holds = read=minecraft:book
+pupil = Sora | generic:114 | pupil_shy
+
+[meet]
+{think} One moment. ...'and the wind, thus sealed, returns'. There. Rensai, scholar. You're standing on my third chapter. No, your other foot. :: Un momento. ...«y el viento, así sellado, regresa». Listo. Rensai, erudito. Estás parado sobre mi tercer capítulo. No, el otro pie.
+[hello]
+{nod} %s. Have you come to learn, or to be warm? The library accepts both. :: %s. ¿Vienes a aprender o a calentarte? La biblioteca acepta las dos cosas.
+(rain) Don't drip on the scrolls! :: ¡No gotees sobre los pergaminos!
+(blood) {shake} Not near the paper! Blood is a contract, in the wrong place! :: ¡Lejos del papel! ¡La sangre es un contrato, en el lugar equivocado!
+(clones) Each of you take one shelf. :: Cada uno a un estante.
+[how]
+I found a misprint from two hundred years ago. It has killed eleven people. I'm thrilled. :: Encontré una errata de hace doscientos años. Ha matado a once personas. Estoy encantado.
+[story]
+I was born without much chakra. So I read. A poor man counts his coins better than a rich one. :: Nací con poco chakra. Así que leí. El pobre cuenta mejor sus monedas que el rico.
+{think} At nineteen I beat a jonin with a jutsu of rank D. He asked how. I said: you shouted, and I whispered at the right moment. He became my first reader. :: A los diecinueve vencí a un jonin con un jutsu de rango D. Me preguntó cómo. Dije: tú gritaste y yo susurré en el momento justo. Fue mi primer lector.
+(bond1) {slump} A student of mine changed one seal to see what would happen. I had written 'never' in the margin. I hadn't written why. Now I always write why. :: Un alumno mío cambió un sello para ver qué pasaba. Yo había escrito «nunca» en el margen. No escribí por qué. Ahora siempre escribo por qué.
+[about:orochimaru]
+{cross} He has read more than I have. That's the saddest thing about books: they don't choose who reads them. :: Ha leído más que yo. Eso es lo más triste de los libros: no eligen quién los lee.
+[about:jiraiya]
+{scratch} I have all his novels. For the footnotes. :: Tengo todas sus novelas. Por las notas al pie.
+[about:kakashi]
+They say he has copied a thousand jutsu. I've been copying for forty years. Nobody gives me a nickname. :: Dicen que copió mil jutsus. Yo llevo cuarenta años copiando. Y a mí nadie me pone un apodo.
+[pupils]
+{nod} Sora. Very bright. Apologises to the books when closing them. :: Sora. Muy inteligente. Les pide perdón a los libros al cerrarlos.
+[method.what]
+{point} A short exam! Three questions. I've waited all morning for somebody to walk in. :: ¡Un examen corto! Tres preguntas. Llevo toda la mañana esperando que entrara alguien.
+[method.won]
+{nod} %1$s of %2$s! Correct! Do you know how rare that is? Statistically? :: ¡%1$s de %2$s! ¡Correcto! ¿Sabes lo raro que es eso? ¿Estadísticamente?
+[method.lost]
+{shake} %1$s of %2$s. Take a book. Take two. Bring them back, or I will find you. :: %1$s de %2$s. Llévate un libro. Llévate dos. Devuélvelos, o te encontraré.
+[quiz.right]
+{thumb} Precisely! :: ¡Exacto!
+[quiz.wrong]
+{shake} Ah. No. Painfully no. :: Ah. No. Dolorosamente no.
+[quiz]
+Fire meets wind. What happens? :: El fuego se encuentra con el viento. ¿Qué pasa? | The fire grows. :: El fuego crece. | The fire goes out. :: El fuego se apaga. | Nothing. :: Nada. | why: wind feeds fire. Never answer a fireball with a gust. :: el viento alimenta al fuego. Nunca respondas a una bola de fuego con una ráfaga.
+What breaks a wall of earth? :: ¿Qué rompe un muro de tierra? | Lightning. :: El rayo. | Water. :: El agua. | Fire. :: El fuego. | why: lightning runs through the cracks. Water only makes you muddy. :: el rayo corre por las grietas. El agua solo te llena de barro.
+And what stops lightning? :: ¿Y qué detiene al rayo? | Wind. :: El viento. | Earth. :: La tierra. | More lightning. :: Más rayo. | why: wind cuts it. Say it with me: fire, wind, lightning, earth, water, and around again. :: el viento lo corta. Repite conmigo: fuego, viento, rayo, tierra, agua, y otra vez.
+Why do we make seals at all? :: ¿Para qué hacemos sellos? | To shape the chakra. :: Para dar forma al chakra. | To warn the others. :: Para avisar a los demás. | Out of respect. :: Por respeto. | why: each seal is a mould. Masters need fewer because they remember the shape. :: cada sello es un molde. Los maestros necesitan menos porque recuerdan la forma.
+Chakra is body energy and what else? :: El chakra es energía del cuerpo ¿y qué más? | The mind's. :: La de la mente. | The blood's. :: La de la sangre. | The moon's. :: La de la luna. | why: body and mind, kneaded together. That's why a sad ninja casts badly. :: cuerpo y mente, amasados juntos. Por eso un ninja triste lanza mal.
+Your jutsu is stronger. Theirs is faster. Who wins? :: Tu jutsu es más fuerte. El suyo, más rápido. ¿Quién gana? | Whoever's moment it is. :: Aquel cuyo momento sea. | The stronger. :: El más fuerte. | The faster. :: El más rápido. | why: a jutsu is a sentence, and a sentence needs somebody who is listening. :: un jutsu es una frase, y una frase necesita a alguien que escuche.
+[words]
+{think} You know more than they do. That's all a fight is, in the end: a very short exam. :: Sabes más que ellos. Al final, una pelea es solo eso: un examen muy corto.
+[gift]
+{bow} This is my own copy. With my notes in the margin, and under each 'never', the why. I've no children. I've margins. :: Este es mi propio ejemplar. Con mis notas al margen, y debajo de cada «nunca», el porqué. No tengo hijos. Tengo márgenes.
+[street]
+Hm? No, no, the third seal is Ram... :: ¿Hm? No, no, el tercer sello es Carnero...
+Who bent this page? WHO bent this page? :: ¿Quién dobló esta hoja? ¿QUIÉN dobló esta hoja?
+[drill]
+Again, Sora. And don't apologise to the scroll. :: Otra vez, Sora. Y no le pidas perdón al pergamino.
+[asks]
+? {point} A book is burning. So is a stranger's house. One bucket. Well? :: Se quema un libro. También la casa de un desconocido. Un solo balde. ¿Y bien?
+> 2 bucket=house | The house. :: La casa. => ...Correct. I hate it, but correct. :: ...Correcto. Lo odio, pero correcto.
+> 0 bucket=book | The book. :: El libro. => I like you. You frighten me. Get out of my house. :: Me agradas. Me das miedo. Sal de mi casa.
+> 1 bucket=ask | Which book? :: ¿Qué libro? => HA! That's what I'd have said! And then the house burnt down. So: no. :: ¡JA! ¡Eso habría dicho yo! Y entonces se quemó la casa. Así que no.

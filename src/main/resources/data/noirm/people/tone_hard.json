@@ -1,0 +1,459 @@
+{
+ "tone": "hard",
+ "topics": {
+  "hello": [
+   {
+    "id": "hello.1",
+    "if": [
+     "asleep"
+    ]
+   },
+   {
+    "id": "hello.2",
+    "do": "nod"
+   },
+   {
+    "id": "hello.3",
+    "if": [
+     "again"
+    ]
+   },
+   {
+    "id": "hello.4",
+    "if": [
+     "long"
+    ]
+   },
+   {
+    "id": "hello.5",
+    "if": [
+     "hurt"
+    ],
+    "do": "cross"
+   },
+   {
+    "id": "hello.6",
+    "if": [
+     "hungry"
+    ]
+   },
+   {
+    "id": "hello.7",
+    "if": [
+     "dark"
+    ]
+   },
+   {
+    "id": "hello.8",
+    "if": [
+     "rain"
+    ]
+   },
+   {
+    "id": "hello.9",
+    "if": [
+     "won"
+    ],
+    "do": "nod"
+   },
+   {
+    "id": "hello.10",
+    "if": [
+     "lost"
+    ],
+    "do": "cross"
+   },
+   {
+    "id": "hello.11",
+    "if": [
+     "tired"
+    ]
+   }
+  ],
+  "chat": [
+   {
+    "id": "chat.1",
+    "do": "cross"
+   },
+   {
+    "id": "chat.2"
+   },
+   {
+    "id": "chat.3",
+    "do": "nod"
+   }
+  ],
+  "how": [
+   {
+    "id": "how.1"
+   },
+   {
+    "id": "how.2",
+    "do": "shrug"
+   },
+   {
+    "id": "how.3"
+   }
+  ],
+  "bye": [
+   {
+    "id": "bye.1"
+   },
+   {
+    "id": "bye.2",
+    "do": "nod"
+   },
+   {
+    "id": "bye.3"
+   }
+  ],
+  "teach": [
+   {
+    "id": "teach.1",
+    "do": "cross"
+   }
+  ],
+  "spar": [
+   {
+    "id": "spar.1",
+    "do": "fist"
+   }
+  ],
+  "spar.begin": [
+   {
+    "id": "spar.begin.1"
+   }
+  ],
+  "spar.hurt": [
+   {
+    "id": "spar.hurt.1",
+    "do": "shake"
+   }
+  ],
+  "spar.won": [
+   {
+    "id": "spar.won.1",
+    "do": "nod"
+   },
+   {
+    "id": "spar.won.2"
+   }
+  ],
+  "spar.lost": [
+   {
+    "id": "spar.lost.1",
+    "do": "cross"
+   },
+   {
+    "id": "spar.lost.2"
+   }
+  ],
+  "untouched.won": [
+   {
+    "id": "untouched.won.1",
+    "do": "nod"
+   }
+  ],
+  "untouched.lost": [
+   {
+    "id": "untouched.lost.1",
+    "do": "shake"
+   }
+  ],
+  "serious.won": [
+   {
+    "id": "serious.won.1",
+    "do": "bow"
+   }
+  ],
+  "serious.lost": [
+   {
+    "id": "serious.lost.1",
+    "do": "help"
+   }
+  ],
+  "test.won": [
+   {
+    "id": "test.won.1",
+    "do": "nod"
+   }
+  ],
+  "test.lost": [
+   {
+    "id": "test.lost.1",
+    "do": "shake"
+   }
+  ],
+  "help": [
+   {
+    "id": "help.1"
+   }
+  ],
+  "catch": [
+   {
+    "id": "catch.1",
+    "do": "shake"
+   },
+   {
+    "id": "catch.2"
+   }
+  ],
+  "punch": [
+   {
+    "id": "punch.1",
+    "do": "shake"
+   }
+  ],
+  "words": [
+   {
+    "id": "words.1",
+    "do": "point"
+   },
+   {
+    "id": "words.2"
+   }
+  ],
+  "gift": [
+   {
+    "id": "gift.1",
+    "do": "nod"
+   }
+  ],
+  "eye.none": [
+   {
+    "id": "eye.none.1",
+    "do": "cross"
+   }
+  ],
+  "good.parry": [
+   {
+    "id": "good.parry.1"
+   }
+  ],
+  "good.dodge": [
+   {
+    "id": "good.dodge.1"
+   }
+  ],
+  "good.guard": [
+   {
+    "id": "good.guard.1"
+   }
+  ],
+  "good.sharp": [
+   {
+    "id": "good.sharp.1"
+   }
+  ],
+  "good.counter": [
+   {
+    "id": "good.counter.1"
+   }
+  ],
+  "good.stands": [
+   {
+    "id": "good.stands.1",
+    "do": "nod"
+   }
+  ],
+  "good.calm": [
+   {
+    "id": "good.calm.1"
+   }
+  ],
+  "good.heart": [
+   {
+    "id": "good.heart.1"
+   }
+  ],
+  "flaw.back": [
+   {
+    "id": "flaw.back.1",
+    "do": "point"
+   }
+  ],
+  "flaw.left": [
+   {
+    "id": "flaw.left.1",
+    "do": "point"
+   }
+  ],
+  "flaw.right": [
+   {
+    "id": "flaw.right.1",
+    "do": "point"
+   }
+  ],
+  "flaw.open": [
+   {
+    "id": "flaw.open.1",
+    "do": "shake"
+   }
+  ],
+  "flaw.broken": [
+   {
+    "id": "flaw.broken.1",
+    "do": "shake"
+   }
+  ],
+  "flaw.greedy": [
+   {
+    "id": "flaw.greedy.1",
+    "do": "shake"
+   }
+  ],
+  "flaw.casting": [
+   {
+    "id": "flaw.casting.1",
+    "do": "shake"
+   }
+  ],
+  "flaw.breath": [
+   {
+    "id": "flaw.breath.1",
+    "do": "cross"
+   }
+  ],
+  "flaw.empty": [
+   {
+    "id": "flaw.empty.1",
+    "do": "cross"
+   }
+  ],
+  "flaw.same": [
+   {
+    "id": "flaw.same.1",
+    "do": "shake"
+   }
+  ],
+  "flaw.nojutsu": [
+   {
+    "id": "flaw.nojutsu.1",
+    "do": "cross"
+   }
+  ],
+  "flaw.onlyjutsu": [
+   {
+    "id": "flaw.onlyjutsu.1",
+    "do": "cross"
+   }
+  ],
+  "flaw.jutsuhits": [
+   {
+    "id": "flaw.jutsuhits.1",
+    "do": "point"
+   }
+  ],
+  "flaw.thrown": [
+   {
+    "id": "flaw.thrown.1",
+    "do": "point"
+   }
+  ],
+  "flaw.wild": [
+   {
+    "id": "flaw.wild.1",
+    "do": "shake"
+   }
+  ],
+  "flaw.still": [
+   {
+    "id": "flaw.still.1",
+    "do": "point"
+   }
+  ],
+  "flaw.legs": [
+   {
+    "id": "flaw.legs.1",
+    "do": "point"
+   }
+  ],
+  "flaw.arms": [
+   {
+    "id": "flaw.arms.1",
+    "do": "point"
+   }
+  ],
+  "flaw.heart": [
+   {
+    "id": "flaw.heart.1",
+    "do": "point"
+   }
+  ],
+  "flaw.control": [
+   {
+    "id": "flaw.control.1",
+    "do": "point"
+   }
+  ],
+  "plan.begin": [
+   {
+    "id": "plan.begin.1"
+   }
+  ],
+  "plan.going": [
+   {
+    "id": "plan.going.1",
+    "do": "cross"
+   }
+  ],
+  "plan.other": [
+   {
+    "id": "plan.other.1",
+    "do": "shake"
+   }
+  ],
+  "plan.late": [
+   {
+    "id": "plan.late.1",
+    "do": "cross"
+   }
+  ],
+  "plan.dropped": [
+   {
+    "id": "plan.dropped.1",
+    "do": "shrug"
+   }
+  ],
+  "plan.refused": [
+   {
+    "id": "plan.refused.1",
+    "do": "shrug"
+   }
+  ],
+  "plan.denied": [
+   {
+    "id": "plan.denied.1",
+    "do": "cross"
+   }
+  ],
+  "plan.done": [
+   {
+    "id": "plan.done.1",
+    "do": "nod"
+   }
+  ],
+  "plan.done_other": [
+   {
+    "id": "plan.done_other.1",
+    "do": "nod"
+   }
+  ],
+  "plan.better": [
+   {
+    "id": "plan.better.1"
+   }
+  ],
+  "plan.same": [
+   {
+    "id": "plan.same.1"
+   }
+  ],
+  "plan.worse": [
+   {
+    "id": "plan.worse.1",
+    "do": "shake"
+   }
+  ]
+ }
+}

@@ -116,6 +116,8 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | Senrigan's place names in its three lang files (`senrigan.{name,region,terrain,peak}*`) | `tools/landgen/gen_names.py` | Edit the lists, rerun. |
 | Senrigan's sky sheet and weather sounds / animal textures and sounds / old scroll | `tools/landgen/gen_sky.py` / `gen_wild.py` / `gen_items.py` | Rerun. |
 | The four waking-up animations | `tools/animgen/gen_waking.py` | Rerun. |
+| `data/noirm/people/*.json` and every `talk.noirm.*` lang key | `tools/talk/gen_talk.py` from `tools/talk/*.talk` and `ui.txt` | Edit the `.talk` file, rerun. Keys added by hand under `talk.noirm.` are removed. |
+| `assets/noirm/player_animation/talk_*.json` | `tools/animgen/gen_talk.py` | Change the gesture in the script, rerun, and keep its length in `Talk.GESTURES` the same. |
 | `docs/COMMANDS.md` | `tools/docs/gen_commands.py` | Rerun after any command change (skill `add-command`). |
 | `docs/CODEMAP.md` | `python3 tools/dev/codemap.py` | Rerun. |
 | `docs/research/genetics/questions/ideas.json` (the owner's genetics questions page) | `docs/research/genetics/questions/build.py` (reads `docs/research/genetics/suggestions_*.json`, plus its own curation table) | Rerun, then republish `questions/index.html` to its artifact (URL in `docs/WAVE_GENETICS.md`) with `ideas.json` as a file. Answers live in the artifact's database, not in the repo. |

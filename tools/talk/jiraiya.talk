@@ -1,0 +1,75 @@
+# Jiraiya: a clown with a library behind his eyes
+tone = warm
+pitch = 0.84
+speed = 1.1
+seal = 蛙
+edge = B0562A
+like = tone_warm, anyone
+words = jutsu_power=0.07, max_chakra=20
+minutes = 10
+field = xp_reserves=0.2, xp_control=0.15
+gift = jutsu_power=0.03, max_chakra=10
+method = {"kind": "sneak", "train": "speed"}
+day = 0 sleep, 3500 walk, 5500 write, 9000 stand, 11000 walk, 13000 sit, 18500 sleep
+
+[meet]
+{hips} Hm? You don't know who I am? The hermit of Mount Myoboku, whom women adore and demons avoid? ...Not even a little? Well! That's what you get for living on the road. Jiraiya. Novelist. Also ninja. :: ¿Hm? ¿No sabes quién soy? ¿El ermitaño del Monte Myoboku, al que adoran las mujeres y evitan los demonios? ...¿Ni un poquito? ¡Bueno! Eso pasa por vivir en el camino. Jiraiya. Novelista. Y también ninja.
+[hello]
+{laugh} %s! Perfect timing, I've just run out of paper and money. :: ¡%s! Justo a tiempo: me quedé sin papel y sin dinero.
+(rain) Good writing weather. Terrible for research. :: Buen clima para escribir. Terrible para investigar.
+(rinnegan) {think} ...Those eyes. I've seen them once before, in a hungry child, in the rain. Come here. Let me look at you, not at them. :: ...Esos ojos. Los vi una vez antes, en un niño hambriento, bajo la lluvia. Ven. Déjame mirarte a ti, no a ellos.
+(beast) {shoulder} And the one inside you? Is it eating? Is it sleeping? You should ask it. Nobody ever does. :: ¿Y el que llevas dentro? ¿Come? ¿Duerme? Deberías preguntarle. Nadie lo hace nunca.
+(clones) {think} Clones! I knew a boy who did his homework that way. A thousand of him, all wrong in the same place. :: ¡Clones! Conocí a un muchacho que hacía así la tarea. Mil iguales, todos con el mismo error.
+[how]
+{scratch} My editor has found me. Twice. I jumped out of the same window both times. :: Me encontró mi editor. Dos veces. Las dos salté por la misma ventana.
+[bye]
+{wave} Go on, go on. And if anybody asks, I was never near the bathhouse. :: Anda, anda. Y si alguien pregunta, yo nunca estuve cerca de los baños.
+[story]
+{laugh} I failed the bell test. Tied to a post, hungry, and my friends fed me although it was forbidden. Best lunch of my life. :: Yo reprobé la prueba de los cascabeles. Atado a un poste, con hambre, y mis amigos me dieron de comer aunque estaba prohibido. El mejor almuerzo de mi vida.
+{think} When I was a boy I used a summoning I didn't understand and landed on a mountain of toads. An old one told me I'd teach somebody who would change the world. No name, no date. Toads. :: De niño usé una invocación que no entendía y caí en una montaña de sapos. Uno muy viejo me dijo que le enseñaría a alguien que cambiaría el mundo. Ni nombre ni fecha. Sapos.
+(bond1) {slump} There were three of us. One ran after everything that lives, one ran from everything that dies. I ran after the two of them. :: Éramos tres. Una huía de todo lo que muere, otro perseguía todo lo que vive. Yo corría detrás de los dos.
+(bond2) {nod} In a war I found three orphans who wanted bread. I should have given them bread and gone. I gave them three years. I still don't know if that was the good deed or the mistake. :: En una guerra encontré a tres huérfanos que querían pan. Debí darles el pan e irme. Les di tres años. Todavía no sé si eso fue la buena obra o el error.
+(bond3) {shoulder} All my books are about one thing: a fellow who doesn't give up. The girls are there so that people will read it. Don't tell them. :: Todos mis libros hablan de lo mismo: alguien que no se rinde. Las chicas están para que la gente lo lea. No se lo cuentes.
+[news]
+A frog told me something. I'm not at liberty to say. ...It was about flies. :: Un sapo me contó algo. No puedo decirlo. ...Era sobre moscas.
+[about:orochimaru]
+{slump} We were on one team. I broke both my arms trying to bring him home. He's the best friend I failed to keep. :: Éramos del mismo equipo. Me rompí los dos brazos tratando de traerlo a casa. Es el mejor amigo que no supe conservar.
+[about:tsunade]
+{laugh} She broke six of my ribs and both my arms when she caught me at the bathhouse. I was in bed for weeks. She brought soup every day. :: Me rompió seis costillas y los dos brazos cuando me pilló en los baños. Estuve semanas en cama. Ella me llevó sopa todos los días.
+[about:kakashi]
+{thumb} My most loyal reader! A man of culture. :: ¡Mi lector más fiel! Un hombre culto.
+[about:stone_hermit]
+{think} He sits better than I do. He has never once been funny, though. :: Se sienta mejor que yo. Eso sí, jamás ha sido gracioso.
+[teach]
+{open} Jutsu, toads or women? I'm joking. I know nothing about women. :: ¿Jutsus, sapos o mujeres? Es broma. De mujeres no sé nada.
+[spar.begin]
+For the next chapter! :: ¡Para el próximo capítulo!
+[words]
+{shoulder} A ninja is judged by how they hold on, not by how they win. So hold on, %s. And then tell me about it, slowly, I'll take notes. :: A un ninja se lo juzga por cómo aguanta, no por cómo gana. Así que aguanta, %s. Y luego me lo cuentas despacio, que tomo notas.
+[method.what]
+{laugh} The great art of research: not being noticed! Go and stand over there. When I turn my back, come closer. When I look, you're a bush. Touch my sleeve and you've won. :: ¡El gran arte de la investigación: que no te noten! Párate por allá. Cuando me dé la vuelta, acércate. Cuando mire, eres un arbusto. Si me tocas la manga, ganaste.
+[method.begin]
+Further away. Further! I have a reputation! :: Más lejos. ¡Más lejos! ¡Tengo una reputación!
+[method.caught]
+Aha! A bush with feet! :: ¡Ajá! ¡Un arbusto con pies!
+That bush blinked! :: ¡Ese arbusto parpadeó!
+[method.won]
+{laugh} WAH! ...I mean: very good. You have a great future in literature. :: ¡UAH! ...Digo: muy bien. Tienes un gran futuro en la literatura.
+[method.lost]
+{shake} They'd have thrown a bucket at you by now. I know. I've had the buckets. :: A estas alturas ya te habrían tirado un balde. Lo sé. Me han tirado los baldes.
+[real]
+{think} Seriously? Kid, I haven't been serious since the war. Nobody enjoyed it. :: ¿En serio? Chico, no me pongo serio desde la guerra. A nadie le gustó.
+[gift]
+{shoulder} An old toad once told me that I'd have a student who mattered. I've stopped guessing which one. Here: the swirl behind every jutsu I know. Make it bigger than mine. :: Un sapo viejo me dijo una vez que tendría un alumno importante. Ya dejé de adivinar cuál. Toma: el remolino que hay detrás de cada jutsu que sé. Hazlo más grande que el mío.
+[street]
+...'Her eyes, like two...' Two what. Two WHAT. :: ...«Sus ojos, como dos...» ¿Dos qué? ¿Dos QUÉ?
+Shh. I'm working. :: Shh. Estoy trabajando.
+[asks]
+? {think} If I put you in a book. What should happen on the last page? :: Si te pusiera en un libro. ¿Qué debería pasar en la última página?
+> 2 end=home | I come home. :: Vuelvo a casa. => The hardest ending there is to write. Everybody thinks it's the boring one. :: El final más difícil de escribir. Todos creen que es el aburrido.
+> 1 end=win | I win. :: Gano. => Hm! That's the page before the last. Then what? You see? Nobody thinks about it. :: ¡Hm! Esa es la penúltima página. ¿Y luego? ¿Ves? Nadie lo piensa.
+> 1 end=open | It should stay open. :: Debería quedar abierto. => Ha! A sequel! My editor would kiss you. :: ¡Ja! ¡Una secuela! Mi editor te besaría.
+? (bond1) {slump} What is the thing you do about hatred? I've asked every student I had. I've no answer myself, I'm collecting. :: ¿Qué se hace con el odio? Se lo pregunté a todos mis alumnos. Yo no tengo respuesta, las colecciono.
+> 2 hate=listen | Listen to it, until it's tired. :: Escucharlo, hasta que se canse. => ...I'm writing that one down. :: ...Esa la voy a anotar.
+> 0 hate=stronger | Be stronger than it. :: Ser más fuerte que él. => That's what they all say first. It works until somebody stronger says it too. :: Eso dicen todos al principio. Funciona hasta que alguien más fuerte también lo dice.
+> 2 hate=unknown | I don't know either. :: Yo tampoco lo sé. => Good. Then we're two. That's already one more than yesterday. :: Bien. Entonces somos dos. Ya es uno más que ayer.

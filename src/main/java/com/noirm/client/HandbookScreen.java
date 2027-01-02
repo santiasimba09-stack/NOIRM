@@ -173,8 +173,30 @@ public class HandbookScreen extends Screen implements NoirmStyled {
                 out.addAll(line.getString().isEmpty() ? List.of(FormattedCharSequence.EMPTY) : font.split(line, pageW() - 8));
             }
         }
+        if ("people".equals(current().id()) && net.minecraft.client.Minecraft.getInstance().player != null) {
+            people(out);
+        }
         lines = out;
         scroll = 0;
+    }
+
+    /** What you were told to practise, who has taught you, and the last things anybody said. */
+    private void people(List<FormattedCharSequence> out) {
+        int wide = pageW() - 8;
+        com.noirm.player.ShinobiCapability.get(net.minecraft.client.Minecraft.getInstance().player).ifPresent(d -> {
+            out.add(FormattedCharSequence.EMPTY);
+            out.addAll(font.split(Component.translatable("handbook.noirm.people.plan").withStyle(net.minecraft.ChatFormatting.BOLD), wide));
+            Component plan = com.noirm.master.MasterTalk.plan(net.minecraft.client.Minecraft.getInstance().player);
+            out.addAll(font.split(plan == null ? Component.translatable("handbook.noirm.people.no_plan") : Component.empty().append(com.noirm.talk.Plans.who(d.talk().plan.by)).append(": ").append(plan), wide));
+            out.addAll(font.split(Component.translatable("talk.noirm.street.count", com.noirm.talk.Neighbours.teachers(d)), wide));
+            d.talk().gifts().forEach(g -> out.addAll(font.split(Component.literal("\u2022 ").append(Component.translatable("talk.noirm.gift.got",
+                    com.noirm.traits.Perks.inline(com.noirm.talk.People.get(g).gift()))), wide)));
+        });
+        out.add(FormattedCharSequence.EMPTY);
+        out.addAll(font.split(Component.translatable("handbook.noirm.people.said").withStyle(net.minecraft.ChatFormatting.BOLD), wide));
+        for (com.noirm.client.talk.TalkBox.Said s : com.noirm.client.talk.TalkBox.said()) {
+            out.addAll(font.split(Component.empty().append(s.name().copy().withStyle(net.minecraft.ChatFormatting.GOLD)).append(": ").append(s.text()), wide));
+        }
     }
 
     private void select(int index) {

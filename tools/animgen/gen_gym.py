@@ -541,6 +541,47 @@ def _(p):
                 lh=((6.4, 14.4, 6.0), PALM), rf=((-4.4, 0, -4), SOLE), lf=((4.4, 0, 0), SOLE), knees=(-6, 7, 9))
 
 
+# ------------------------------------------------------------------ the life of people (talk/, master/MasterLife)
+
+FEET = dict(rf=((-2.6, 0, 0.5), SOLE), lf=((2.6, 0, -0.5), SOLE), knees=(-3, 6, 9))
+CROSSED = dict(rf=dict(rot=(-88, 44, 0), bend=112), lf=dict(rot=(-88, -44, 0), bend=112))
+
+
+@exercise("tea", ticks=120, steps=40)
+def _(p):
+    b = math.sin(2 * math.pi * p)
+    k = max(0, 1 - abs(p - 0.7) / 0.16)
+    k = k * k * (3 - 2 * k)  # a sip now and then
+    return Step((0, 2.6, 0), torso=(6 - 6 * k, 0, 0), waist=4, head=(14 - 24 * k, 0, 0), rh=(mix((-2.2, 9.4 + 0.1 * b, 6.4), (-1.2, 14.6, 5.6), k), PALM),
+                lh=(mix((2.2, 9.0 + 0.1 * b, 6.4), (1.4, 14.0, 5.4), k), PALM), elbows=(-9, 8, 2), **CROSSED)
+
+
+@exercise("doze", ticks=130, steps=40)
+def _(p):
+    b = math.sin(2 * math.pi * p)
+    nod = max(0, 1 - abs(p - 0.82) / 0.1)
+    return Step((0, 2.6, 0), torso=(15 + 1.5 * b, 0, 2), waist=8, head=(38 + 2 * b - 20 * nod, 0, 9), rh=dict(rot=(-30, -16, 2), bend=40), lh=dict(rot=(-30, 16, -2), bend=40), **CROSSED)
+
+
+@exercise("write", ticks=60, steps=40)
+def _(p):
+    w = math.sin(2 * math.pi * p)
+    return Step((0, 2.6, 0), torso=(16, 0, 0), waist=8, head=(26, 4 * w, 0), rh=((-1.6 + 1.4 * w, 6.4 + 0.25 * math.sin(p * 120), 8.2), PALM), lh=((4.0, 6.2, 7.4), PALM), elbows=(-10, 7, 2), **CROSSED)
+
+
+@exercise("crossed", ticks=90, steps=24)
+def _(p):
+    b = math.sin(2 * math.pi * p)
+    return Step((0, 11.0, 0), torso=(-2 + 0.8 * b, 0, 0), head=(3 - b, 0, 0), rh=((3.0, 16.0 + 0.15 * b, 4.0), PALM), lh=((-3.0, 17.2 + 0.15 * b, 4.6), PALM), elbows=(-9, 14, 4), **FEET)
+
+
+@exercise("hips", ticks=90, steps=24)
+def _(p):
+    b = math.sin(2 * math.pi * p)
+    return Step((0, 11.0, 0), torso=(-3 + 0.8 * b, 0, 0), head=(-2 - b, 0, 0), rh=((-5.4, 12.4 + 0.1 * b, 1.6), PALM), lh=((5.4, 12.4 + 0.1 * b, 1.6), PALM), elbows=(-13, 16, -3),
+                rf=((-3.8, 0, 0), SOLE), lf=((3.8, 0, 0), SOLE), knees=(-5, 6, 9))
+
+
 # ------------------------------------------------------------------ against somebody
 
 @exercise("arm_wrestle", ticks=40, steps=20, loop=False, extra=(((120, 86, 52), (-7.5, 0, 6), (7.5, 17, 21)),))

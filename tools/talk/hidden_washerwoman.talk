@@ -1,0 +1,22 @@
+tone = hard
+pitch = 1.12
+speed = 1.15
+seal = 洗
+edge = 4E8A92
+like = villager, anyone
+gift = guard=0.06, xp_durability=0.05
+method = {"kind": "chores", "chores": [["minecraft:white_wool", 10], ["minecraft:clay_ball", 12], ["minecraft:kelp", 6]]}
+[meet]
+That shirt! Who lets you out in that? Give it here. Granny Tae. I wash for the whole street. Strong wrists, yes, well, you try it for fifty years. :: ¡Esa camisa! ¿Quién te deja salir así? Dame eso. La abuela Tae. Lavo para toda la calle. Muñecas fuertes, sí, prueba tú durante cincuenta años.
+[chore.1]
+Ten white wool. WHITE. And wring it out with a turn of the wrist, not with your arms. From outside to inside. :: Diez lanas blancas. BLANCAS. Y escúrrelas girando la muñeca, no con los brazos. De afuera hacia adentro.
+[chore.2]
+Twelve balls of clay, for the tub. Slap them flat against the board. Both hands. Don't blink when it splashes. :: Doce bolas de arcilla, para la tina. Aplástalas contra la tabla. Con las dos manos. No parpadees cuando salpique.
+[chore.3]
+Six kelp for the soap. Then hang up the sheets. High. Higher! :: Seis algas para el jabón. Luego cuelga las sábanas. Alto. ¡Más alto!
+[chore.thanks]
+Look at that, clean. And your elbows are in at last. :: Mira eso, limpio. Y por fin llevas los codos adentro.
+[gift]
+{laugh} Hit me. Go on, hit an old woman! ...You see? From outside to inside, don't blink, hands high. I've never lost a sheet and I've never lost a fight. :: Pégame. ¡Anda, pégale a una vieja! ...¿Ves? De afuera hacia adentro, sin parpadear, las manos altas. Nunca perdí una sábana ni una pelea.
+[after]
+Shoes! Wipe your shoes! :: ¡Los zapatos! ¡Límpiate los zapatos!

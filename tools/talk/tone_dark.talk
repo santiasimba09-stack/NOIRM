@@ -1,0 +1,139 @@
+# People you shouldn't turn your back on: Orochimaru, Zabuza
+tone = dark
+
+[hello]
+(asleep) I never sleep. I wait with my eyes shut. :: Nunca duermo. Espero con los ojos cerrados.
+I heard you before I saw you, %s. :: Te oí antes de verte, %s.
+(again) Couldn't stay away? :: ¿No pudiste mantenerte lejos?
+(long) I thought somebody had got to you first. :: Pensé que alguien te había encontrado primero.
+(hurt) You smell of blood. Careful where you walk with that. :: Hueles a sangre. Cuidado por dónde caminas así.
+(dark) The night suits you. :: La noche te sienta bien.
+(won) They say you put somebody down. How did it feel? :: Dicen que tumbaste a alguien. ¿Qué sentiste?
+(lost) Alive after a defeat. Somebody was merciful. I wouldn't be. :: Vivo después de una derrota. Alguien fue piadoso. Yo no lo sería.
+[chat]
+{laugh} How brave. People usually whisper about me, not with me. :: Qué valiente. La gente suele murmurar de mí, no conmigo.
+Talk, then. I collect what people say. :: Habla, entonces. Colecciono lo que dice la gente.
+{think} Conversation. I had nearly forgotten what it is for. :: Conversación. Casi había olvidado para qué sirve.
+[how]
+Patient. :: Paciente.
+Nobody has asked me that in years. Don't do it again. :: Nadie me lo preguntaba en años. No lo repitas.
+[bye]
+Don't look back on your way out. :: No mires atrás al salir.
+We'll meet again. I always do. :: Nos volveremos a ver. Siempre es así.
+[teach]
+{cross} Knowledge is a blade. Hold out your hand. :: El conocimiento es una hoja. Extiende la mano.
+[spar]
+{laugh} You want to bleed. All right. :: Quieres sangrar. Está bien.
+[spar.begin]
+Run, if you like. :: Corre, si quieres.
+[spar.hurt]
+{shake} You're half dead already. There's no sport in it. :: Ya estás medio muerto. No tiene gracia.
+[spar.won]
+{nod} %1$s times. I'll remember each one. :: %1$s veces. Recordaré cada una.
+[spar.lost]
+%2$s cuts. In the real thing the first was enough. :: %2$s cortes. En una de verdad, el primero bastaba.
+[untouched.won]
+{nod} ...Nothing but air. You could become a problem. :: ...Nada más que aire. Podrías volverte un problema.
+[untouched.lost]
+I can hear you decide. That's why I hit you. :: Te oigo decidir. Por eso te doy.
+[serious.won]
+{laugh} So that's how it feels. :: Así que esto se siente.
+[serious.lost]
+I stopped. Remember that I chose to. :: Me detuve. Recuerda que fue porque quise.
+[test.won]
+{nod} You'll do. Don't make me regret it; you wouldn't live through it. :: Servirás. No hagas que me arrepienta; no lo sobrevivirías.
+[test.lost]
+{shake} Disappointing. Come back when you're hungrier. :: Decepcionante. Vuelve cuando tengas más hambre.
+[help]
+Get up, before something finds you. :: Levántate, antes de que algo te encuentre.
+[catch]
+We're done. Do you want to be done for good? :: Terminamos. ¿Quieres terminar del todo?
+[punch]
+Once is a mistake. :: Una vez es un error.
+[words]
+{point} They're afraid too. Find out of what. :: Ellos también tienen miedo. Averigua de qué.
+Mercy is for after. :: La piedad es para después.
+[gift]
+Something of mine, to carry in you. No, it isn't a curse. Not this one. :: Algo mío, para que lo lleves dentro. No, no es una maldición. Esta no.
+[eye.none]
+You've left no corpses for me to read. So I read you. :: No me has dejado cadáveres que leer. Así que te leo a ti.
+[good.parry]
+%1$s blades turned aside. Good hands. I'd almost like to keep them. :: %1$s hojas apartadas. Buenas manos. Casi me gustaría conservarlas.
+[good.dodge]
+%1$s blows found nobody. You were never where they thought. :: %1$s golpes no encontraron a nadie. Nunca estabas donde creían.
+[good.guard]
+%1$s of %2$s blows stopped. You want to live. That's useful. :: %1$s de %2$s golpes detenidos. Quieres vivir. Eso sirve.
+[good.sharp]
+%3$s%% of your blows find flesh. :: El %3$s%% de tus golpes encuentra carne.
+[good.counter]
+%1$s times you punished them for touching you. Delicious. :: %1$s veces los castigaste por tocarte. Delicioso.
+[good.stands]
+You were dying, and you killed first. Yes. That. :: Te morías, y mataste primero. Sí. Eso.
+[good.calm]
+Your breath doesn't give you away. :: Tu aliento no te delata.
+[good.heart]
+You came to me willingly. That takes something. :: Viniste a mí por tu propia voluntad. Para eso hace falta algo.
+[flaw.back]
+{point} Your back. %1$s of %2$s. I have been looking at it since you came in. :: Tu espalda. %1$s de %2$s. La miro desde que llegaste.
+[flaw.left]
+{point} I would take you from the left. Everyone does. %1$s of %2$s. :: Yo te tomaría por la izquierda. Todos lo hacen. %1$s de %2$s.
+[flaw.right]
+{point} I would take you from the right. Everyone does. %1$s of %2$s. :: Yo te tomaría por la derecha. Todos lo hacen. %1$s de %2$s.
+[flaw.open]
+You let them in. %1$s of %2$s blows, and not a hand raised. :: Los dejas entrar. %1$s de %2$s golpes y ni una mano levantada.
+[flaw.broken]
+{shake} You cower, and then you crack. %1$s times. I can hear the sound. :: Te encoges y luego te quiebras. %1$s veces. Oigo el sonido.
+[flaw.greedy]
+You love your own blade too much. %1$s of %2$s times they cut you while you swung it. :: Amas demasiado tu propia hoja. %1$s de %2$s veces te cortaron mientras la blandías.
+[flaw.casting]
+{shake} Seals take time. Dying doesn't. %1$s times you forgot. :: Los sellos toman tiempo. Morir no. Lo olvidaste %1$s veces.
+[flaw.breath]
+I heard you panting in %1$s of %2$s fights. In the dark, that's a lantern. :: Te oí jadear en %1$s de %2$s peleas. En la oscuridad, eso es un farol.
+[flaw.empty]
+Empty in %1$s of %2$s fights. A snake without venom is a rope. :: Vacío en %1$s de %2$s peleas. Una serpiente sin veneno es una cuerda.
+[flaw.same]
+%1$s of %2$s times, the same first move. Habits are how I find people. :: %1$s de %2$s veces, el mismo primer movimiento. Por las costumbres encuentro a la gente.
+[flaw.nojutsu]
+You keep secrets from me. %2$s fights and not one jutsu. Or is it fear? :: Me guardas secretos. %2$s peleas y ni un jutsu. ¿O es miedo?
+[flaw.onlyjutsu]
+%1$s jutsu and %2$s blows. You don't like touching them, do you? :: %1$s jutsus y %2$s golpes. No te gusta tocarlos, ¿verdad?
+[flaw.jutsuhits]
+You admire jutsu from too close. %1$s of %2$s hits. :: Admiras los jutsus desde demasiado cerca. %1$s de %2$s golpes.
+[flaw.thrown]
+%1$s of %2$s hits flew to you. You didn't hear them. I did. :: %1$s de %2$s golpes te llegaron volando. No los oíste. Yo sí.
+[flaw.wild]
+%1$s of %2$s strokes cut fog. :: %1$s de %2$s tajos cortaron niebla.
+[flaw.still]
+Standing still is for the dead. %1$s of %2$s blows agreed. :: Quedarse quieto es cosa de muertos. %1$s de %2$s golpes estuvieron de acuerdo.
+[flaw.legs]
+You couldn't outrun me. :: No podrías huir de mí.
+[flaw.arms]
+Those arms would break in my hand. :: Esos brazos se quebrarían en mi mano.
+[flaw.heart]
+You'd bleed out quickly. That worries you less than it should. :: Te desangrarías rápido. Te preocupa menos de lo que debería.
+[flaw.control]
+Your chakra shivers. Everything that hunts can feel it. :: Tu chakra tiembla. Todo lo que caza lo siente.
+[plan.begin]
+%1$s. I'll know if you lie. :: %1$s. Sabré si mientes.
+[plan.going]
+%2$s of %3$s. %4$s days. I'm counting too. :: %2$s de %3$s. %4$s días. Yo también los cuento.
+[plan.other]
+{cross} You belong to %5$s's exercise first. %2$s of %3$s. I don't share. :: Primero te debes al ejercicio de %5$s. %2$s de %3$s. Yo no comparto.
+[plan.late]
+{shake} Your time ran out. It usually does. :: Se te acabó el tiempo. Suele pasar.
+[plan.dropped]
+Then stay weak. It makes you easier to read. :: Entonces sigue débil. Así eres más fácil de leer.
+[plan.refused]
+Suit yourself. I'll find out how it ends. :: Haz lo que quieras. Ya sabré cómo termina.
+[plan.denied]
+{laugh} Shall we ask %4$s? If they can still talk. :: ¿Le preguntamos a %4$s? Si aún puede hablar.
+[plan.done]
+{nod} Obedient, and fast. Dangerous, that. :: Obediente y rápido. Eso es peligroso.
+[plan.done_other]
+%s is shaping you well. For whom, I wonder. :: %s te está moldeando bien. Para quién, me pregunto.
+[plan.better]
+%1$s%%, and now %2$s%%. You're becoming hard to kill. :: %1$s%%, y ahora %2$s%%. Te estás volviendo difícil de matar.
+[plan.same]
+%1$s%%, %2$s%%. Nothing changed but your shoes. :: %1$s%%, %2$s%%. No cambió nada más que tus zapatos.
+[plan.worse]
+{laugh} %1$s%%, now %2$s%%. Are you doing this for me? :: %1$s%%, ahora %2$s%%. ¿Lo haces por mí?

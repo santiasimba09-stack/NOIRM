@@ -1,0 +1,192 @@
+{
+ "tone": "dry",
+ "pitch": 0.9,
+ "speed": 1.05,
+ "seal": "科",
+ "edge": "46606E",
+ "like": [
+  "tone_dry",
+  "anyone"
+ ],
+ "words": {
+  "stat_xp": 0.1,
+  "jutsu_cost": -0.05
+ },
+ "minutes": 12,
+ "field": {
+  "stat_xp": 0.12
+ },
+ "gift": {
+  "stat_xp": 0.03,
+  "chakra_regen": 0.04
+ },
+ "method": {
+  "kind": "quiz",
+  "train": "durability",
+  "quiz": 4
+ },
+ "day": [
+  {
+   "from": 0,
+   "do": "stand"
+  },
+  {
+   "from": 5000,
+   "do": "read"
+  },
+  {
+   "from": 8000,
+   "do": "stand"
+  },
+  {
+   "from": 12000,
+   "do": "walk"
+  },
+  {
+   "from": 14000,
+   "do": "stand"
+  },
+  {
+   "from": 20000,
+   "do": "sleep"
+  }
+ ],
+ "topics": {
+  "meet": [
+   {
+    "id": "meet.1",
+    "do": "scratch"
+   }
+  ],
+  "hello": [
+   {
+    "id": "hello.1",
+    "do": "nod"
+   },
+   {
+    "id": "hello.2",
+    "if": [
+     "hurt"
+    ]
+   },
+   {
+    "id": "hello.3",
+    "if": [
+     "tired"
+    ]
+   }
+  ],
+  "how": [
+   {
+    "id": "how.1"
+   }
+  ],
+  "story": [
+   {
+    "id": "story.1"
+   },
+   {
+    "id": "story.2",
+    "if": [
+     "bond1"
+    ],
+    "do": "slump"
+   },
+   {
+    "id": "story.3",
+    "if": [
+     "bond2"
+    ],
+    "do": "think"
+   }
+  ],
+  "about:orochimaru": [
+   {
+    "id": "about_orochimaru.1",
+    "do": "shrug"
+   }
+  ],
+  "about:medic_tsubaki": [
+   {
+    "id": "about_medic_tsubaki.1",
+    "do": "nod"
+   }
+  ],
+  "about:shibi": [
+   {
+    "id": "about_shibi.1"
+   }
+  ],
+  "spar.no": [
+   {
+    "id": "spar.no.1",
+    "do": "shake"
+   }
+  ],
+  "words": [
+   {
+    "id": "words.1",
+    "do": "think"
+   }
+  ],
+  "method.what": [
+   {
+    "id": "method.what.1",
+    "do": "scratch"
+   }
+  ],
+  "method.won": [
+   {
+    "id": "method.won.1",
+    "do": "nod"
+   }
+  ],
+  "method.lost": [
+   {
+    "id": "method.lost.1",
+    "do": "shrug"
+   }
+  ],
+  "quiz.right": [
+   {
+    "id": "quiz.right.1",
+    "do": "nod"
+   }
+  ],
+  "quiz.wrong": [
+   {
+    "id": "quiz.wrong.1",
+    "do": "scratch"
+   }
+  ],
+  "gift": [
+   {
+    "id": "gift.1",
+    "do": "nod"
+   }
+  ],
+  "street": [
+   {
+    "id": "street.1"
+   }
+  ]
+ },
+ "asks": [
+  {
+   "id": "ask.1",
+   "do": "think",
+   "answers": [
+    {
+     "id": "1",
+     "bond": 2.0,
+     "set": "copy=no"
+    },
+    {
+     "id": "2",
+     "bond": 1.0,
+     "set": "copy=yes"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+tone = hard
+pitch = 1.22
+speed = 1.05
+seal = 弟
+edge = A06A3A
+like = tone_hard, anyone
+[meet]
+{hips} You may watch. Don't touch the posts, they're arranged. I'll be taking over this school one day. I haven't told him yet. :: Puedes mirar. No toques los postes, están ordenados. Algún día dirigiré esta escuela. Aún no se lo he dicho.
+[hello]
+{cross} You again. Are you better than last time? I am. :: Otra vez tú. ¿Eres mejor que la última vez? Yo sí.
+(won) {cross} I heard you won. I'd have been faster. :: Oí que ganaste. Yo habría sido más rápida.
+[how]
+Ahead of my schedule. :: Adelantada a mi plan.
+[learn.ask]
+{point} Obviously. Listen: nobody watches your back foot. I do. It tells me everything three heartbeats early. Now you know. Don't waste it. :: Obviamente. Escucha: nadie mira tu pie de atrás. Yo sí. Me lo dice todo tres latidos antes. Ahora lo sabes. No lo desperdicies.
+[news]
+There was a better student here, once. Nobody says his name. I've found his marks on the posts. They're HIGHER than mine. :: Aquí hubo un alumno mejor. Nadie dice su nombre. Encontré sus marcas en los postes. Están MÁS ALTAS que las mías.
+[street]
+Wrong. Again. Wrong. Again. :: Mal. Otra vez. Mal. Otra vez.
+[spar]
+{fist} I accept. Obviously. :: Acepto. Obviamente.
+[spar.won]
+{cross} ...My foot slipped. Both of them. ...How did you do that? :: ...Se me resbaló el pie. Los dos. ...¿Cómo hiciste eso?
+[spar.lost]
+{hips} As expected. You may thank me. :: Como era de esperar. Puedes darme las gracias.

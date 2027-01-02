@@ -1,0 +1,54 @@
+# Shibi Aburame: exact, quiet, offended in silence; explains himself with "because"
+tone = dry
+pitch = 0.82
+speed = 0.95
+seal = 虫
+edge = 4B5B33
+like = tone_dry, anyone
+words = perception=0.2, max_chakra=15
+minutes = 10
+field = xp_control=0.2, xp_reserves=0.15
+gift = perception=0.08, max_chakra=10
+method = {"kind": "still", "train": "reserves", "with": "insects"}
+day = 0 walk, 3000 stand, 6500 sit, 9000 walk, 12000 stand, 16000 sleep
+
+[meet]
+{nod} You are standing on an ant road. Please step left. ...Thank you. I am Shibi, of the Aburame. I greet you second, because the ants were here first. :: Estás parado sobre un camino de hormigas. Un paso a la izquierda, por favor. ...Gracias. Soy Shibi, de los Aburame. Te saludo en segundo lugar, porque las hormigas llegaron antes.
+[hello]
+{nod} %s. My insects recognised you before I did. They recognise everybody. I find that reassuring. :: %s. Mis insectos te reconocieron antes que yo. Reconocen a todos. Eso me tranquiliza.
+(clan:aburame) {nod} Your colony is louder than last time. It is growing. So are you. :: Tu colonia hace más ruido que la última vez. Está creciendo. Tú también.
+(rain) They dislike the rain. I have opened my coat for them. That is why I look like this. :: No les gusta la lluvia. Abrí el abrigo para ellos. Por eso me veo así.
+(long) You did not visit. I am not offended. I mention it because it was eleven days. :: No viniste. No estoy ofendido. Lo menciono porque fueron once días.
+[how]
+We are well. I say 'we' because it would be rude not to. :: Estamos bien. Digo «estamos» porque sería grosero no hacerlo.
+[story]
+A child of my clan is given to the insects at birth. People find that cruel. I have never in my life been alone. Consider which of us is to be pitied. :: A los niños de mi clan los entregan a los insectos al nacer. A la gente le parece cruel. Yo no he estado solo ni un momento en mi vida. Considera a cuál de los dos hay que compadecer.
+(bond1) My son is called Shino. He is quiet. He was sad that nobody noticed him at a party. I told him I had noticed. He said that was not the same. He was correct. :: Mi hijo se llama Shino. Es callado. Le entristeció que nadie lo notara en una fiesta. Le dije que yo sí. Dijo que no era lo mismo. Tenía razón.
+[about:orochimaru]
+{cross} He asked for a sample of our insects. Politely. We moved house. :: Pidió una muestra de nuestros insectos. Con educación. Nos mudamos.
+[about:kakashi]
+He noticed my scout on his shoulder and carried it to a leaf. I think well of him because of that. :: Notó a mi explorador en su hombro y lo llevó hasta una hoja. Por eso pienso bien de él.
+[spar.no]
+I would rather not. They would take it seriously. :: Preferiría que no. Ellos se lo tomarían en serio.
+[words]
+{nod} Whoever you fight is one. Remember that you are not. :: Con quien pelees es uno solo. Recuerda que tú no lo eres.
+[method.what]
+{point} They will walk on you. All of you. You will not move, because they would take it personally. :: Van a caminar sobre ti. Por todas partes. No te moverás, porque se lo tomarían como algo personal.
+[method.begin]
+They are coming. Breathe. :: Ya vienen. Respira.
+[method.tempt]
+That one is in your ear. It means well. :: Ese está en tu oreja. Tiene buenas intenciones.
+Do not sneeze. :: No estornudes.
+[method.won]
+{nod} They like you. One has asked to stay. I said no, because it was asking for your sake and not for its own. :: Les caes bien. Uno pidió quedarse. Le dije que no, porque lo pedía por ti y no por él.
+[method.lost]
+{slump} You moved. They are apologising. It is very sad to listen to. :: Te moviste. Están pidiendo perdón. Es muy triste de escuchar.
+[gift]
+{bow} One queen asked me about you. I told her everything. She sent this. You will feel things a little before they happen. That is what it is like to be many. :: Una reina me preguntó por ti. Se lo conté todo. Envió esto. Sentirás las cosas un poco antes de que pasen. Así es ser muchos.
+[street]
+Please walk around it. :: Rodéalo, por favor.
+[asks]
+? {point} A beetle has fallen on its back. You are in a hurry. :: Un escarabajo cayó de espaldas. Tienes prisa.
+> 2 beetle=help | I turn it over. :: Le doy la vuelta. => It has told the others. I thought that you should know. :: Se lo contó a los demás. Me pareció que debías saberlo.
+> -1 beetle=pass | It'll manage. :: Ya se las arreglará. => It did not. :: No se las arregló.
+> 1 beetle=ask | How big a hurry? :: ¿Cuánta prisa? => A precise question. I approve of it, and I am still waiting. :: Una pregunta precisa. La apruebo, y sigo esperando.

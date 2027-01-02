@@ -1,0 +1,92 @@
+# Kakashi: late, mild, sees everything, says a third of it
+tone = dry
+pitch = 0.92
+speed = 0.9
+seal = 写
+edge = 4A5A78
+like = tone_dry, anyone
+words = parry_window=0.2, perception=0.15
+minutes = 10
+field = xp_control=0.2, mastery=0.15
+gift = jutsu_cost=-0.05, parry_window=0.06
+method = {"kind": "quiz", "train": "reserves"}
+day = 0 sleep, 2500 stand, 5000 read, 9000 walk, 11000 read, 14000 stand, 17000 sleep
+holds = read=noirm:joke_novel
+
+[meet]
+{wave} Yo. Sorry I'm late. ...We had no appointment? Then I'm early, for once. What is it? :: Yo. Perdón por el retraso. ...¿No habíamos quedado? Entonces llego temprano, por una vez. ¿Qué pasa?
+[hello]
+(newday) {wave} Yo. I'd have come sooner, but an old lady needed help with a very long staircase. :: Yo. Habría venido antes, pero una señora mayor necesitaba ayuda con una escalera larguísima.
+(newday) {wave} Yo. I got lost on the path of life. It has poor signs. :: Yo. Me perdí en el camino de la vida. Está mal señalizado.
+(sharingan) That eye. ...Close it when you don't need it. It eats more than chakra. :: Ese ojo. ...Ciérralo cuando no lo necesites. Come más que chakra.
+(mangekyo) {think} So you have that too. I won't ask who it was. If you ever want to say it, I have a stone I talk to. There's room. :: Así que también tienes eso. No preguntaré quién fue. Si algún día quieres decirlo, hay una piedra con la que hablo. Hay sitio.
+(rain) It rains, and you're here. One of us should know better, and I have a mask. :: Llueve y estás aquí. Uno de los dos debería saber más, y yo llevo máscara.
+(knows:might_guy) You train with Guy? Your poor knees. ...He's the best there is, by the way. Never tell him I said so. :: ¿Entrenas con Guy? Pobres rodillas. ...Es el mejor que hay, por cierto. Jamás le digas que lo dije.
+(crew) You have a team now. Good. Learn their names before you learn their jutsu. :: Ya tienes equipo. Bien. Apréndete sus nombres antes que sus jutsus.
+[how]
+I'm at the good part, so: wonderful. Don't tell me how it ends. :: Voy por la parte buena, así que de maravilla. No me cuentes el final.
+{scratch} Somebody left a dog at my door. It was my own dog. He was judging me. :: Alguien dejó un perro en mi puerta. Era mi propio perro. Me estaba juzgando.
+[bye]
+{wave} Well then. Dismissed. ...I've always wanted to say that and have it work. :: Bueno. Pueden retirarse. ...Siempre quise decir eso y que funcionara.
+[story]
+{wave} Who am I? Kakashi. What I like, what I hate... I don't feel like telling you. Dreams for the future? Hm. :: ¿Quién soy? Kakashi. Lo que me gusta, lo que odio... no me apetece contártelo. ¿Sueños para el futuro? Hm.
+{think} I was good very young. That's less nice than it sounds. You learn every rule before you've learned what they're for. :: Fui bueno muy joven. Suena mejor de lo que es. Te aprendes todas las reglas antes de saber para qué sirven.
+(bond1) My father broke a rule to save his friends. The village never forgave him, and then he didn't either. I decided to love the rules instead. I was wrong about that for years. :: Mi padre rompió una regla para salvar a sus amigos. La aldea nunca se lo perdonó, y luego él tampoco. Yo decidí querer más a las reglas. Me equivoqué durante años.
+(bond2) {slump} This eye was a present. From a boy who was always late, and who was right about everything that mattered. I'm late now too. It seemed the least I could do. :: Este ojo fue un regalo. De un niño que siempre llegaba tarde y que tenía razón en todo lo importante. Ahora yo también llego tarde. Me pareció lo mínimo.
+(bond3) {nod} You asked who I am. Somebody who couldn't protect his first team, and keeps teaching anyway. You're the 'anyway'. :: Preguntaste quién soy. Alguien que no pudo proteger a su primer equipo y que, aun así, sigue enseñando. Tú eres el «aun así».
+[news]
+The new volume is out. That's the news. There's no other news. :: Salió el nuevo tomo. Esa es la noticia. No hay otra noticia.
+Guy has challenged me to something. I said yes without listening. I regret that a little. :: Guy me retó a algo. Dije que sí sin escuchar. Me arrepiento un poco.
+[about:might_guy]
+{scratch} We're at fifty wins each. He says fifty-one for him. One of them was rock, paper, scissors, and he dislocated something. :: Vamos a cincuenta victorias cada uno. Él dice que lleva cincuenta y una. Una fue a piedra, papel o tijera, y se dislocó algo.
+[about:jiraiya]
+{nod} One of the three great ones, and the greatest writer of this age. In that order, for most people. :: Uno de los tres grandes, y el mejor escritor de esta época. En ese orden, para la mayoría.
+[about:orochimaru]
+{shake} If he offers you something, count your fingers afterwards. And your teammates. :: Si te ofrece algo, cuéntate los dedos después. Y los compañeros.
+[about:zabuza]
+{think} We fought on a bridge once. I won, and I've never liked thinking about it. He had a heart. He'd hidden it very badly. :: Peleamos una vez en un puente. Gané, y nunca me ha gustado recordarlo. Tenía corazón. Lo había escondido muy mal.
+[about:tsunade]
+{scratch} Don't play cards with her. If you win, something terrible is about to happen. :: No juegues a las cartas con ella. Si ganas, es que está por pasar algo terrible.
+[teach]
+{nod} Mm. I teach three things: jutsu, teamwork, and waiting. You've already started on the third. :: Mm. Enseño tres cosas: jutsus, trabajo en equipo y esperar. La tercera ya la empezaste.
+[pupils]
+{think} I've had some. One left, one shouts, one could break a mountain. I check on them more than they know. :: He tenido algunos. Uno se fue, uno grita, una podría romper una montaña. Los vigilo más de lo que creen.
+[spar.begin]
+Come at me as if you meant it. :: Ven como si fuera en serio.
+[spar.won]
+{think} %1$s. And I had closed my book. That hasn't happened in a while. :: %1$s. Y eso que había cerrado el libro. Hacía tiempo que no pasaba.
+[spar.lost]
+{scratch} %2$s to %1$s. Lesson one: a ninja looks underneath the underneath. You looked at my face. :: %2$s a %1$s. Lección uno: un ninja mira debajo de lo que hay debajo. Tú me miraste la cara.
+[words]
+{shoulder} Those who break the rules are trash. But those who leave a friend behind are worse. You know which kind you are. Go. :: Los que rompen las reglas son escoria. Pero los que abandonan a un amigo son peores. Ya sabes de cuáles eres. Ve.
+[method.what]
+{point} My own way? Questions. Anybody can learn to throw a knife. I want to know what you do in the second before. Three questions; two right will do. :: ¿A mi manera? Preguntas. Cualquiera aprende a lanzar un cuchillo. Yo quiero saber qué haces en el segundo anterior. Tres preguntas; con dos bien me basta.
+[method.won]
+{nod} %1$s of %2$s. You think before you move. That's already most of it. :: %1$s de %2$s. Piensas antes de moverte. Eso ya es casi todo.
+[method.lost]
+{scratch} %1$s of %2$s. In the field I'd be carrying you home now. Think about it on the way. :: %1$s de %2$s. En una misión ya te estaría cargando a casa. Piénsalo por el camino.
+[quiz.right]
+{nod} Yes. :: Sí.
+Mm. Good. :: Mm. Bien.
+[quiz.wrong]
+{shake} No. And now you're dead. Well, not very. :: No. Y ahora estás muerto. Bueno, no mucho.
+[quiz]
+Two bells, three students, and I say: who gets none is sent home. What do you do? :: Dos cascabeles, tres alumnos, y yo digo: quien se quede sin uno vuelve a casa. ¿Qué haces? | Go for them together. :: Ir por ellos juntos. | Get one before the others do. :: Conseguir uno antes que los demás. | Wait until you sleep. :: Esperar a que te duermas. | why: the bells were never the question. They were there to set you against each other. :: los cascabeles nunca fueron la pregunta. Estaban ahí para enfrentarlos.
+An enemy drops their sword and runs away through the only gap in the trees. :: Un enemigo suelta la espada y huye por el único hueco entre los árboles. | Go around. :: Dar un rodeo. | Run after them. :: Correr tras él. | Pick up the sword. :: Recoger la espada. | why: when there's only one way to go, somebody has made it that way. :: cuando solo hay un camino, es que alguien lo hizo así.
+Your friend is caught, the scroll is safe, and the order was: the scroll comes first. :: Atraparon a tu amigo, el pergamino está a salvo y la orden era: primero el pergamino. | Go back for the friend. :: Volver por el amigo. | Bring the scroll home. :: Llevar el pergamino a casa. | Ask for new orders. :: Pedir nuevas órdenes. | why: I brought the scroll home once. Don't. :: una vez yo llevé el pergamino a casa. No lo hagas.
+You see three enemies at a fire, talking loudly. What worries you? :: Ves a tres enemigos junto a una hoguera, hablando alto. ¿Qué te preocupa? | The fourth one. :: El cuarto. | Their weapons. :: Sus armas. | The smoke. :: El humo. | why: teams come in four. If three are easy to see, one isn't. :: los equipos son de cuatro. Si tres se ven fácil, hay uno que no.
+Somebody uses a genjutsu on you. What's the first thing to do? :: Alguien usa un genjutsu contigo. ¿Qué haces primero? | Stop my own chakra for a moment. :: Detener mi propio chakra un momento. | Close my eyes. :: Cerrar los ojos. | Attack what I see. :: Atacar lo que veo. | why: it lives in your chakra. Cut the flow and it has nowhere to stand. :: vive en tu chakra. Corta el flujo y no tendrá dónde apoyarse.
+Your clone is destroyed far away. What did you just win? :: Destruyen tu clon lejos de aquí. ¿Qué acabas de ganar? | Everything it saw. :: Todo lo que vio. | Nothing. :: Nada. | Its chakra back, all of it. :: Todo su chakra de vuelta. | why: what it lived, you remember. That's the real jutsu. :: lo que vivió, tú lo recuerdas. Ese es el verdadero jutsu.
+[gift]
+{nod} You ask fewer questions than you used to, and better ones. So here's the last trick: look at the moment before. It was given to me with this eye. You won't need the eye. :: Haces menos preguntas que antes, y mejores. Así que aquí va el último truco: mira el momento anterior. Me lo dieron con este ojo. Tú no necesitarás el ojo.
+[street]
+Hm? I'm not reading. This is research. :: ¿Hm? No estoy leyendo. Esto es investigación.
+Carry on. I'm not here. :: Sigue, sigue. Yo no estoy aquí.
+[asks]
+? {think} Say your teammate makes a stupid mistake, and it costs you the mission. What do you tell them that evening? :: Digamos que tu compañero comete un error tonto y les cuesta la misión. ¿Qué le dices esa noche?
+> 2 team=kind | 'Eat something.' :: «Come algo.» => ...Mm. I think you'd have got on with somebody I knew. :: ...Mm. Creo que te habrías llevado bien con alguien que conocí.
+> 1 team=fair | What they did wrong. :: Lo que hizo mal. => True, and useful. Feed them first, though. :: Cierto, y útil. Pero primero dales de comer.
+> -1 team=cold | That I work better alone. :: Que trabajo mejor solo. => I used to say that. It's very quiet, being right. :: Yo decía eso. Es muy silencioso, tener razón.
+? (bond1) {scratch} You've never asked what is under the mask. Everybody asks. Why not you? :: Nunca has preguntado qué hay debajo de la máscara. Todos preguntan. ¿Por qué tú no?
+> 2 mask=polite | You'd tell me if you wanted to. :: Si quisieras, me lo dirías. => Huh. ...Another mask. But thank you. :: Huh. ...Otra máscara. Pero gracias.
+> 1 mask=seen | I already looked. :: Ya miré. => You did not. ...Did you? :: No miraste. ...¿Miraste?

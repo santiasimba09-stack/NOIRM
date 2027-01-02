@@ -190,6 +190,8 @@ public final class NoirmSounds {
     // UI
     public static final RegistryObject<SoundEvent> UI_OPEN = register("ui.open");
     public static final RegistryObject<SoundEvent> UI_CLOSE = register("ui.close");
+    /** One syllable of nobody's language, for the talk box (each person at their own pitch). */
+    public static final RegistryObject<SoundEvent> TALK_MURMUR = register("talk.murmur");
     public static final RegistryObject<SoundEvent> UI_HOVER = register("ui.hover");
     public static final RegistryObject<SoundEvent> UI_CLICK = register("ui.click");
     public static final RegistryObject<SoundEvent> UI_TAB = register("ui.tab");

@@ -1,0 +1,220 @@
+{
+ "tone": "dry",
+ "pitch": 1.06,
+ "speed": 1.2,
+ "seal": "文",
+ "edge": "7A5A2A",
+ "like": [
+  "tone_dry",
+  "anyone"
+ ],
+ "words": {
+  "jutsu_power": 0.06,
+  "jutsu_cost": -0.06
+ },
+ "minutes": 10,
+ "field": {
+  "mastery": 0.25,
+  "xp_control": 0.15
+ },
+ "gift": {
+  "mastery": 0.08,
+  "jutsu_cost": -0.03
+ },
+ "method": {
+  "kind": "quiz",
+  "train": "reserves",
+  "quiz": 6
+ },
+ "day": [
+  {
+   "from": 0,
+   "do": "read"
+  },
+  {
+   "from": 5000,
+   "do": "teach"
+  },
+  {
+   "from": 8000,
+   "do": "walk"
+  },
+  {
+   "from": 9500,
+   "do": "read"
+  },
+  {
+   "from": 14500,
+   "do": "walk"
+  },
+  {
+   "from": 16500,
+   "do": "sleep"
+  }
+ ],
+ "holds": {
+  "read": "minecraft:book"
+ },
+ "topics": {
+  "meet": [
+   {
+    "id": "meet.1",
+    "do": "think"
+   }
+  ],
+  "hello": [
+   {
+    "id": "hello.1",
+    "do": "nod"
+   },
+   {
+    "id": "hello.2",
+    "if": [
+     "rain"
+    ]
+   },
+   {
+    "id": "hello.3",
+    "if": [
+     "blood"
+    ],
+    "do": "shake"
+   },
+   {
+    "id": "hello.4",
+    "if": [
+     "clones"
+    ]
+   }
+  ],
+  "how": [
+   {
+    "id": "how.1"
+   }
+  ],
+  "story": [
+   {
+    "id": "story.1"
+   },
+   {
+    "id": "story.2",
+    "do": "think"
+   },
+   {
+    "id": "story.3",
+    "if": [
+     "bond1"
+    ],
+    "do": "slump"
+   }
+  ],
+  "about:orochimaru": [
+   {
+    "id": "about_orochimaru.1",
+    "do": "cross"
+   }
+  ],
+  "about:jiraiya": [
+   {
+    "id": "about_jiraiya.1",
+    "do": "scratch"
+   }
+  ],
+  "about:kakashi": [
+   {
+    "id": "about_kakashi.1"
+   }
+  ],
+  "pupils": [
+   {
+    "id": "pupils.1",
+    "do": "nod"
+   }
+  ],
+  "method.what": [
+   {
+    "id": "method.what.1",
+    "do": "point"
+   }
+  ],
+  "method.won": [
+   {
+    "id": "method.won.1",
+    "do": "nod"
+   }
+  ],
+  "method.lost": [
+   {
+    "id": "method.lost.1",
+    "do": "shake"
+   }
+  ],
+  "quiz.right": [
+   {
+    "id": "quiz.right.1",
+    "do": "thumb"
+   }
+  ],
+  "quiz.wrong": [
+   {
+    "id": "quiz.wrong.1",
+    "do": "shake"
+   }
+  ],
+  "words": [
+   {
+    "id": "words.1",
+    "do": "think"
+   }
+  ],
+  "gift": [
+   {
+    "id": "gift.1",
+    "do": "bow"
+   }
+  ],
+  "street": [
+   {
+    "id": "street.1"
+   },
+   {
+    "id": "street.2"
+   }
+  ],
+  "drill": [
+   {
+    "id": "drill.1"
+   }
+  ]
+ },
+ "asks": [
+  {
+   "id": "ask.1",
+   "do": "point",
+   "answers": [
+    {
+     "id": "1",
+     "bond": 2.0,
+     "set": "bucket=house"
+    },
+    {
+     "id": "2",
+     "bond": 0.0,
+     "set": "bucket=book"
+    },
+    {
+     "id": "3",
+     "bond": 1.0,
+     "set": "bucket=ask"
+    }
+   ]
+  }
+ ],
+ "pupils": [
+  {
+   "name": "Sora",
+   "look": "generic:114",
+   "tone": "pupil_shy"
+  }
+ ]
+}

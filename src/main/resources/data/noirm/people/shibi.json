@@ -1,0 +1,191 @@
+{
+ "tone": "dry",
+ "pitch": 0.82,
+ "speed": 0.95,
+ "seal": "虫",
+ "edge": "4B5B33",
+ "like": [
+  "tone_dry",
+  "anyone"
+ ],
+ "words": {
+  "perception": 0.2,
+  "max_chakra": 15.0
+ },
+ "minutes": 10,
+ "field": {
+  "xp_control": 0.2,
+  "xp_reserves": 0.15
+ },
+ "gift": {
+  "perception": 0.08,
+  "max_chakra": 10.0
+ },
+ "method": {
+  "kind": "still",
+  "train": "reserves",
+  "with": "insects"
+ },
+ "day": [
+  {
+   "from": 0,
+   "do": "walk"
+  },
+  {
+   "from": 3000,
+   "do": "stand"
+  },
+  {
+   "from": 6500,
+   "do": "sit"
+  },
+  {
+   "from": 9000,
+   "do": "walk"
+  },
+  {
+   "from": 12000,
+   "do": "stand"
+  },
+  {
+   "from": 16000,
+   "do": "sleep"
+  }
+ ],
+ "topics": {
+  "meet": [
+   {
+    "id": "meet.1",
+    "do": "nod"
+   }
+  ],
+  "hello": [
+   {
+    "id": "hello.1",
+    "do": "nod"
+   },
+   {
+    "id": "hello.2",
+    "if": [
+     "clan:aburame"
+    ],
+    "do": "nod"
+   },
+   {
+    "id": "hello.3",
+    "if": [
+     "rain"
+    ]
+   },
+   {
+    "id": "hello.4",
+    "if": [
+     "long"
+    ]
+   }
+  ],
+  "how": [
+   {
+    "id": "how.1"
+   }
+  ],
+  "story": [
+   {
+    "id": "story.1"
+   },
+   {
+    "id": "story.2",
+    "if": [
+     "bond1"
+    ]
+   }
+  ],
+  "about:orochimaru": [
+   {
+    "id": "about_orochimaru.1",
+    "do": "cross"
+   }
+  ],
+  "about:kakashi": [
+   {
+    "id": "about_kakashi.1"
+   }
+  ],
+  "spar.no": [
+   {
+    "id": "spar.no.1"
+   }
+  ],
+  "words": [
+   {
+    "id": "words.1",
+    "do": "nod"
+   }
+  ],
+  "method.what": [
+   {
+    "id": "method.what.1",
+    "do": "point"
+   }
+  ],
+  "method.begin": [
+   {
+    "id": "method.begin.1"
+   }
+  ],
+  "method.tempt": [
+   {
+    "id": "method.tempt.1"
+   },
+   {
+    "id": "method.tempt.2"
+   }
+  ],
+  "method.won": [
+   {
+    "id": "method.won.1",
+    "do": "nod"
+   }
+  ],
+  "method.lost": [
+   {
+    "id": "method.lost.1",
+    "do": "slump"
+   }
+  ],
+  "gift": [
+   {
+    "id": "gift.1",
+    "do": "bow"
+   }
+  ],
+  "street": [
+   {
+    "id": "street.1"
+   }
+  ]
+ },
+ "asks": [
+  {
+   "id": "ask.1",
+   "do": "point",
+   "answers": [
+    {
+     "id": "1",
+     "bond": 2.0,
+     "set": "beetle=help"
+    },
+    {
+     "id": "2",
+     "bond": -1.0,
+     "set": "beetle=pass"
+    },
+    {
+     "id": "3",
+     "bond": 1.0,
+     "set": "beetle=ask"
+    }
+   ]
+  }
+ ]
+}

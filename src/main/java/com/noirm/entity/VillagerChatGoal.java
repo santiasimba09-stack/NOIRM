@@ -69,7 +69,7 @@ public class VillagerChatGoal extends Goal {
         ticks++;
         // Turns: the one who started speaks first, then they alternate every two seconds or so.
         if (ticks % 45 == 5 && (ticks / 45 % 2 == 0) == self.chatStarter()) {
-            self.sayLine(40);
+            self.sayLine();
         }
     }
 

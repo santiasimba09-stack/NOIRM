@@ -1,0 +1,22 @@
+tone = dry
+pitch = 1.0
+speed = 1.0
+seal = 瓦
+edge = 7A4A3A
+like = villager, anyone
+gift = max_health=1, damage_taken=-0.02
+method = {"kind": "chores", "chores": [["minecraft:brick", 16], ["minecraft:iron_nugget", 12], ["minecraft:honeycomb", 4]]}
+[meet]
+Careful, that tile is loose. That one too. They're all loose, that's how I hear visitors. Jun. Roofs. I've fallen off every one in this street. Twice. :: Cuidado, esa teja está suelta. Esa también. Todas lo están, así oigo a las visitas. Jun. Techos. Me he caído de todos los de esta calle. Dos veces.
+[chore.1]
+Sixteen bricks. Carry them along the roofs, not through the street. If you fall, fall like a sack: no opinions. :: Dieciséis ladrillos. Llévalos por los techos, no por la calle. Si te caes, cae como un saco: sin opiniones.
+[chore.2]
+Twelve iron nuggets, I'll make nails out of them. Jump down with them. Bend everything you have. :: Doce pepitas de hierro, haré clavos. Salta con ellas. Dobla todo lo que tengas.
+[chore.3]
+Four honeycombs against the leaks. The bees will object. Breathe out when they do. :: Cuatro panales contra las goteras. Las abejas se opondrán. Suelta el aire cuando lo hagan.
+[chore.thanks]
+{nod} You dropped off that roof and didn't make a sound. I was watching. :: Bajaste de ese techo sin hacer ruido. Te estaba mirando.
+[gift]
+{nod} They threw me off a castle once. Nine floors. I got up, walked back in by the door and asked for my hat. It's only falling. It hurts people who argue with it. Now it's in your bones too. :: Una vez me tiraron de un castillo. Nueve pisos. Me levanté, volví a entrar por la puerta y pedí mi sombrero. Solo es caer. Le duele a quien discute. Ahora tú también lo llevas en los huesos.
+[after]
+Nice weather up here. :: Buen tiempo aquí arriba.

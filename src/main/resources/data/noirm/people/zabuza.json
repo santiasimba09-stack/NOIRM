@@ -1,0 +1,211 @@
+{
+ "tone": "dark",
+ "pitch": 0.7,
+ "speed": 0.9,
+ "seal": "鬼",
+ "edge": "3E5560",
+ "like": [
+  "tone_dark",
+  "anyone"
+ ],
+ "words": {
+  "melee_damage": 0.1
+ },
+ "minutes": 8,
+ "field": {
+  "xp_taijutsu": 0.2,
+  "xp_speed": 0.2
+ },
+ "gift": {
+  "melee_damage": 0.03,
+  "perception": 0.1
+ },
+ "method": {
+  "kind": "blind",
+  "train": "speed"
+ },
+ "day": [
+  {
+   "from": 0,
+   "do": "sleep"
+  },
+  {
+   "from": 5000,
+   "do": "sit"
+  },
+  {
+   "from": 9000,
+   "do": "stand"
+  },
+  {
+   "from": 13000,
+   "do": "train"
+  },
+  {
+   "from": 20000,
+   "do": "stand"
+  }
+ ],
+ "topics": {
+  "meet": [
+   {
+    "id": "meet.1",
+    "do": "cross"
+   }
+  ],
+  "hello": [
+   {
+    "id": "hello.1"
+   },
+   {
+    "id": "hello.2",
+    "if": [
+     "dark"
+    ]
+   },
+   {
+    "id": "hello.3",
+    "if": [
+     "rain"
+    ]
+   },
+   {
+    "id": "hello.4",
+    "if": [
+     "snow"
+    ],
+    "do": "slump"
+   },
+   {
+    "id": "hello.5",
+    "if": [
+     "arm:executioner_blade"
+    ]
+   }
+  ],
+  "how": [
+   {
+    "id": "how.1"
+   }
+  ],
+  "bye": [
+   {
+    "id": "bye.1"
+   }
+  ],
+  "story": [
+   {
+    "id": "story.1"
+   },
+   {
+    "id": "story.2",
+    "do": "cross"
+   },
+   {
+    "id": "story.3",
+    "if": [
+     "bond1"
+    ],
+    "do": "slump"
+   },
+   {
+    "id": "story.4",
+    "if": [
+     "bond2"
+    ],
+    "do": "think"
+   }
+  ],
+  "news": [
+   {
+    "id": "news.1"
+   }
+  ],
+  "about:kakashi": [
+   {
+    "id": "about_kakashi.1"
+   }
+  ],
+  "about:garou": [
+   {
+    "id": "about_garou.1"
+   }
+  ],
+  "about:mist_swordsman": [
+   {
+    "id": "about_mist_swordsman.1"
+   }
+  ],
+  "spar": [
+   {
+    "id": "spar.1",
+    "do": "fist"
+   }
+  ],
+  "words": [
+   {
+    "id": "words.1",
+    "do": "point"
+   }
+  ],
+  "method.what": [
+   {
+    "id": "method.what.1",
+    "do": "point"
+   }
+  ],
+  "method.begin": [
+   {
+    "id": "method.begin.1"
+   }
+  ],
+  "method.won": [
+   {
+    "id": "method.won.1",
+    "do": "nod"
+   }
+  ],
+  "method.lost": [
+   {
+    "id": "method.lost.1",
+    "do": "shake"
+   }
+  ],
+  "gift": [
+   {
+    "id": "gift.1"
+   }
+  ],
+  "street": [
+   {
+    "id": "street.1"
+   },
+   {
+    "id": "street.2"
+   }
+  ]
+ },
+ "asks": [
+  {
+   "id": "ask.1",
+   "do": "cross",
+   "answers": [
+    {
+     "id": "1",
+     "bond": 2.0,
+     "set": "tool=friend"
+    },
+    {
+     "id": "2",
+     "bond": 0.0,
+     "set": "tool=tool"
+    },
+    {
+     "id": "3",
+     "bond": 1.0,
+     "set": "tool=none"
+    }
+   ]
+  }
+ ]
+}

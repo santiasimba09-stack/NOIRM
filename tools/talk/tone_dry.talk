@@ -1,0 +1,147 @@
+# People who find it all a little funny: Kakashi, Rensai, Amado, Suiryu, Shibi
+tone = dry
+
+[hello]
+(asleep) ...I was having a dream where nobody woke me up. :: ...Soñaba que nadie me despertaba.
+{wave} Oh. %s. :: Oh. %s.
+(again) Did you forget something? :: ¿Olvidaste algo?
+(long) I had almost given your spot to somebody else. :: Casi le doy tu lugar a otra persona.
+(hurt) You look terrible. I mean that as an observation. :: Tienes un aspecto terrible. Es solo una observación.
+(blood) I won't ask. :: No voy a preguntar.
+(hungry) Is that your stomach or an earthquake? :: ¿Es tu estómago o un terremoto?
+(dark) Normal people sleep now. So, hello. :: La gente normal duerme a esta hora. Así que hola.
+(rain) Lovely weather, if you are a frog. :: Un clima precioso, si eres una rana.
+(won) I hear congratulations are in order. :: Me dicen que hay que felicitarte.
+(lost) I hear it went less well than planned. :: Me dicen que no salió como lo planeaste.
+(clones) Which one of you is the real one? No, don't tell me. :: ¿Cuál de ustedes es el de verdad? No, no me digas.
+(weights) You do know you can take those off. :: Sabes que eso te lo puedes quitar, ¿no?
+[chat]
+{shrug} We can. I charge nothing for words. :: Podemos. Por las palabras no cobro.
+However short you like. :: Tan corto como quieras.
+{scratch} Hm. Nobody ever asks me that. Go on. :: Hm. Nunca me preguntan eso. Adelante.
+[how]
+{shrug} Can't complain. Nobody would listen. :: No me quejo. Nadie escucharía.
+I was having a very good silence. :: Estaba disfrutando de un silencio muy bueno.
+Older than this morning. :: Más viejo que esta mañana.
+[bye]
+{wave} See you. Or not. :: Nos vemos. O no.
+{wave} Try not to need me. :: Intenta no necesitarme.
+[teach]
+{think} I suppose I could. What exactly? :: Supongo que podría. ¿Qué, exactamente?
+[spar]
+{scratch} Do we have to? ...Fine. How? :: ¿Es necesario? ...Está bien. ¿Cómo?
+[spar.begin]
+Whenever you like. :: Cuando quieras.
+[spar.hurt]
+{shake} In your state that wouldn't be a spar, it would be paperwork. Heal first. :: En tu estado no sería un asalto, sería papeleo. Cúrate primero.
+[spar.won]
+{scratch} %1$s. You counted too, I suppose. :: %1$s. Supongo que tú también contabas.
+I let you win. ...I didn't, but let me have that. :: Te dejé ganar. ...No es cierto, pero déjame creerlo.
+[spar.lost]
+{shrug} %1$s to %2$s. In my favour, in case you lost count around four. :: %1$s a %2$s. A mi favor, por si perdiste la cuenta en el cuatro.
+Educational. For you. :: Educativo. Para ti.
+[untouched.won]
+{think} Interesting. I actually tried at the end. :: Interesante. Al final lo intenté de verdad.
+[untouched.lost]
+{shrug} 'Untouched' is a strict word. :: «Intacto» es una palabra estricta.
+[serious.won]
+{bow} Well. I'll need a minute. And a new plan. :: Bueno. Necesito un minuto. Y otro plan.
+[serious.lost]
+{help} You did say not to hold back. I have witnesses. :: Dijiste que no me contuviera. Tengo testigos.
+[test.won]
+{nod} You passed. Try not to look so surprised. :: Aprobaste. Intenta no poner esa cara de sorpresa.
+[test.lost]
+{shrug} No. But it was a more interesting no than most. :: No. Pero fue un no más interesante que la mayoría.
+[help]
+On your feet. The floor isn't a strategy. :: De pie. El suelo no es una estrategia.
+[catch]
+{open} We finished a moment ago. I'll wait while the news reaches your hands. :: Terminamos hace un momento. Espero a que la noticia te llegue a las manos.
+[punch]
+{shake} There are easier ways to start a conversation. :: Hay maneras más fáciles de empezar una conversación.
+[words]
+{think} Most fights are lost by the one who is thinking about the last one. So don't. :: La mayoría de las peleas las pierde quien sigue pensando en la anterior. Así que no lo hagas.
+{shoulder} You're better than you were. That's not a compliment, I keep notes. :: Eres mejor que antes. No es un cumplido, llevo notas.
+[gift]
+{nod} I don't do speeches. Here: the thing it took me longest to learn. Now it took you less. :: No doy discursos. Toma: lo que más tardé en aprender. A ti te costó menos.
+[eye.none]
+{think} You haven't fought anybody I know of, so this is me judging a book by its shoulders. :: No sé de nadie con quien hayas peleado, así que esto es juzgar un libro por sus hombros.
+[good.parry]
+{nod} %1$s parries. I'd call that showing off, if it hadn't worked. :: %1$s desvíos. Lo llamaría presumir, si no hubiera funcionado.
+[good.dodge]
+{nod} %1$s blows missed you. The cheapest defence there is. :: %1$s golpes te fallaron. La defensa más barata que existe.
+[good.guard]
+{nod} You guarded %1$s of %2$s. Somebody was paying attention. :: Te cubriste de %1$s de %2$s. Alguien estaba prestando atención.
+[good.sharp]
+{nod} %3$s%% of your blows land. I checked twice. :: Acierta el %3$s%% de tus golpes. Lo revisé dos veces.
+[good.counter]
+{nod} %1$s counters, all rather rude. I approve. :: %1$s contraataques, todos bastante groseros. Lo apruebo.
+[good.stands]
+{think} You won with almost nothing left. Inefficient, but memorable. :: Ganaste sin casi nada encima. Ineficiente, pero memorable.
+[good.calm]
+{nod} You breathe like somebody with a plan. :: Respiras como alguien con un plan.
+[good.heart]
+{shrug} You came back. People who come back get better. It's statistics. :: Volviste. Los que vuelven mejoran. Es estadística.
+[flaw.back]
+{point} Now the other thing. %1$s of %2$s blows hit you from behind. You do have a back. I can see it from here. :: Ahora, lo otro. %1$s de %2$s golpes te llegaron por detrás. Tienes espalda. La veo desde aquí.
+[flaw.left]
+{point} However. Left. %1$s of %2$s blows. You seem to believe it's somebody else's side. :: Sin embargo. Izquierda. %1$s de %2$s golpes. Pareces creer que ese lado es de otro.
+[flaw.right]
+{point} However. Right. %1$s of %2$s blows. You seem to believe it's somebody else's side. :: Sin embargo. Derecha. %1$s de %2$s golpes. Pareces creer que ese lado es de otro.
+[flaw.open]
+{shrug} However, %1$s of %2$s blows met no resistance at all. Arms go up, you know. They're made for it. :: Sin embargo, %1$s de %2$s golpes no encontraron ninguna resistencia. Los brazos suben, ¿sabes? Están hechos para eso.
+[flaw.broken]
+{shrug} However, you guard until it breaks. %1$s times in %2$s fights. A guard is a door, not a house. :: Sin embargo, te cubres hasta que se rompe. %1$s veces en %2$s peleas. Una guardia es una puerta, no una casa.
+[flaw.greedy]
+{shake} However: 'one more hit'. %1$s of %2$s blows caught you thinking exactly that. :: Sin embargo: «un golpe más». %1$s de %2$s te pillaron pensando justo eso.
+[flaw.casting]
+{scratch} However, people can see you making seals. They told me. With their fists, %1$s times. :: Sin embargo, la gente te ve hacer los sellos. Me lo contaron. Con los puños, %1$s veces.
+[flaw.breath]
+{shrug} However, %1$s of %2$s fights ended with you holding your knees. :: Sin embargo, %1$s de %2$s peleas terminaron contigo agarrándote las rodillas.
+[flaw.empty]
+{shrug} However, you spend chakra like it's somebody else's. Empty in %1$s of %2$s fights. :: Sin embargo, gastas chakra como si fuera de otro. Vacío en %1$s de %2$s peleas.
+[flaw.same]
+{think} However, %1$s of %2$s attacks began the same way. I've read books with more surprises. :: Sin embargo, %1$s de %2$s ataques empezaron igual. He leído libros con más sorpresas.
+[flaw.nojutsu]
+{think} However: %2$s fights, no jutsu. It's called ninjutsu, not nin-punching. :: Sin embargo: %2$s peleas, ningún jutsu. Se llama ninjutsu, no nin-puñetazos.
+[flaw.onlyjutsu]
+{think} However: %1$s jutsu, %2$s punches. One day someone will simply walk up to you. :: Sin embargo: %1$s jutsus, %2$s puñetazos. Un día alguien simplemente caminará hasta ti.
+[flaw.jutsuhits]
+{point} However, %1$s of %2$s hits were jutsu. They glow. They make noise. And still. :: Sin embargo, %1$s de %2$s golpes fueron jutsus. Brillan. Hacen ruido. Y aun así.
+[flaw.thrown]
+{point} However, %1$s of %2$s hits were thrown from far away. Consider not being there. :: Sin embargo, %1$s de %2$s golpes venían lanzados de lejos. Considera no estar ahí.
+[flaw.wild]
+{shrug} However, %1$s of %2$s swings hit nothing. I felt the breeze. :: Sin embargo, %1$s de %2$s ataques no dieron en nada. Sentí la brisa.
+[flaw.still]
+{point} However, you were standing still for %1$s of %2$s blows. Were you waiting for somebody? :: Sin embargo, estabas quieto en %1$s de %2$s golpes. ¿Esperabas a alguien?
+[flaw.legs]
+{point} Legs. Yours are decorative. :: Las piernas. Las tuyas son decorativas.
+[flaw.arms]
+{point} Arms. There should be more of them. I mean thicker, not extra. :: Los brazos. Faltan. Más gruesos, quiero decir, no más cantidad.
+[flaw.heart]
+{point} You have the constitution of a paper umbrella. :: Tienes la resistencia de una sombrilla de papel.
+[flaw.control]
+{think} Your chakra control is... let's call it generous. :: Tu control del chakra es... digamos generoso.
+[plan.begin]
+{nod} %1$s. I'll be here. Probably. :: %1$s. Aquí estaré. Probablemente.
+[plan.going]
+{shrug} %2$s of %3$s, %4$s days left. I'm not worried. Are you? :: %2$s de %3$s, quedan %4$s días. Yo no estoy preocupado. ¿Y tú?
+[plan.other]
+{shrug} You already have homework from %5$s: %2$s of %3$s. I won't get between you two. :: Ya tienes tarea de %5$s: %2$s de %3$s. No me voy a meter entre ustedes.
+[plan.late]
+{scratch} That was due a while ago. Shall we pretend I never said it? :: Eso era para hace rato. ¿Hacemos como que nunca lo dije?
+[plan.dropped]
+{shrug} One less thing to remember. :: Una cosa menos que recordar.
+[plan.refused]
+{shrug} The offer doesn't expire. You might. :: La oferta no caduca. Tú quizá sí.
+[plan.denied]
+{think} I can call %4$s as a witness. :: Puedo llamar a %4$s de testigo.
+[plan.done]
+{nod} You finished it. I had a speech ready for the other case. :: Lo terminaste. Tenía un discurso listo para el otro caso.
+[plan.done_other]
+{nod} So %s has you doing homework. And you did it. Remarkable. :: Así que %s te pone tarea. Y la hiciste. Admirable.
+[plan.better]
+{nod} From %1$s%% to %2$s%%. The numbers like you. :: Del %1$s%% al %2$s%%. A los números les caes bien.
+[plan.same]
+{think} %1$s%%, %2$s%%. Technically the same. Technically. :: %1$s%%, %2$s%%. Técnicamente igual. Técnicamente.
+[plan.worse]
+{scratch} From %1$s%% to %2$s%%. That's the wrong direction. Impressive, in its way. :: Del %1$s%% al %2$s%%. Esa es la dirección equivocada. Impresionante, a su modo.

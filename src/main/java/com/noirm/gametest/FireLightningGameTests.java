@@ -81,6 +81,28 @@ public final class FireLightningGameTests {
         });
     }
 
+    /** Casting something of your own makes your side's flames harmless to you, but not the fire an enemy put on you. */
+    @GameTest(template = "empty", batch = "noirm_burning_foe", timeoutTicks = 80)
+    public static void aCastDoesNotPutOutAnEnemysFire(GameTestHelper helper) {
+        floor(helper);
+        SparringNinja caster = ninja(helper, 0.5f, 0.5f, TestClans.FIRE);
+        SparringNinja enemy = ninja(helper, 2.5f, 2.5f, TestClans.PLAIN);
+        enemy.setInvulnerable(false);
+        com.noirm.jutsu.FriendlyZones.mark(enemy); // they cast a jutsu
+        com.noirm.combat.NinjaFire.ignite(caster, enemy, 6);
+        helper.runAfterDelay(30, () -> {
+            helper.assertTrue(enemy.getRemainingFireTicks() > 0 && enemy.getHealth() < enemy.getMaxHealth(), "still burning: " + enemy.getRemainingFireTicks() + ", " + enemy.getHealth());
+            enemy.clearFire();
+            enemy.setHealth(enemy.getMaxHealth());
+            com.noirm.combat.NinjaFire.ignite(enemy, enemy, 6); // their own flames
+        });
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(enemy.getHealth() == enemy.getMaxHealth() && enemy.getRemainingFireTicks() <= 0, "their own goes out: " + enemy.getRemainingFireTicks() + ", " + enemy.getHealth());
+            clearAround(helper);
+            helper.succeed();
+        });
+    }
+
     /** A huge wall of fire rolls over the enemy; the crew mate beside the caster is spared. */
     @GameTest(template = "empty", batch = "noirm_majestic_flame", timeoutTicks = 80)
     public static void majesticDestroyerFlameSweepsTheField(GameTestHelper helper) {

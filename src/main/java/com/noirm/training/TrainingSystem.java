@@ -136,6 +136,7 @@ public final class TrainingSystem {
     /** A NOIRM melee hit landed (possibly on a guard). */
     public static void onHitLanded(LivingEntity attacker, LivingEntity target, boolean heavy, boolean guarded) {
         if (attacker instanceof Player player && !player.level().isClientSide()) {
+            com.noirm.talk.FightEye.landed(player, target);
             float xp = (HIT_XP + (heavy ? HEAVY_HIT_BONUS : 0f)) * (guarded ? GUARDED_FACTOR : 1f);
             float teaches = opponentFactor(player, target, Stat.TAIJUTSU);
             com.noirm.weapon.Moveset armed = com.noirm.weapon.WeaponMoves.movesetOf(player);
@@ -169,6 +170,7 @@ public final class TrainingSystem {
     /** {@code defender} parried {@code attacker}. */
     public static void onParry(LivingEntity defender, Entity attacker) {
         if (defender instanceof Player player && !player.level().isClientSide()) {
+            com.noirm.talk.FightEye.answered(player, attacker, "parry");
             grant(player, Stat.TAIJUTSU, PARRY_XP * opponentFactor(player, attacker, Stat.TAIJUTSU)
                     * com.noirm.science.TrainingGear.blindMultiplier(player)); // a blindfold: you sense instead of see
             Skills.grant(player, Skills.Skill.PERCEPTION, 5f * opponent(player, attacker, Skills.Skill.PERCEPTION));
@@ -206,6 +208,7 @@ public final class TrainingSystem {
             return;
         }
         boolean known = attacker != null && attacker != player;
+        com.noirm.talk.FightEye.answered(player, attacker, "dodge");
         float blind = com.noirm.science.TrainingGear.blindMultiplier(player); // a blindfold doubles it
         if (perfect) {
             grant(player, Stat.SPEED, PERFECT_DODGE_XP * (known ? opponentFactor(player, attacker, Stat.SPEED) : 1f) * blind);
@@ -234,6 +237,7 @@ public final class TrainingSystem {
             return;
         }
         ShinobiCapability.get(player).ifPresent(d -> d.training().fight().jutsu(player));
+        com.noirm.talk.FightEye.cast(player);
         if ("flicker".equals(behavior)) {
             LivingEntity foe = KillXp.currentFoe(player);
             grant(player, Stat.SPEED, FLICKER_XP * (foe != null ? opponentFactor(player, foe, Stat.SPEED) : drillFactor(player, Stat.SPEED)));
@@ -282,6 +286,10 @@ public final class TrainingSystem {
         }
         Supplementary.tick(player, data);
         KillXp.tick(player, data);
+        com.noirm.talk.FightEye.tick(player, data);
+        if (player instanceof net.minecraft.server.level.ServerPlayer server && player.tickCount % 20 == 0) {
+            com.noirm.talk.Boosts.tick(server, data);
+        }
         applyMovementBonus(player, data.getSpeed());
         applyVitality(player, data.getVitality());
         applyReserves(data);

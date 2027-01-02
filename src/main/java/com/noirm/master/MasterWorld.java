@@ -160,7 +160,7 @@ public final class MasterWorld extends SavedData {
 
     /** Remembers a camp. A master with one camp to their name (Zabuza) moves to the new one. */
     public void addCamp(BlockPos fire, ResourceLocation master) {
-        if (MistCamp.ZABUZA.equals(master)) {
+        if (MistCamp.ZABUZA.equals(master) || MasterCamps.CAMPS.containsKey(master)) {
             camps.values().removeIf(master::equals);
         }
         camps.put(fire.immutable(), master);

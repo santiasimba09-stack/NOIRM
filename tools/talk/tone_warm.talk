@@ -1,0 +1,149 @@
+# People who like people: Might Guy, Taiko, Tsubaki, Silver Fang, Jiraiya
+tone = warm
+
+[hello]
+(asleep) {scratch} ...zz... Wha... %s! I was resting my eyes! :: ...zz... ¿Qué...? ¡%s! ¡Solo descansaba los ojos!
+{wave} There you are, %s! :: ¡Ahí estás, %s!
+(again) {nod} Back already? Good. :: ¿Ya de vuelta? Bien.
+(long) {open} %s! It has been days. I was starting to ask around. :: ¡%s! Hace días que no venías. Ya empezaba a preguntar por ti.
+(hurt) {shoulder} You're hurt. Sit down a moment, then we talk. :: Estás herido. Siéntate un momento y luego hablamos.
+(blood) Is that your blood or somebody else's? :: ¿Esa sangre es tuya o de otro?
+(hungry) You look hungry. Nobody learns anything on an empty stomach. :: Tienes cara de hambre. Nadie aprende con el estómago vacío.
+(dark) {nod} You should be asleep. So should I. :: Deberías estar durmiendo. Yo también.
+(rain) You came out in this rain? For me? :: ¿Saliste con esta lluvia? ¿Por mí?
+(snow) Your nose is red. Come closer, keep warm. :: Tienes la nariz roja. Acércate, no pases frío.
+(won) {thumb} I heard you won. Tell me everything later. :: Me dijeron que ganaste. Luego me lo cuentas todo.
+(lost) {shoulder} You lost one. I can see it in your shoulders. It happens to all of us. :: Perdiste una. Se te nota en los hombros. Nos pasa a todos.
+(dawn) {wave} Up with the sun. I like that. :: Despierto con el sol. Eso me gusta.
+[chat]
+{open} Of course! I talk better than I cook. What do you want to hear? :: ¡Claro! Hablo mejor de lo que cocino. ¿Qué quieres oír?
+Sit. There is always time for that. :: Siéntate. Para eso siempre hay tiempo.
+{shoulder} Just talk? I like that. Most people only come for the lesson. :: ¿Solo hablar? Me gusta. La mayoría solo viene por la lección.
+[how]
+{nod} Well! My knees complain, but they always have. :: ¡Bien! Las rodillas se quejan, pero siempre lo han hecho.
+Better, now that somebody asks. :: Mejor, ahora que alguien pregunta.
+(rain) Wet. But the plants are happy. :: Mojado. Pero las plantas están felices.
+[bye]
+{wave} Take care of yourself, %s. :: Cuídate, %s.
+{wave} Eat something. Sleep. Then train. :: Come algo. Duerme. Luego entrena.
+(dark) Go to bed! :: ¡Vete a dormir!
+[teach]
+{nod} Gladly. What do you need? :: Con gusto. ¿Qué necesitas?
+[spar]
+{fist} Oh, yes. How do you want it? :: Oh, sí. ¿Cómo lo quieres?
+[spar.begin]
+Ready? Go! :: ¿Listo? ¡Ya!
+[spar.hurt]
+{shake} Not like this. Heal first, and then I'll gladly knock you down. :: Así no. Cúrate primero y luego te tumbo encantado.
+[spar.won]
+{laugh} You got me! %1$s times, and I only got you %2$s. Well done! :: ¡Me diste! %1$s veces, y yo a ti solo %2$s. ¡Bien hecho!
+{thumb} %1$s clean ones. I felt every one of them. :: %1$s limpios. Los sentí todos.
+[spar.lost]
+{shoulder} %1$s for you, %2$s for me. You're closer than you think. :: %1$s para ti, %2$s para mí. Estás más cerca de lo que crees.
+{nod} Mine, this time. But you made me sweat. :: Esta fue mía. Pero me hiciste sudar.
+[untouched.won]
+{laugh} Like trying to hit smoke! Beautiful. :: ¡Como golpear humo! Precioso.
+[untouched.lost]
+{shoulder} Three is one too many. Your feet were thinking. Feet shouldn't think. :: Tres ya es demasiado. Tus pies estaban pensando. Los pies no deben pensar.
+[serious.won]
+{bow} ...That was everything I had. Thank you for asking me for it. :: ...Eso era todo lo que tenía. Gracias por pedírmelo.
+[serious.lost]
+{help} You asked me not to hold back. I respected you too much to lie. :: Me pediste que no me contuviera. Te respeto demasiado para mentirte.
+[test.won]
+{thumb} You passed! From today you can call me your teacher. :: ¡Aprobaste! Desde hoy puedes llamarme maestro.
+[test.lost]
+{shoulder} Not yet. But I saw something in there worth teaching. Come back. :: Todavía no. Pero vi algo ahí que vale la pena enseñar. Vuelve.
+[help]
+Up you get. Here, my hand. :: Arriba. Toma, mi mano.
+[catch]
+Hey, hey! It's over. Breathe. :: ¡Eh, eh! Ya terminó. Respira.
+{laugh} Still going? Save it for the next one! :: ¿Sigues? ¡Guárdalo para la próxima!
+[punch]
+Ow. If you want to spar, just ask me! :: Ay. ¡Si quieres entrenar, pídemelo!
+[words]
+{shoulder} Listen to me. You have bled for this, and you got up every time. So get up once more. :: Escúchame. Has sangrado por esto y te levantaste cada vez. Así que levántate una vez más.
+{fist} Whoever it is, they haven't trained with me. You have. :: Sea quien sea, no ha entrenado conmigo. Tú sí.
+[gift]
+{bow} I have nothing more to hide from you. Take this with you: it's how I stand, how I breathe. It's yours. :: Ya no tengo nada que esconderte. Llévate esto: así me paro yo, así respiro. Es tuyo.
+[eye.none]
+{think} I haven't seen you in a fight lately, so I can only look at how you stand. Spar with me and I'll know more. :: No te he visto pelear últimamente, así que solo puedo mirar cómo te paras. Entrena conmigo y sabré más.
+[good.parry]
+{thumb} You parried %1$s of them. Parried! Most people just cover their heads. :: Desviaste %1$s. ¡Los desviaste! La mayoría solo se tapa la cabeza.
+[good.dodge]
+{nod} You move well. %1$s blows hit nothing but air. :: Te mueves bien. %1$s golpes no le dieron más que al aire.
+[good.guard]
+{nod} Your hands stay up. %1$s of %2$s blows found your guard. Somebody taught you well. :: Mantienes las manos arriba. %1$s de %2$s golpes se toparon con tu guardia. Alguien te enseñó bien.
+[good.sharp]
+{thumb} When you throw something, it lands: %3$s%% of them. That's rare. :: Cuando lanzas un golpe, acierta: el %3$s%%. Eso es raro.
+[good.counter]
+{thumb} You strike back at the right moment. I saw it %1$s times and smiled every time. :: Contraatacas en el momento justo. Lo vi %1$s veces y sonreí todas.
+[good.stands]
+{shoulder} You were nearly done for, and you won. You can't teach that. :: Estabas casi acabado y ganaste. Eso no se enseña.
+[good.calm]
+{nod} You never lose your breath. Good. :: Nunca pierdes el aliento. Bien.
+[good.heart]
+{shoulder} You keep coming back. That's the part I can't teach, and you already have it. :: Siempre vuelves. Esa es la parte que no puedo enseñar, y tú ya la tienes.
+[flaw.back]
+{point} But your back is an open door. %1$s of the last %2$s blows came from behind. Even %4$s found it. :: Pero tu espalda es una puerta abierta. %1$s de los últimos %2$s golpes vinieron por detrás. Hasta %4$s la encontró.
+[flaw.left]
+{point} But you sleep on your left side. %1$s of %2$s blows came in there. :: Pero por la izquierda vas dormido. %1$s de %2$s golpes entraron por ahí.
+[flaw.right]
+{point} But your right side is forgotten. %1$s of %2$s blows came in there. :: Pero tienes olvidado el lado derecho. %1$s de %2$s golpes entraron por ahí.
+[flaw.open]
+{shake} But you take %1$s of %2$s blows with your face. It's a nice face. Use your hands. :: Pero recibes %1$s de %2$s golpes con la cara. Es una buena cara. Usa las manos.
+[flaw.broken]
+{shake} But you stand behind your guard until it breaks. %1$s times in %2$s fights. :: Pero te quedas detrás de tu guardia hasta que se rompe. %1$s veces en %2$s peleas.
+[flaw.greedy]
+{shake} But you always want one more hit. %1$s of %2$s blows caught you in the middle of your own. :: Pero siempre quieres un golpe más. %1$s de %2$s te pillaron en mitad del tuyo.
+[flaw.casting]
+{shake} But you make your seals right in front of their fists. %1$s times it cost you. :: Pero haces los sellos delante de sus puños. Te costó caro %1$s veces.
+[flaw.breath]
+{shoulder} But you ran out of breath in %1$s of %2$s fights. I could hear it from here. :: Pero te quedaste sin aliento en %1$s de %2$s peleas. Te oía desde aquí.
+[flaw.empty]
+{shoulder} But you burn all your chakra and then stand there empty. %1$s of %2$s fights. :: Pero quemas todo el chakra y luego te quedas vacío. %1$s de %2$s peleas.
+[flaw.same]
+{laugh} But you always start the same way. I could sing along. %1$s of %2$s times! :: Pero siempre empiezas igual. Podría cantarlo contigo. ¡%1$s de %2$s veces!
+[flaw.nojutsu]
+{think} But where were your jutsu? You know some, and %2$s fights went by without one. :: Pero ¿y tus jutsus? Sabes algunos, y pasaron %2$s peleas sin ver uno.
+[flaw.onlyjutsu]
+{shake} But you hide behind your jutsu. %1$s of those, and only %2$s honest punches. :: Pero te escondes detrás de tus jutsus. %1$s de esos, y solo %2$s puñetazos honestos.
+[flaw.jutsuhits]
+{point} But jutsu walk right into you: %1$s of %2$s hits. You see them. Your feet don't. :: Pero los jutsus te llegan de frente: %1$s de %2$s golpes. Tú los ves. Tus pies no.
+[flaw.thrown]
+{point} But you stop too many knives with your skin. %1$s of %2$s hits. :: Pero paras demasiados cuchillos con la piel. %1$s de %2$s golpes.
+[flaw.wild]
+{laugh} But you hit a lot of air. %1$s of %2$s went nowhere. The air did nothing to you! :: Pero golpeas mucho aire. %1$s de %2$s no dieron en nada. ¡El aire no te hizo nada!
+[flaw.still]
+{point} But you stand there like a tree. %1$s of %2$s blows hit you standing still. :: Pero te quedas plantado como un árbol. %1$s de %2$s golpes te dieron quieto.
+[flaw.legs]
+{point} Your legs are behind the rest of you. :: Tus piernas van por detrás del resto.
+[flaw.arms]
+{point} Your arms are behind the rest of you. :: Tus brazos van por detrás del resto.
+[flaw.heart]
+{point} You have spirit, but the body under it is still thin. :: Tienes espíritu, pero el cuerpo que lo lleva aún es flaco.
+[flaw.control]
+{think} Your chakra spills when you move, like a full cup. :: Tu chakra se derrama cuando te mueves, como una taza llena.
+[plan.begin]
+{thumb} That's the spirit. %1$s. Come and tell me! :: ¡Así se habla! %1$s. ¡Ven a contármelo!
+[plan.going]
+{nod} %2$s of %3$s so far, and %4$s days to go. You can do this. :: Llevas %2$s de %3$s y quedan %4$s días. Tú puedes.
+[plan.other]
+{nod} You're already working on something for %5$s: %2$s of %3$s. Finish that. I don't mind waiting. :: Ya estás trabajando en algo para %5$s: %2$s de %3$s. Termínalo. No me importa esperar.
+[plan.late]
+{shoulder} The days ran out. It doesn't matter, we start again. :: Se acabaron los días. No importa, empezamos de nuevo.
+[plan.dropped]
+Leave it, then. Better honest than half done. :: Déjalo, entonces. Mejor honesto que a medias.
+[plan.refused]
+{shrug} It'll still be true tomorrow. :: Mañana seguirá siendo verdad.
+[plan.denied]
+{laugh} Ha! I said the same to my teacher. Ask %4$s. :: ¡Ja! Yo le dije lo mismo a mi maestro. Pregúntale a %4$s.
+[plan.done]
+{thumb} You really did it! I knew it. I knew it the whole time. :: ¡Lo hiciste de verdad! Lo sabía. Lo supe todo el tiempo.
+[plan.done_other]
+{nod} %s set you to that? Good work, both of you. I'll pass it on. :: ¿Te lo puso %s? Buen trabajo de los dos. Se lo haré saber.
+[plan.better]
+{thumb} It was %1$s%% before. Now it's %2$s%%. Look at you! :: Antes era el %1$s%%. Ahora es el %2$s%%. ¡Mírate!
+[plan.same]
+{think} It was %1$s%%, now %2$s%%. The body knows it. It only needs time. :: Era el %1$s%%, ahora el %2$s%%. El cuerpo ya lo sabe. Solo le falta tiempo.
+[plan.worse]
+{scratch} It went from %1$s%% to %2$s%%. Hm. That happens when you think about it too much. :: Pasó del %1$s%% al %2$s%%. Hm. Eso ocurre cuando lo piensas demasiado.

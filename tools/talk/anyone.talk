@@ -1,0 +1,122 @@
+# What anybody would say when they have nothing of their own. Cures are here: they have to be clear.
+tone = plain
+
+[cure.back]
+{point} Turn with the fight. Ten times, answer a blow that comes from behind: guard it, slip it, whatever you like. You have %2$s days. :: Gira con la pelea. Diez veces, responde a un golpe que venga por la espalda: cúbrete, deslízate, lo que quieras. Tienes %2$s días.
+[cure.left]
+{point} Fight with your left foot forward for a while. Answer %1$s blows from that side within %2$s days. :: Pelea un tiempo con el pie izquierdo adelante. Responde a %1$s golpes por ese lado en %2$s días.
+[cure.right]
+{point} Fight with your right foot forward for a while. Answer %1$s blows from that side within %2$s days. :: Pelea un tiempo con el pie derecho adelante. Responde a %1$s golpes por ese lado en %2$s días.
+[cure.open]
+{fist} Your hands go up before your feet go forward. Guard, parry or dodge %1$s blows in %2$s days. :: Primero suben las manos y luego avanzan los pies. Cúbrete, desvía o esquiva %1$s golpes en %2$s días.
+[cure.broken]
+{shake} A wall that only stands there falls. Move out of %1$s blows, or parry them. Don't just hold your guard. %2$s days. :: Un muro que solo aguanta se cae. Sal de %1$s golpes o desvíalos. No te limites a cubrirte. %2$s días.
+[cure.greedy]
+{point} Wait. Let them come, answer, and then strike. Do that %1$s times in %2$s days. :: Espera. Deja que vengan, responde y entonces golpea. Hazlo %1$s veces en %2$s días.
+[cure.casting]
+{think} Make room before you make seals. Cast %1$s jutsu in a fight without being touched. %2$s days. :: Haz espacio antes de hacer sellos. Lanza %1$s jutsus en pelea sin que te toquen. %2$s días.
+[cure.breath]
+Run. There is no secret to it. %1$s blocks in %2$s days, and not all at once. :: Corre. No hay ningún secreto. %1$s bloques en %2$s días, y no todos de golpe.
+[cure.empty]
+{think} Sit down. Read, meditate, keep a leaf on your forehead. %1$s seconds of that in %2$s days and the well gets deeper. :: Siéntate. Lee, medita, mantén una hoja en la frente. %1$s segundos en %2$s días y el pozo se hace más hondo.
+[cure.same]
+{point} Never start twice the same way. Do that for %1$s attacks in %2$s days. :: Nunca empieces dos veces igual. Hazlo durante %1$s ataques en %2$s días.
+[cure.nojutsu]
+{open} You know jutsu. Use them where it counts: %1$s in real fights, in %2$s days. :: Sabes jutsus. Úsalos donde importa: %1$s en peleas de verdad, en %2$s días.
+[cure.onlyjutsu]
+{fist} Put the scrolls away for a bit. Land %1$s blows with your own body in %2$s days. :: Guarda los pergaminos un rato. Acierta %1$s golpes con tu propio cuerpo en %2$s días.
+[cure.jutsuhits]
+{point} You can't guard a fireball with your elbows. Dodge %1$s blows in %2$s days; your feet have to learn it first. :: No puedes parar una bola de fuego con los codos. Esquiva %1$s golpes en %2$s días; los pies lo aprenden primero.
+[cure.thrown]
+{point} Watch the hand, not the knife. Dodge %1$s blows in %2$s days. :: Mira la mano, no el cuchillo. Esquiva %1$s golpes en %2$s días.
+[cure.wild]
+{think} Slower. Three blows that land, one after the other. Do it %1$s times in %2$s days. :: Más despacio. Tres golpes que acierten, uno tras otro. Hazlo %1$s veces en %2$s días.
+[cure.still]
+{point} Your feet are asleep. Move %1$s blocks while you fight, in %2$s days. :: Tienes los pies dormidos. Muévete %1$s bloques mientras peleas, en %2$s días.
+[cure.legs]
+Run %1$s blocks in %2$s days. Uphill, if you can find a hill. :: Corre %1$s bloques en %2$s días. Cuesta arriba, si encuentras una cuesta.
+[cure.arms]
+{fist} Push-ups. %1$s of them in %2$s days. The ground won't mind. :: Flexiones. %1$s en %2$s días. Al suelo no le importa.
+[cure.heart]
+Squats. %1$s in %2$s days. A body that stands up again every time is hard to beat. :: Sentadillas. %1$s en %2$s días. Un cuerpo que siempre se vuelve a levantar es difícil de vencer.
+[cure.control]
+{think} Sit still, read, keep a leaf on your forehead: %1$s seconds in %2$s days. :: Quédate quieto, lee, mantén una hoja en la frente: %1$s segundos en %2$s días.
+
+[busy]
+Not now. I'm in the middle of something. :: Ahora no. Estoy en medio de algo.
+[cut]
+Let me finish next time. But go on. :: La próxima vez déjame terminar. Pero sigue.
+I wasn't done. Never mind. :: No había terminado. Da igual.
+[no]
+{shake} Not yet. :: Todavía no.
+[story.later]
+Ask me again when we know each other better. :: Pregúntame otra vez cuando nos conozcamos mejor.
+[story.end]
+You know all of it now. There is no more of me. :: Ya lo sabes todo. No hay más de mí.
+[pupils]
+You'll see them around here. Don't go easy on them. :: Los verás por aquí. No seas blando con ellos.
+[news]
+It has been quiet. I don't trust quiet. :: Ha estado tranquilo. No me fío de lo tranquilo.
+(rain) Only the rain. :: Solo la lluvia.
+People talk. Most of it is about you, lately. :: La gente habla. Últimamente, casi todo es sobre ti.
+[method.tomorrow]
+Not twice in one day. Your body has to sleep on it. Come back tomorrow. :: Dos veces en un día no. El cuerpo tiene que dormirlo. Vuelve mañana.
+[method.again]
+{nod} Again, then. A little harder than last time. :: Otra vez, entonces. Un poco más difícil que la última.
+[method.all]
+{nod} You have nothing left to learn from this. But we can do it for the joy of it. :: Ya no te queda nada por aprender de esto. Pero podemos hacerlo por gusto.
+[method.refused]
+{shrug} As you like. :: Como quieras.
+[method.won]
+{nod} Yes. That was it. :: Sí. Eso era.
+[method.lost]
+{shake} Not today. Sleep, eat, and come back. :: Hoy no. Duerme, come y vuelve.
+[method.begin]
+Go! :: ¡Ya!
+[method.tempt]
+%s. Behind you. :: %s. Detrás de ti.
+What was that? :: ¿Qué fue eso?
+You have something on your face. :: Tienes algo en la cara.
+[method.hunt]
+Here I come! :: ¡Allá voy!
+[method.caught]
+I saw that! :: ¡Te vi!
+[hello.plandone]
+{nod} I can see it from here. You did it. :: Se te nota desde aquí. Lo hiciste.
+[test.begin]
+Come! :: ¡Ven!
+[real]
+{shake} Listen to me first. If we do this, I won't stop when you fall. Are you sure? :: Escúchame primero. Si hacemos esto, no pararé cuando caigas. ¿Seguro?
+[real.no]
+Good. I would have hated it. :: Bien. Lo habría odiado.
+[hello]
+Hello, %s. :: Hola, %s.
+[how]
+{shrug} Well enough. :: Bastante bien.
+[bye]
+{nod} Until next time. :: Hasta la próxima.
+[teach]
+{nod} What would you like to learn? :: ¿Qué te gustaría aprender?
+[street]
+Nice day. :: Lindo día.
+[learn.tomorrow]
+Practise what I showed you first. Come back in a few days. :: Practica primero lo que te enseñé. Vuelve en unos días.
+[learn.done]
+{nod} That's it. Now you know what I know. :: Eso es. Ahora sabes lo que yo sé.
+[spar.hurt]
+{shake} You're hurt. Another time. :: Estás herido. En otra ocasión.
+[spar.won]
+{nod} You won. Well fought. :: Ganaste. Buena pelea.
+[spar.lost]
+{help} That one was mine. Good fight. :: Esa fue mía. Buena pelea.
+[spar.begin]
+Let's go! :: ¡Vamos!
+[wake]
+{scratch} ...Hm? I wasn't asleep. :: ...¿Hm? No estaba dormido.
+[jutsu.shown]
+{nod} Watch my hands. Again, slower. ...There. It's yours. Don't burn anything down. :: Mira mis manos. Otra vez, más despacio. ...Ahí está. Es tuyo. No quemes nada.
+{point} You beat me, so you've earned it. Feel where it starts: not in the hands, in the belly. :: Me ganaste, así que te lo mereces. Siente dónde empieza: no en las manos, en el vientre.
+[chore.thanks]
+Thank you. :: Gracias.
+[after]
+Good to see you. :: Qué bueno verte.

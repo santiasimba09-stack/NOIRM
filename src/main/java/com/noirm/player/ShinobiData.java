@@ -88,10 +88,16 @@ public final class ShinobiData {
     private final com.noirm.pills.PillData pills = new com.noirm.pills.PillData();
     /** Foreign blood: implanted clans, rejection, Hashirama cells (docs/WAVE_DNA.md). */
     private final com.noirm.dna.DnaData dna = new com.noirm.dna.DnaData();
+    /** What people remember of you, the plan they gave you, how your last fights went ({@code talk.*}; the server's only). */
+    private final com.noirm.talk.TalkData talk = new com.noirm.talk.TalkData();
     /** Your crew mates (ninjas who joined you), by UUID. */
     private final java.util.List<java.util.UUID> crew = new java.util.ArrayList<>();
     /** Personal talents (rolled per character) and perk bookkeeping (docs/TRAITS.md). */
     private final com.noirm.traits.TalentData talents = new com.noirm.traits.TalentData();
+
+    public com.noirm.talk.TalkData talk() {
+        return talk;
+    }
 
     public com.noirm.traits.TalentData talents() {
         return talents;
@@ -576,6 +582,7 @@ public final class ShinobiData {
         tag.put("Summons", summons.save());
         tag.put("BodyWater", bodyWater.save());
         tag.put("Dna", dna.save());
+        tag.put("Talk", talk.save());
         return tag;
     }
 
@@ -632,6 +639,7 @@ public final class ShinobiData {
         summons.load(tag.getCompound("Summons"));
         bodyWater.load(tag.getCompound("BodyWater"));
         dna.load(tag.getCompound("Dna"));
+        talk.load(tag.getCompound("Talk"));
         staminaRegenDelay = 0;
         dirty = true;
         powersDirty = true;

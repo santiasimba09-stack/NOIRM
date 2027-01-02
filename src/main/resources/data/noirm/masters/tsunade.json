@@ -1,0 +1,109 @@
+{
+  "_comment": "Tsunade (docs/masters/tsunade.md, docs/WAVE_MASTERS_PEOPLE.md): her test is dice (master/DiceBet), her home a tent on the plains (master/MasterCamps).",
+  "name": "master.noirm.tsunade",
+  "greeting": "master.noirm.tsunade.greeting",
+  "style": "noirm:strong_fist",
+  "look": "slug_princess:1",
+  "wear": "kimono_top#b9bec6#f4eee6#2b3550 haori#2f7a4f#e9e4d8#c03028%0:c03028 pants_ninja#2b3550 obi#2b3550 geta necklace_gem",
+  "stats": {
+    "speed": 50,
+    "taijutsu": 95,
+    "vitality": 90
+  },
+  "trial": "dice",
+  "test": {
+    "hits": 0,
+    "posture_breaks": 0,
+    "seconds": 120
+  },
+  "grants_style": false,
+  "natures": [
+    "water",
+    "earth",
+    "yang"
+  ],
+  "lessons": [
+    {
+      "id": "where_it_hurts",
+      "jutsu": "noirm:medical/poison_extraction",
+      "ryo": 150,
+      "trial": [
+        {
+          "type": "errand",
+          "item": "minecraft:fermented_spider_eye",
+          "count": 3
+        },
+        {
+          "type": "drill",
+          "event": "leaf",
+          "amount": 60
+        }
+      ]
+    },
+    {
+      "id": "chakra_strength",
+      "perk": "chakra_strength",
+      "after": [
+        "where_it_hurts"
+      ],
+      "ryo": 400,
+      "trial": [
+        {
+          "type": "drill",
+          "event": "water_walk",
+          "amount": 90
+        },
+        {
+          "type": "drill",
+          "event": "still",
+          "amount": 60
+        },
+        {
+          "type": "spar"
+        }
+      ]
+    },
+    {
+      "id": "healing_field",
+      "jutsu": "noirm:medical/healing_field",
+      "after": [
+        "where_it_hurts"
+      ],
+      "ryo": 400,
+      "trial": [
+        {
+          "type": "errand",
+          "item": "minecraft:glistering_melon_slice",
+          "count": 4
+        },
+        {
+          "type": "wait",
+          "days": 1
+        }
+      ]
+    },
+    {
+      "id": "hundred_healings",
+      "jutsu": "noirm:medical/hundred_healings",
+      "after": [
+        "chakra_strength",
+        "healing_field"
+      ],
+      "ryo": 1200,
+      "trial": [
+        {
+          "type": "drill",
+          "event": "leaf",
+          "amount": 150
+        },
+        {
+          "type": "wait",
+          "days": 2
+        },
+        {
+          "type": "spar"
+        }
+      ]
+    }
+  ]
+}

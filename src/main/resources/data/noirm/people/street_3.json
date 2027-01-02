@@ -1,0 +1,8 @@
+{
+ "gift": {
+  "resolve": 0.08,
+  "max_health": 2.0,
+  "perception": 0.05
+ },
+ "topics": {}
+}

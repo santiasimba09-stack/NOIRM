@@ -1,0 +1,19 @@
+# Grown ninjas of a village or a clan
+tone = dry
+pitch = 0.98
+speed = 1.0
+seal = 忍
+edge = 4A4F66
+like = tone_dry, anyone
+[meet]
+{nod} I've seen you around. You walk quieter than most visitors. What is it? :: Te he visto por aquí. Caminas con menos ruido que la mayoría de los visitantes. ¿Qué pasa?
+[how]
+Between missions. It's the worst part. :: Entre misiones. Es la peor parte.
+[learn.ask]
+{think} One thing, then. When you've won, wait three breaths before you turn around. I've lost two friends to the third breath. :: Una cosa, entonces. Cuando hayas ganado, espera tres respiraciones antes de darte la vuelta. Perdí a dos amigos en la tercera.
+{point} Pick the heaviest one and fight him LAST. Everybody does it the other way around and gets tired. :: Elige al más fuerte y pelea con él AL FINAL. Todos lo hacen al revés y se cansan.
+{nod} Spend chakra like money on market day: know what you came for. :: Gasta el chakra como dinero en día de mercado: sabiendo a qué viniste.
+[news]
+Borders are nervous. When borders are nervous, prices go up, and then somebody like me gets hired. :: Las fronteras están nerviosas. Cuando pasa eso, suben los precios y luego contratan a alguien como yo.
+[street]
+Hm. :: Hm.

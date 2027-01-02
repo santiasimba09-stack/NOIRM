@@ -1,0 +1,71 @@
+{
+ "tone": "dry",
+ "pitch": 1.0,
+ "speed": 1.0,
+ "seal": "瓦",
+ "edge": "7A4A3A",
+ "like": [
+  "villager",
+  "anyone"
+ ],
+ "gift": {
+  "max_health": 1.0,
+  "damage_taken": -0.02
+ },
+ "method": {
+  "kind": "chores",
+  "chores": [
+   [
+    "minecraft:brick",
+    16
+   ],
+   [
+    "minecraft:iron_nugget",
+    12
+   ],
+   [
+    "minecraft:honeycomb",
+    4
+   ]
+  ]
+ },
+ "topics": {
+  "meet": [
+   {
+    "id": "meet.1"
+   }
+  ],
+  "chore.1": [
+   {
+    "id": "chore.1.1"
+   }
+  ],
+  "chore.2": [
+   {
+    "id": "chore.2.1"
+   }
+  ],
+  "chore.3": [
+   {
+    "id": "chore.3.1"
+   }
+  ],
+  "chore.thanks": [
+   {
+    "id": "chore.thanks.1",
+    "do": "nod"
+   }
+  ],
+  "gift": [
+   {
+    "id": "gift.1",
+    "do": "nod"
+   }
+  ],
+  "after": [
+   {
+    "id": "after.1"
+   }
+  ]
+ }
+}

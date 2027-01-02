@@ -1,0 +1,314 @@
+{
+ "tone": "hard",
+ "pitch": 1.02,
+ "speed": 1.15,
+ "seal": "狼",
+ "edge": "8A2F2F",
+ "like": [
+  "tone_hard",
+  "anyone"
+ ],
+ "words": {
+  "melee_damage": 0.08,
+  "resolve": 0.3
+ },
+ "minutes": 8,
+ "field": {
+  "xp_taijutsu": 0.25,
+  "xp_vitality": 0.15
+ },
+ "gift": {
+  "melee_damage": 0.04,
+  "resolve": 0.1
+ },
+ "method": {
+  "kind": "hide",
+  "train": "speed"
+ },
+ "day": [
+  {
+   "from": 0,
+   "do": "sleep"
+  },
+  {
+   "from": 4000,
+   "do": "train"
+  },
+  {
+   "from": 9000,
+   "do": "walk"
+  },
+  {
+   "from": 12500,
+   "do": "train"
+  },
+  {
+   "from": 17000,
+   "do": "stand"
+  },
+  {
+   "from": 20000,
+   "do": "sleep"
+  }
+ ],
+ "topics": {
+  "meet": [
+   {
+    "id": "meet.1",
+    "do": "cross"
+   }
+  ],
+  "hello": [
+   {
+    "id": "hello.1",
+    "do": "cross"
+   },
+   {
+    "id": "hello.2",
+    "if": [
+     "lost"
+    ],
+    "do": "point"
+   },
+   {
+    "id": "hello.3",
+    "if": [
+     "won"
+    ],
+    "do": "nod"
+   },
+   {
+    "id": "hello.4",
+    "if": [
+     "hungry"
+    ]
+   },
+   {
+    "id": "hello.5",
+    "if": [
+     "knows:silver_fang"
+    ],
+    "do": "cross"
+   },
+   {
+    "id": "hello.6",
+    "if": [
+     "rain"
+    ]
+   },
+   {
+    "id": "hello.7",
+    "if": [
+     "hurt"
+    ],
+    "do": "laugh"
+   }
+  ],
+  "how": [
+   {
+    "id": "how.1"
+   },
+   {
+    "id": "how.2",
+    "do": "shrug"
+   }
+  ],
+  "bye": [
+   {
+    "id": "bye.1",
+    "do": "nod"
+   }
+  ],
+  "story": [
+   {
+    "id": "story.1",
+    "do": "cross"
+   },
+   {
+    "id": "story.2",
+    "do": "fist"
+   },
+   {
+    "id": "story.3",
+    "if": [
+     "bond1"
+    ],
+    "do": "slump"
+   },
+   {
+    "id": "story.4",
+    "if": [
+     "bond2"
+    ],
+    "do": "think"
+   },
+   {
+    "id": "story.5",
+    "if": [
+     "bond3"
+    ],
+    "do": "cross"
+   }
+  ],
+  "news": [
+   {
+    "id": "news.1"
+   }
+  ],
+  "about:silver_fang": [
+   {
+    "id": "about_silver_fang.1",
+    "do": "cross"
+   }
+  ],
+  "about:suiryu": [
+   {
+    "id": "about_suiryu.1",
+    "do": "laugh"
+   }
+  ],
+  "about:might_guy": [
+   {
+    "id": "about_might_guy.1",
+    "do": "shrug"
+   }
+  ],
+  "about:zabuza": [
+   {
+    "id": "about_zabuza.1",
+    "do": "nod"
+   }
+  ],
+  "teach": [
+   {
+    "id": "teach.1",
+    "do": "cross"
+   }
+  ],
+  "spar": [
+   {
+    "id": "spar.1",
+    "do": "fist"
+   }
+  ],
+  "spar.begin": [
+   {
+    "id": "spar.begin.1"
+   }
+  ],
+  "spar.won": [
+   {
+    "id": "spar.won.1",
+    "do": "laugh"
+   }
+  ],
+  "spar.lost": [
+   {
+    "id": "spar.lost.1",
+    "do": "cross"
+   }
+  ],
+  "words": [
+   {
+    "id": "words.1",
+    "do": "point"
+   }
+  ],
+  "method.what": [
+   {
+    "id": "method.what.1",
+    "do": "point"
+   }
+  ],
+  "method.begin": [
+   {
+    "id": "method.begin.1"
+   }
+  ],
+  "method.hunt": [
+   {
+    "id": "method.hunt.1"
+   },
+   {
+    "id": "method.hunt.2"
+   }
+  ],
+  "method.won": [
+   {
+    "id": "method.won.1",
+    "do": "nod"
+   }
+  ],
+  "method.lost": [
+   {
+    "id": "method.lost.1",
+    "do": "laugh"
+   }
+  ],
+  "real": [
+   {
+    "id": "real.1",
+    "do": "fist"
+   }
+  ],
+  "gift": [
+   {
+    "id": "gift.1",
+    "do": "cross"
+   }
+  ],
+  "street": [
+   {
+    "id": "street.1"
+   },
+   {
+    "id": "street.2"
+   },
+   {
+    "id": "street.3"
+   }
+  ]
+ },
+ "asks": [
+  {
+   "id": "ask.1",
+   "do": "point",
+   "answers": [
+    {
+     "id": "1",
+     "bond": 2.0,
+     "set": "story=monster"
+    },
+    {
+     "id": "2",
+     "bond": 0.0,
+     "set": "story=hero"
+    },
+    {
+     "id": "3",
+     "bond": 1.0,
+     "set": "story=nobody"
+    }
+   ]
+  },
+  {
+   "id": "ask.2",
+   "if": [
+    "bond2"
+   ],
+   "do": "think",
+   "answers": [
+    {
+     "id": "1",
+     "bond": 3.0,
+     "set": "back=soup"
+    },
+    {
+     "id": "2",
+     "bond": 1.0,
+     "set": "back=sorry"
+    }
+   ]
+  }
+ ]
+}

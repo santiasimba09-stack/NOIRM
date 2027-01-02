@@ -52,6 +52,8 @@ public final class NinjaFire {
     /** Who lit whom, until when, and the fire taken in the current one-second window. */
     private static final class Mark {
         boolean enemyNpc;
+        /** Lit by somebody who is not on their side. */
+        boolean foe;
         boolean legendary;
         long until;
         long windowStart = Long.MIN_VALUE;
@@ -75,6 +77,7 @@ public final class NinjaFire {
         victim.setSecondsOnFire(burn);
         Mark mark = MARKS.computeIfAbsent(victim, v -> new Mark());
         mark.enemyNpc = enemyNpc;
+        mark.foe = owner instanceof LivingEntity other && !Crew.sideOf(other).equals(Crew.sideOf(victim));
         mark.legendary = owner instanceof LivingEntity living && com.noirm.bounty.Legendary.isLegendary(living);
         // setSecondsOnFire never shortens a longer burn (Fire Protection may shorten it): mark the burn as it stands.
         mark.until = victim.level().getGameTime() + Math.max(burn * 20L, victim.getRemainingFireTicks()) + MARK_GRACE_TICKS;
@@ -88,6 +91,12 @@ public final class NinjaFire {
         }
         Mark mark = MARKS.get(victim);
         return mark != null && victim.level().getGameTime() <= mark.until;
+    }
+
+    /** Is {@code victim} burning because somebody against them lit them? (Being safe in your own side's aftermath doesn't put that out.) */
+    public static boolean litByFoe(LivingEntity victim) {
+        Mark mark = MARKS.get(victim);
+        return mark != null && mark.foe && victim.isOnFire() && victim.level().getGameTime() <= mark.until;
     }
 
     /** An enemy NPC ninja (not on the player's side) setting a player alight. */

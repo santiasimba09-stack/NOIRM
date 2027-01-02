@@ -1,0 +1,257 @@
+{
+ "tone": "dark",
+ "pitch": 0.95,
+ "speed": 0.85,
+ "seal": "蛇",
+ "edge": "5E3A78",
+ "like": [
+  "tone_dark",
+  "anyone"
+ ],
+ "words": {
+  "jutsu_power": 0.1,
+  "jutsu_cost": -0.05
+ },
+ "minutes": 8,
+ "field": {
+  "xp_control": 0.25,
+  "mastery": 0.2
+ },
+ "gift": {
+  "jutsu_cost": -0.06,
+  "dot_resist": 0.1
+ },
+ "method": {
+  "kind": "price",
+  "train": "reserves"
+ },
+ "day": [
+  {
+   "from": 0,
+   "do": "stand"
+  },
+  {
+   "from": 4000,
+   "do": "read"
+  },
+  {
+   "from": 9000,
+   "do": "walk"
+  },
+  {
+   "from": 12000,
+   "do": "stand"
+  },
+  {
+   "from": 18000,
+   "do": "read"
+  }
+ ],
+ "topics": {
+  "meet": [
+   {
+    "id": "meet.1",
+    "do": "bow"
+   }
+  ],
+  "hello": [
+   {
+    "id": "hello.1",
+    "do": "bow"
+   },
+   {
+    "id": "hello.2",
+    "if": [
+     "sharingan"
+    ],
+    "do": "open"
+   },
+   {
+    "id": "hello.3",
+    "if": [
+     "mangekyo"
+    ],
+    "do": "open"
+   },
+   {
+    "id": "hello.4",
+    "if": [
+     "rinnegan"
+    ],
+    "do": "bow"
+   },
+   {
+    "id": "hello.5",
+    "if": [
+     "hurt"
+    ],
+    "do": "think"
+   },
+   {
+    "id": "hello.6",
+    "if": [
+     "hungry"
+    ]
+   },
+   {
+    "id": "hello.7",
+    "if": [
+     "knows:jiraiya"
+    ]
+   }
+  ],
+  "how": [
+   {
+    "id": "how.1"
+   }
+  ],
+  "bye": [
+   {
+    "id": "bye.1",
+    "do": "bow"
+   }
+  ],
+  "story": [
+   {
+    "id": "story.1",
+    "do": "think"
+   },
+   {
+    "id": "story.2",
+    "do": "open"
+   },
+   {
+    "id": "story.3",
+    "if": [
+     "bond1"
+    ],
+    "do": "nod"
+   },
+   {
+    "id": "story.4",
+    "if": [
+     "bond2"
+    ],
+    "do": "think"
+   }
+  ],
+  "news": [
+   {
+    "id": "news.1"
+   }
+  ],
+  "about:jiraiya": [
+   {
+    "id": "about_jiraiya.1",
+    "do": "laugh"
+   }
+  ],
+  "about:tsunade": [
+   {
+    "id": "about_tsunade.1",
+    "do": "think"
+   }
+  ],
+  "about:kakashi": [
+   {
+    "id": "about_kakashi.1"
+   }
+  ],
+  "about:amado": [
+   {
+    "id": "about_amado.1",
+    "do": "nod"
+   }
+  ],
+  "method.what": [
+   {
+    "id": "method.what.1",
+    "do": "open"
+   }
+  ],
+  "method.again": [
+   {
+    "id": "method.again.1",
+    "do": "open"
+   }
+  ],
+  "method.all": [
+   {
+    "id": "method.all.1",
+    "do": "bow"
+   }
+  ],
+  "price.blood": [
+   {
+    "id": "price.blood.1",
+    "do": "nod"
+   }
+  ],
+  "price.secret": [
+   {
+    "id": "price.secret.1",
+    "do": "laugh"
+   }
+  ],
+  "price.weak": [
+   {
+    "id": "price.weak.1",
+    "do": "shake"
+   }
+  ],
+  "spar.no": [
+   {
+    "id": "spar.no.1"
+   }
+  ],
+  "words": [
+   {
+    "id": "words.1",
+    "do": "shoulder"
+   }
+  ],
+  "real": [
+   {
+    "id": "real.1",
+    "do": "laugh"
+   }
+  ],
+  "gift": [
+   {
+    "id": "gift.1",
+    "do": "open"
+   }
+  ],
+  "street": [
+   {
+    "id": "street.1"
+   },
+   {
+    "id": "street.2"
+   }
+  ]
+ },
+ "asks": [
+  {
+   "id": "ask.1",
+   "do": "think",
+   "answers": [
+    {
+     "id": "1",
+     "bond": 1.0,
+     "set": "forever=yes"
+    },
+    {
+     "id": "2",
+     "bond": 1.0,
+     "set": "forever=no"
+    },
+    {
+     "id": "3",
+     "bond": 2.0,
+     "set": "forever=already"
+    }
+   ]
+  }
+ ]
+}

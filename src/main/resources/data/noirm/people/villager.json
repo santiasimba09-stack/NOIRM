@@ -1,0 +1,110 @@
+{
+ "tone": "warm",
+ "pitch": 1.05,
+ "speed": 1.05,
+ "seal": "人",
+ "edge": "5A4028",
+ "like": [
+  "anyone"
+ ],
+ "topics": {
+  "meet": [
+   {
+    "id": "meet.1"
+   },
+   {
+    "id": "meet.2"
+   }
+  ],
+  "hello": [
+   {
+    "id": "hello.1"
+   },
+   {
+    "id": "hello.2",
+    "if": [
+     "rain"
+    ]
+   },
+   {
+    "id": "hello.3",
+    "if": [
+     "hurt"
+    ]
+   },
+   {
+    "id": "hello.4",
+    "if": [
+     "dark"
+    ]
+   },
+   {
+    "id": "hello.5",
+    "if": [
+     "blood"
+    ]
+   },
+   {
+    "id": "hello.6",
+    "if": [
+     "won"
+    ]
+   }
+  ],
+  "how": [
+   {
+    "id": "how.1"
+   },
+   {
+    "id": "how.2"
+   }
+  ],
+  "bye": [
+   {
+    "id": "bye.1"
+   },
+   {
+    "id": "bye.2"
+   }
+  ],
+  "learn.ask": [
+   {
+    "id": "learn.ask.1"
+   },
+   {
+    "id": "learn.ask.2"
+   },
+   {
+    "id": "learn.ask.3"
+   },
+   {
+    "id": "learn.ask.4"
+   }
+  ],
+  "news": [
+   {
+    "id": "news.1"
+   },
+   {
+    "id": "news.2",
+    "if": [
+     "hidden:near"
+    ]
+   },
+   {
+    "id": "news.3"
+   }
+  ],
+  "street": [
+   {
+    "id": "street.1"
+   },
+   {
+    "id": "street.2"
+   },
+   {
+    "id": "street.3"
+   }
+  ]
+ }
+}

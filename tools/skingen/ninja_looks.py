@@ -514,6 +514,22 @@ CLANS = {
     },
     # Suiryu, master of the Void Fist: long black hair tied high, sharp eyes, bare strong arms in a dark sleeveless
     # top, white trousers.
+    "slug_princess": {
+        "skin": [["#f0c9a8", 1]],
+        "hair_style": [["twin_tails", 1]],
+        "hair_color": [["#e3cf8f", 1]],
+        "eyes": [["sharp", 1]],
+        "eye_color": [["#9a6a34", 1]],
+        "brows": [["thin", 1]],
+        "shirt": [["wrap", 1]],
+        "shirt_color": [["#b9bec6", 1]],
+        "pants": [["long", 1]],
+        "pants_color": [["#2b3550", 1]],
+        "wraps": [[0, 1]],
+        "mark": [["diamond", 1]],
+        "accessory": [["none", 1]],
+        "accessory_color": ACC_COLORS,
+    },
     "void_master": {
         "skin": [["#e3b48f", 1]],
         "hair_style": [["high_ponytail", 1]],
@@ -858,6 +874,7 @@ PEOPLE = {
     "wheel_stranger": {"jaw": "sharp", "nose": "pointed", "mouth": "neutral", "strength": "1", "earrings": "piercings"},
     "human_monster": {"jaw": "sharp", "nose": "pointed", "mouth": "grin", "expression": "smirk", "strength": "3", "eyes": "hawk", "hair_style": "flame_spikes"},
     "silver_fang": {"jaw": "long", "nose": "hooked", "mouth": "thin", "age": "older", "beard": "moustache", "strength": "2", "detail": "crows_feet"},
+    "slug_princess": {"jaw": "heart", "nose": "small", "mouth": "neutral", "lashes": "long", "strength": "1", "eyes": "keen"},
     "void_master": {"jaw": "square", "nose": "straight", "mouth": "neutral", "strength": "3", "width": "1", "beard": "stubble"},
     "aburame_head": {"jaw": "square", "nose": "strong", "mouth": "neutral", "age": "older", "strength": "1", "beard": "thin_moustache"},
 }

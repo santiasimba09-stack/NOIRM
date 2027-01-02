@@ -69,7 +69,7 @@ public final class MasterPerks {
     public static final int TEAM_WINDOW = 60;
     /** Amado (docs/WAVE_SCIENCE.md): the training drugs' recipes. */
     public static final String DRUG_LORE = com.noirm.science.Drugs.DRUG_LORE;
-    private static final Set<String> PERKS = Set.of(SWIFT_SEALS, CHAKRA_EFFICIENCY, NATURE_INSIGHT, POISON_LORE, PILL_LORE, HIGH_GRADE_PILLS,
+    private static final Set<String> PERKS = Set.of(ChakraStrength.PERK, SWIFT_SEALS, CHAKRA_EFFICIENCY, NATURE_INSIGHT, POISON_LORE, PILL_LORE, HIGH_GRADE_PILLS,
             COPY_MASTERY, TEAM_TACTICS, STEADY_EYE, BORROWED_LIGHT, DRUG_LORE, com.noirm.mind.MindWays.MIND_WAY, com.noirm.mind.MindWays.MIND_OVER_ILLUSION,
             com.noirm.mind.MindWays.BEAST_RHYTHM, com.noirm.combat.WaterStreamStyle.PERK_STONE,
             com.noirm.combat.WaterStreamStyle.PERK_ROCK_SMASH, com.noirm.combat.WaterStreamStyle.PERK_ULTIMATE,

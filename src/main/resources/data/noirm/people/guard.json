@@ -1,0 +1,94 @@
+{
+ "tone": "hard",
+ "pitch": 0.9,
+ "speed": 1.0,
+ "seal": "衛",
+ "edge": "5A5F4A",
+ "like": [
+  "tone_hard",
+  "anyone"
+ ],
+ "topics": {
+  "meet": [
+   {
+    "id": "meet.1",
+    "do": "cross"
+   }
+  ],
+  "hello": [
+   {
+    "id": "hello.1",
+    "do": "nod"
+   },
+   {
+    "id": "hello.2",
+    "if": [
+     "blood"
+    ],
+    "do": "point"
+   },
+   {
+    "id": "hello.3",
+    "if": [
+     "dark"
+    ]
+   },
+   {
+    "id": "hello.4",
+    "if": [
+     "rain"
+    ]
+   },
+   {
+    "id": "hello.5",
+    "if": [
+     "won"
+    ],
+    "do": "nod"
+   }
+  ],
+  "how": [
+   {
+    "id": "how.1"
+   }
+  ],
+  "learn.ask": [
+   {
+    "id": "learn.ask.1",
+    "do": "nod"
+   },
+   {
+    "id": "learn.ask.2",
+    "do": "point"
+   }
+  ],
+  "news": [
+   {
+    "id": "news.1"
+   },
+   {
+    "id": "news.2"
+   }
+  ],
+  "street": [
+   {
+    "id": "street.1"
+   },
+   {
+    "id": "street.2"
+   }
+  ],
+  "spar": [
+   {
+    "id": "spar.1",
+    "do": "scratch"
+   }
+  ],
+  "spar.won": [
+   {
+    "id": "spar.won.1",
+    "do": "nod"
+   }
+  ]
+ }
+}

@@ -1,0 +1,26 @@
+tone = warm
+pitch = 1.3
+speed = 1.35
+seal = 弟
+edge = 3A8A4A
+like = tone_warm, anyone
+[meet]
+{thumb} Hey! HEY! Are you new? I'm the best student here! Ask anybody! Don't ask the other one! :: ¡Eh! ¡EH! ¿Eres nuevo? ¡Soy el mejor alumno de aquí! ¡Pregúntale a cualquiera! ¡Al otro no le preguntes!
+[hello]
+{fist} %s! Watch this! ...Wait. ...Did you see it? :: ¡%s! ¡Mira esto! ...Espera. ...¿Lo viste?
+(lost) You lost?! Against who?! I'll avenge you! When I'm bigger! :: ¿¡Perdiste!? ¿¡Contra quién!? ¡Te vengaré! ¡Cuando sea más grande!
+(won) You WON! I told everybody you would! I told them after! :: ¡GANASTE! ¡Le dije a todo el mundo que ganarías! ¡Se lo dije después!
+[how]
+I can't feel my legs! It's GREAT! :: ¡No siento las piernas! ¡Es GENIAL!
+[learn.ask]
+{thumb} ME? Teach YOU? ...Okay! Okay okay okay. When you think that you can't, shout. You get one more out of it. Every time! :: ¿YO? ¿Enseñarte a TI? ...¡Bueno! Bueno, bueno, bueno. Cuando creas que no puedes, grita. Te sale una más. ¡Siempre!
+[news]
+{point} The teacher fell asleep standing up yesterday! And he was STILL training! :: ¡Ayer el maestro se quedó dormido de pie! ¡Y SEGUÍA entrenando!
+[street]
+A hundred and one! A hundred and... what comes after? :: ¡Ciento uno! Ciento... ¿qué sigue?
+[spar]
+{fist} I've been waiting for this ALL DAY! :: ¡He esperado esto TODO EL DÍA!
+[spar.won]
+{laugh} Ow. Ow. Again tomorrow? Please? :: Au. Au. ¿Mañana otra vez? ¿Por favor?
+[spar.lost]
+{fist} I WON? I WON! MASTER! DID YOU SEE? :: ¿GANÉ? ¡GANÉ! ¡MAESTRO! ¿LO VIO?

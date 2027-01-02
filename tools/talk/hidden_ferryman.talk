@@ -1,0 +1,23 @@
+# Somebody ordinary who isn't. Three errands, one a day; afterwards they tell you what you've been learning.
+tone = dry
+pitch = 0.8
+speed = 0.85
+seal = 渡
+edge = 3F6F86
+like = villager, anyone
+gift = max_stamina=8, xp_speed=0.05
+method = {"kind": "chores", "chores": [["minecraft:oak_planks", 12], ["minecraft:string", 8], ["minecraft:cod", 6]]}
+[meet]
+I used to row people across. Then they built the bridge. Old Matsu. ...You step like somebody who has never been on a boat. Pity. :: Yo cruzaba gente en bote. Luego hicieron el puente. El viejo Matsu. ...Pisas como alguien que nunca subió a un bote. Lástima.
+[chore.1]
+Could you bring me twelve oak planks? Carry them on one shoulder, and change shoulders at every tenth step. Humour an old man. :: ¿Me traerías doce tablones de roble? Llévalos en un hombro y cambia de hombro cada diez pasos. Dale el gusto a un viejo.
+[chore.2]
+Eight pieces of string now. Go quickly, but don't let your breath go quicker. :: Ahora ocho hilos. Ve rápido, pero que no se te acelere la respiración.
+[chore.3]
+Last one. Six fish. Stand in the water to catch them. Stand in it until you don't feel it pushing. :: La última. Seis bacalaos. Métete en el agua para pescarlos. Quédate hasta que no sientas que empuja.
+[chore.thanks]
+Good. ...You walk differently already. You didn't notice? Good. :: Bien. ...Ya caminas distinto. ¿No lo notaste? Mejor.
+[gift]
+{bow} You thought I wanted planks. I have a shed full. Left, right, ten steps, breathe: that's the River Step. I crossed an army with it once. Alone. It's yours, and mind the bridge. :: Creíste que quería tablones. Tengo el cobertizo lleno. Izquierda, derecha, diez pasos, respira: ese es el Paso del Río. Una vez crucé un ejército con él. Solo. Es tuyo, y cuidado con el puente.
+[after]
+The river asks about you. I say you're busy. :: El río pregunta por ti. Le digo que estás ocupado.

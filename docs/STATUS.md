@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2027-01-01 · 0.69.0 (more for the creator, clones that work) · protocol 82 · a short dashboard: history lives in
+_Last updated: 2027-01-01 · 0.70.0 (masters are people) · protocol 83 · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,6 +17,8 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **Masters are people** (2027-01-01, v0.70.0, PR 74): talks in a paper box, weaknesses, spars that end in peace, lives, students, Tsunade, neighbours who teach; built on our own judgement as the owner
+  asked. [`WAVE_MASTERS_PEOPLE.md`](WAVE_MASTERS_PEOPLE.md). **Waits for the owner's playtest.** Next: ranks and missions (213 questions are with the owner).
 - **More for the creator, clones with jobs** (2027-01-01, v0.69.0, PR 73): a small wave asked for after 0.68.0. [`WAVE_CLONES.md`](WAVE_CLONES.md). **Waits for the owner's playtest.**
   Next: ranks and missions reworked (research, then a big question round).
 - **Speed, the far view and the land** (2027-01-01, v0.68.0, PR 72): goal 8 times faster, compared with Voxy. [`WAVE_HORIZON.md`](WAVE_HORIZON.md) has every number. The owner played it: "looks and

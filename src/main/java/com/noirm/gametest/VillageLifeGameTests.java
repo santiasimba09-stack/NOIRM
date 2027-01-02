@@ -40,7 +40,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 public final class VillageLifeGameTests {
     private VillageLifeGameTests() {}
 
-    /** Two villagers chat: the one speaking gets a speech bubble, and it's gone a couple of seconds later. */
+    /** Two villagers chat: and a speech bubble left from an older version goes away. */
     @GameTest(template = "empty", batch = "noirm_village_chat", timeoutTicks = 120)
     public static void villagersChat(GameTestHelper helper) {
         VillageMerchant a = helper.spawn(NoirmEntities.VILLAGE_MERCHANT.get(), 0.5f, 1f, 0.5f);
@@ -55,14 +55,13 @@ public final class VillageLifeGameTests {
         a.endChat();
         b.endChat();
         helper.assertTrue(a.chatPartner() == null && a.chatCooldown() > 0, "and part, not to chat again straight away");
-        a.sayLine(20);
-        helper.assertTrue(a.getPassengers().stream().anyMatch(p -> p instanceof Display.TextDisplay && p.getTags().contains("noirm_bubble")),
-                "a speech bubble over the speaker's head");
-        helper.assertTrue(b.getPassengers().isEmpty(), "the listener is quiet");
-        Display.TextDisplay bubble = (Display.TextDisplay) a.getPassengers().stream().filter(p -> p instanceof Display.TextDisplay).findFirst().orElseThrow();
-        net.minecraft.nbt.CompoundTag saved = bubble.saveWithoutId(new net.minecraft.nbt.CompoundTag());
-        float scale = saved.getCompound("transformation").getList("scale", net.minecraft.nbt.Tag.TAG_FLOAT).getFloat(0);
-        helper.assertTrue(scale > 0.4f && scale < 0.5f, "the bubble is drawn small, over the head: scale " + scale + " in " + saved.get("transformation"));
+        a.sayLine();
+        helper.assertTrue(a.getPassengers().isEmpty(), "the words are on the paper box now, nothing rides on anybody");
+        Display.TextDisplay old = net.minecraft.world.entity.EntityType.TEXT_DISPLAY.create(helper.getLevel()); // one from an older world
+        old.addTag("noirm_bubble");
+        old.moveTo(a.position());
+        helper.getLevel().addFreshEntity(old);
+        old.startRiding(a, true);
         helper.runAfterDelay(40, () -> {
             helper.assertTrue(a.getPassengers().isEmpty(), "the bubble goes away");
             ServerLevel level = helper.getLevel();

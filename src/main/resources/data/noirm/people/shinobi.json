@@ -1,0 +1,48 @@
+{
+ "tone": "dry",
+ "pitch": 0.98,
+ "speed": 1.0,
+ "seal": "忍",
+ "edge": "4A4F66",
+ "like": [
+  "tone_dry",
+  "anyone"
+ ],
+ "topics": {
+  "meet": [
+   {
+    "id": "meet.1",
+    "do": "nod"
+   }
+  ],
+  "how": [
+   {
+    "id": "how.1"
+   }
+  ],
+  "learn.ask": [
+   {
+    "id": "learn.ask.1",
+    "do": "think"
+   },
+   {
+    "id": "learn.ask.2",
+    "do": "point"
+   },
+   {
+    "id": "learn.ask.3",
+    "do": "nod"
+   }
+  ],
+  "news": [
+   {
+    "id": "news.1"
+   }
+  ],
+  "street": [
+   {
+    "id": "street.1"
+   }
+  ]
+ }
+}

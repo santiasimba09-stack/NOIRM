@@ -2030,6 +2030,19 @@
       "noirm:ui/close_2"
     ]
   },
+  "talk.murmur": {
+    "subtitle": "subtitles.noirm.talk.murmur",
+    "sounds": [
+      "noirm:talk/murmur_1",
+      "noirm:talk/murmur_2",
+      "noirm:talk/murmur_3",
+      "noirm:talk/murmur_4",
+      "noirm:talk/murmur_5",
+      "noirm:talk/murmur_6",
+      "noirm:talk/murmur_7",
+      "noirm:talk/murmur_8"
+    ]
+  },
   "ui.hover": {
     "subtitle": "subtitles.noirm.ui.hover",
     "sounds": [

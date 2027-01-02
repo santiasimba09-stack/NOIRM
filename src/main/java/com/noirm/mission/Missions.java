@@ -415,7 +415,7 @@ public final class Missions {
             level.playSound(null, player.blockPosition(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 0.5f, 1.4f);
         }
         if (left < ARRIVE) {
-            client.say(Component.translatable("mission.noirm.client.thanks"), 60);
+            client.say(Component.translatable("mission.noirm.client.thanks"));
             poof(level, client);
             client.discard();
             m.npc = null;

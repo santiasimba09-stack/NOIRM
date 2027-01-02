@@ -437,7 +437,16 @@ public final class CommandGuide {
                 .add("memorial", "/noirm master memorial", "/noirm master memorial", true)
                 .add("hotspring", "/noirm master hotspring", "/noirm master hotspring", true)
                 .add("camp", "/noirm master camp", "/noirm master camp", true)
+                .add("camp_of", "/noirm master camp <master>", "/noirm master camp tsunade", true)
+                .add("day", "/noirm master day <train|teach|walk|sit|read|write|sleep|stand|clock>", "/noirm master day read", true)
                 .add("choose", "/noirm master choose <master> <answer>", "/noirm master choose noirm:jiraiya impress_frog_king", false);
+        section("talk")
+                .add("flaws", "/noirm talk flaws", "/noirm talk flaws", false)
+                .add("plan", "/noirm talk plan <weakness> [master]", "/noirm talk plan left might_guy", true)
+                .add("done", "/noirm talk done", "/noirm talk done", true)
+                .add("hidden", "/noirm talk hidden [who]", "/noirm talk hidden hidden_cook", true)
+                .add("method", "/noirm talk method <master> <0-5>", "/noirm talk method might_guy 2", true)
+                .add("forget", "/noirm talk forget", "/noirm talk forget", true);
         section("summon")
                 .add("contract", "/noirm summon contract [contract]", "/noirm summon contract noirm:toads", true)
                 .add("sign", "/noirm summon sign [contract]", "/noirm summon sign noirm:toads", true)

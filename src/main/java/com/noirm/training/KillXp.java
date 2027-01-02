@@ -115,6 +115,7 @@ public final class KillXp {
             return Map.of();
         }
         enemy.getPersistentData().putBoolean(REWARDED_TAG, true);
+        com.noirm.talk.FightEye.ended(player, true);
         boolean sim = com.noirm.science.Simulator.isCopy(enemy); // a simulator copy: a share of the XP, only below the sim cap
         if (!sim) {
             if (player instanceof net.minecraft.server.level.ServerPlayer wearer) {

@@ -122,6 +122,11 @@ public final class NoirmConfig {
     public static final Value<Double> DOWNED_CARRY_DROP_DAMAGE = value("downed.carryDropDamage", 6.0);
     // ---------------------------------------------------------------- masters (canon apprenticeships)
     public static final Value<Boolean> MASTER_ROAMING = value("masters.roaming", true);
+    /** The talk box: how big, and whether voices murmur. */
+    public static final Value<Double> TALK_SIZE = value("talk.boxSize", 1.0);
+    public static final Value<Boolean> TALK_VOICES = value("talk.voices", true);
+    public static final Value<Boolean> TALK_STREETS = value("talk.streetTalk", true);
+    public static final Value<Boolean> MASTER_PUPILS = value("masters.pupils", true);
     public static final Value<Double> MASTER_SPAWN_CHANCE = value("masters.spawnChance", 0.15);
     public static final Value<Double> MASTER_LESSON_SPEED = value("masters.lessonSpeed", 1.0);
     public static final Value<Double> MASTER_BOND_SPEED = value("masters.bondSpeed", 1.0);
@@ -273,6 +278,7 @@ public final class NoirmConfig {
         b.comment("The canon masters' apprenticeships (Kakashi...; docs/WAVE_MASTERS.md).").push("masters");
         MASTER_ROAMING.spec = b.comment("Whether canon masters roam the world on their routines (off: only /noirm master spawn).")
                 .define("roaming", true);
+        MASTER_PUPILS.spec = b.comment("Whether masters have their other students around them.").define("pupils", true);
         MASTER_SPAWN_CHANCE.spec = b.comment("Chance, every 10 seconds near their place during their hours, that a master shows up.")
                 .defineInRange("spawnChance", 0.15, 0.0, 1.0);
         MASTER_LESSON_SPEED.spec = b.comment("Multiplies progress on drill and field lesson steps (2 = lessons twice as fast).")
@@ -281,6 +287,12 @@ public final class NoirmConfig {
                 .defineInRange("bondSpeed", 1.0, 0.1, 100.0);
         MASTER_AID_CHANCE.spec = b.comment("Multiplies the chance a master comes to help their downed or ambushed pupil (0 = never).")
                 .defineInRange("aidChance", 1.0, 0.0, 10.0);
+        b.pop();
+
+        b.comment("Talking: the box beside a speaker's head (docs/WAVE_MASTERS_PEOPLE.md).").push("talk");
+        TALK_SIZE.spec = b.comment("How big the talk box is drawn (1 = like the rest of the screen).").defineInRange("boxSize", 1.0, 0.6, 2.0);
+        TALK_VOICES.spec = b.comment("Whether people murmur while their words appear.").define("voices", true);
+        TALK_STREETS.spec = b.comment("Whether people talk among themselves, and say things as you pass.").define("streetTalk", true);
         b.pop();
 
         b.comment("Legendary ninjas from the bingo book.").push("legends");

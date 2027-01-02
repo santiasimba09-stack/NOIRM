@@ -110,6 +110,11 @@ public final class ChakraDrills {
         tickLeaf(player, data);
     }
 
+    /** Is a leaf on their forehead this moment? */
+    public static boolean leafStill(Player player) {
+        return STILL_TICKS.getOrDefault(player, 0) > 10;
+    }
+
     private static void tickLeaf(Player player, ShinobiData data) {
         boolean leaf = player.getMainHandItem().is(ItemTags.LEAVES) || player.getOffhandItem().is(ItemTags.LEAVES);
         Vec3 last = STILL_AT.get(player);

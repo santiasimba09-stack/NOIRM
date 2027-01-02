@@ -1,0 +1,46 @@
+# The nameless swordsman of the Mist: tired, correct, misses home
+tone = hard
+pitch = 0.8
+speed = 0.95
+seal = 霧
+edge = 50707C
+like = tone_hard, anyone
+words = melee_damage=0.05, parry_window=0.15
+minutes = 10
+field = xp_speed=0.2, xp_taijutsu=0.15
+gift = parry_window=0.06
+method = {"kind": "hide", "train": "speed"}
+day = 0 sleep, 4000 stand, 8000 sit, 11000 walk, 14000 stand, 19000 sleep
+
+[meet]
+{nod} Softer. Your voice carries. ...I'm a swordsman of the Mist. My name stayed behind when I left, and I don't miss it. What do you want out here? :: Más bajo. Tu voz se oye lejos. ...Soy espadachín de la Niebla. Mi nombre se quedó cuando me fui, y no lo extraño. ¿Qué buscas por aquí?
+[hello]
+{nod} I counted your steps. Forty-one. You could do it in twenty. :: Conté tus pasos. Cuarenta y uno. Podrías hacerlo en veinte.
+(rain) Home weather. :: Clima de casa.
+(snow) In the Mist we called this 'dry'. :: En la Niebla a esto le decíamos «seco».
+[how]
+I slept with both eyes shut. That's progress. :: Dormí con los dos ojos cerrados. Es un avance.
+[story]
+There were more of us. We had a boat, an order, and a good reason. I've forgotten the reason. :: Éramos más. Teníamos un barco, una orden y una buena razón. La razón se me olvidó.
+(bond1) {slump} One morning the order was a fishing village. I put my headband on the table and walked into the water. They still send somebody each spring. :: Una mañana, la orden fue una aldea de pescadores. Dejé mi banda en la mesa y me metí en el agua. Todavía mandan a alguien cada primavera.
+(bond2) {nod} The last one they sent stayed for dinner. He fishes now. Good fish. :: El último que mandaron se quedó a cenar. Ahora pesca. Buen pescado.
+[about:zabuza]
+I served under him for a year. He never raised his voice. I've never been so afraid, or so safe. :: Serví un año a sus órdenes. Nunca levantó la voz. Nunca tuve tanto miedo, ni estuve tan a salvo.
+[method.what]
+{point} We learned by being found. Hide, and I'll look for you. If I can't find you, I've nothing else to teach you. :: Nosotros aprendíamos cuando nos encontraban. Escóndete y te buscaré. Si no te encuentro, no me queda nada que enseñarte.
+[method.begin]
+I'll close my eyes. Go. :: Cerraré los ojos. Ve.
+[method.hunt]
+Now. :: Ahora.
+[method.won]
+{nod} Gone. Like breath on a blade. Good. :: Desapareciste. Como aliento en una hoja. Bien.
+[method.lost]
+{shake} You held your breath. People who hold their breath have to let it go. Loudly. :: Aguantaste la respiración. Quien la aguanta tiene que soltarla. Con ruido.
+[gift]
+{bow} I had a name for this cut. It was the same as mine. Keep both. :: Tenía un nombre para este corte. Era el mismo que el mío. Quédate con los dos.
+[street]
+Not so loud. :: No tan alto.
+[asks]
+? {think} They ask you to do something you can't live with. You gave your word. What's heavier? :: Te piden algo con lo que no podrías vivir. Diste tu palabra. ¿Qué pesa más?
+> 2 word=self | Living with it. :: Vivir con ello. => Yes. A word can be broken in a morning. The other thing takes years. :: Sí. Una palabra se rompe en una mañana. Lo otro tarda años.
+> 1 word=word | My word. :: Mi palabra. => Then be careful who you give it to. I wasn't. :: Entonces cuida a quién se la das. Yo no lo hice.
